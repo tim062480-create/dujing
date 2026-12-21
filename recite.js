@@ -138,7 +138,7 @@ function rcHint(h){if(!rc||!rc.on||rc.done)return;const a=Math.max(rc.pos,rc.hin
 // 第 i 個字前面有沒有標點（下一句提示、留句首字用，逗號也算）
 const rcBreak=i=>{const p=rc.ch[i].previousElementSibling;return !p||!p.classList.contains("c")};
 function rcPassSent(){if(!rc||!rc.on||rc.done)return;let b=rc.pos+1;while(b<rc.end&&!rcBreak(b))b++;for(let i=rc.pos;i<b;i++)rcShow(i,"pass");rc.pos=b;rcRebase();rcMoved()}
-function rcRebase(){if(rcM&&rcM.rec){try{rcM.rec.abort()}catch(e){}}if(!$("rcKb").hidden){$("rcKb").value="";rc.kbBase=rc.pos}}
+function rcRebase(){if(rcM){rcM.base=rc.pos;rcM.skip=rcM.len||0}if(!$("rcKb").hidden){$("rcKb").value="";rc.kbBase=rc.pos}}
 function rcKb(on){const k=$("rcKb");k.hidden=!on;$("rcKbBtn").textContent=on?"改用麥克風":"改用鍵盤";$("rcMic").hidden=on;if(on){rcMicStop();k.value="";rc.kbBase=rc.pos;rcSay("");k.focus()}else k.blur()}
 
 // ---- 麥克風：手機的語音辨識常常自己停掉或沒反應，所以停了就自動重開，太久沒聽到就換一個新的 ----
@@ -152,18 +152,27 @@ function rcMicStart(){
   if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{if(rcM)rcWake=w;else w.release()}).catch(()=>{});
   rcM.timer=setInterval(()=>{if(!rcM)return;const q=Date.now()-rcM.last;if(q>9000){rcM.last=Date.now();rcM.quiet++;
     if(rcM.quiet>=2)rcSay(rcM.heard?"沒有聽到聲音。忘記了可以按提示":"一直沒有聽到聲音，可以按「改用鍵盤」試試");
-    if(!rcM.heard||rcM.quiet>=2){const r=rcM.rec;rcM.rec=null;if(r)try{r.abort()}catch(e){}rcMicNew(SR)}}},1000);
+    if(!rdIsIOS()&&(!rcM.heard||rcM.quiet>=2)){const r=rcM.rec;rcM.rec=null;if(r)try{r.abort()}catch(e){}rcMicNew(SR)}}},1000);
   rcMicNew(SR)}
+// 試了三次還是「服務不給用」：說明 iPhone 上可能的原因
+function rcSvcMsg(){const ua=navigator.userAgent;
+  if(!rdIsIOS())return"這個瀏覽器的語音辨識不能用，可以換 Chrome，或按「改用鍵盤」";
+  if(/CriOS|FxiOS|EdgiOS|OPT\/|GSA|Line\/|FBAN|FBAV|Instagram/.test(ua))return"iPhone 要用 Safari 打開才能語音背誦，或按「改用鍵盤」";
+  return"iPhone 現在不讓網頁用語音辨識。正在通話或語音聊天請先結束，再把 Safari 關掉重開；也可以按「改用鍵盤」"}
 function rcMicNew(SR){
-  if(!rcM||!rc||rc.done)return;const m=rcM,r=new SR();m.rec=r;const base=rc.pos,t0=Date.now();
-  r.lang="zh-TW";r.interimResults=true;r.continuous=true;r.maxAlternatives=3;
-  r.onresult=e=>{if(rcM!==m||m.rec!==r)return;m.last=Date.now();m.quiet=0;m.heard=true;m.fails=0;
+  if(!rcM||!rc||rc.done)return;const m=rcM,r=new SR();m.rec=r;m.base=rc.pos;m.skip=0;m.len=0;const t0=Date.now();
+  // 服務不給用時換設定再試：先關掉連續聽，再改用手機預設的語言
+  if((m.svc||0)<2)r.lang="zh-TW";r.interimResults=true;r.continuous=!m.svc;r.maxAlternatives=3;
+  r.onresult=e=>{if(rcM!==m||m.rec!==r)return;m.last=Date.now();m.quiet=0;m.heard=true;m.fails=0;const cut=t=>{const H=rcClean(t);return m.skip?H.slice(m.skip).join(""):t};
     let t="";const n=e.results.length;for(let i=0;i<n-1;i++)t+=e.results[i][0].transcript;
     // 最後一段有好幾種猜測：依序比對，哪個能往前就用哪個
-    const L=e.results[n-1];for(let k=0;k<L.length;k++)if(rcHear(t+L[k].transcript,base))break;
-    if(L.length>1&&rc&&!rc.done){const H=rcClean(t+L[0].transcript);if(H.length)$("rcHeard").textContent="聽到："+(H.length>22?"…":"")+H.slice(-22).join("")}};
+    const L=e.results[n-1];for(let k=0;k<L.length;k++)if(rcHear(cut(t+L[k].transcript),m.base))break;
+    m.len=rcClean(t+L[0].transcript).length;
+    if(L.length>1&&rc&&!rc.done){const H=rcClean(cut(t+L[0].transcript));if(H.length)$("rcHeard").textContent="聽到："+(H.length>22?"…":"")+H.slice(-22).join("")}};
   r.onerror=e=>{if(rcM!==m||m.rec!==r)return;
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){rcMicStop(e.error==="not-allowed"?"麥克風沒有開放。請到手機設定允許這個網站用麥克風，或按「改用鍵盤」":"手機的語音辨識沒有開。iPhone 請到「設定」打開 Siri 和聽寫，或按「改用鍵盤」");m.dead=true}
+    if(e.error==="service-not-allowed"&&(m.svc=(m.svc||0)+1)<3){rcSay("語音辨識沒有回應，再試一次…");setTimeout(()=>{if(rcM===m&&m.rec===r){m.rec=null;rcMicNew(SR)}},900)}
+    else if(e.error==="service-not-allowed"){m.dead=true;rcMicStop(rcSvcMsg())}
+    else if(e.error==="not-allowed"){m.dead=true;rcMicStop("麥克風沒有開放。請允許這個網站用麥克風，或按「改用鍵盤」")}
     else if(e.error==="audio-capture"){rcMicStop("找不到麥克風，可以按「改用鍵盤」");m.dead=true}
     else if(e.error==="network"&&++m.fails>=3){rcMicStop("語音辨識連不上網路，可以按「改用鍵盤」直接打字");m.dead=true}};
   r.onend=()=>{if(rcM!==m||m.rec!==r||m.dead)return;m.rec=null;setTimeout(()=>{if(rcM===m&&!m.rec)rcMicNew(SR)},Date.now()-t0<800?700:120)};
