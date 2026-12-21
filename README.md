@@ -1,0 +1,13 @@
+# 讀經（獨立網站）
+
+讀經與語音背誦。純靜態網頁，沒有後端。網址：https://tim062480-create.github.io/dujing/
+
+- `main.js` 今天／書架／背誦／設定、登入與同步；`read.js` 閱讀畫面（由家庭記帳本移來）；`recite.js` 語音背誦與複習間隔
+- `books/` 由 `node tools/build.js` 從隔壁的 `family-ledger/books` 合併產生，不手動改
+- 測試：`node tests/run.js`（要 Playwright，`family-ledger` 專案放在同一層）
+- 改 js／css 後，把 index.html 裡的 `?v=` 加一
+
+和家庭記帳本共用同一個 Firebase、同一份講經檔與讀音表（`main.js` 的 `BASE`、index.html 的 `config.js`）。
+資料位置：閱讀進度 `users/{uid}/prefs/ui.read`、重點 `readmarks`（和記帳本共用）；背誦進度 `recite/{書}`、自己的文字 `mytexts/{id}`。
+
+2026-12-22 從 `family-ledger/dujing/` 搬過來。`family-ledger` 專案不能刪，也不能移走 `books/` 和 `config.js`，這個網站還會用到。

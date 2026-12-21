@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>讀經｜讀經與語音背誦</title>
+<meta name="description" content="讀經和背誦用的免費網站：把經文遮起來，背出聲音，字就跟著出現；背熟的句子會安排複習。">
+<meta name="theme-color" content="#eef1ef" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#10191e" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="讀經">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="top"><a id="brand" href="#today">讀經</a></header>
+<nav id="tabs" aria-label="主選單"><a href="#today" data-v="today">今天</a><a href="#shelf" data-v="shelf">書架</a><a href="#recite" data-v="recite">背誦</a><a href="#set" data-v="set">設定</a></nav>
+<main id="main"><p>載入中…</p></main>
+<div id="rdOver" class="rdover" hidden data-theme="paper">
+  <div class="rdtop"><button type="button" id="rdClose" class="rdib" aria-label="回到目錄">‹</button><b id="rdTitle"></b><button type="button" id="rdSetBtn" class="rdib" aria-label="閱讀設定">Aa</button></div>
+  <div id="rdVidAsk" class="rdfocus" hidden role="dialog" aria-label="到影片聽這一段"><b>▶ 到影片聽這一段</b><p id="rdVidAskT"></p><div class="bt"><button type="button" id="rdVidPlay">開始播放</button><button type="button" id="rdVidCancel" class="ghost">取消</button></div></div>
+  <div id="rdVidBox" class="rdvidbox" hidden><div class="rdvidtop"><span id="rdVidT"></span><button type="button" id="rdVidClose" class="rdib" aria-label="關閉影片">✕</button></div><video id="rdVidEl" controls playsinline preload="none"></video><div id="rdVidErr" class="rdviderr" hidden><p>影片沒有載入成功（可能是網路或影片網站暫時有問題）。可以改用下面的方法：</p><a id="rdVidOpen" class="rdvidalt" target="_blank" rel="noopener">在瀏覽器直接打開這一集影片</a><a id="rdVidYt" class="rdvidalt" target="_blank" rel="noopener">到 YouTube 播放清單看</a></div></div>
+  <div id="rdFocus" class="rdfocus" hidden role="alert"><span id="rdFocusT"></span><div class="bt"><button type="button" id="rdFocusGo">開專注模式</button><button type="button" id="rdFocusNo" class="ghost">不用</button></div></div>
+  <div class="rdset" id="rdSet" hidden>
+    <div class="rdrow"><span>亮度</span><input type="range" id="rdBright" min="35" max="100" step="5" aria-label="亮度"><b id="rdBrightV">100%</b></div>
+    <div class="rdrow"><span>字級</span><button type="button" id="rdSmaller">A−</button><b id="rdSizeV">19</b><button type="button" id="rdBigger">A＋</button></div>
+    <div class="rdrow" id="rdLh"><span>行距</span><button type="button" data-l="1.6">緊</button><button type="button" data-l="1.9">適中</button><button type="button" data-l="2.3">寬</button></div>
+    <div class="rdrow" id="rdFonts"><span>字體</span><button type="button" data-f="kai">楷體</button><button type="button" data-f="serif">明體</button><button type="button" data-f="sans">黑體</button></div>
+    <div class="rdrow" id="rdThemes"><span>底色</span><button type="button" data-t="paper">米黃</button><button type="button" data-t="white">白</button><button type="button" data-t="green">護眼綠</button><button type="button" data-t="night">夜間</button></div>
+  </div>
+  <article id="rdText" class="rdtext"></article>
+  <div class="rdresume" id="rdResume" hidden></div>
+  <div class="rddim" id="rdDim"></div>
+  <div class="rdselbar" id="rdSelBar" hidden><button type="button" id="rdHl">🖍 標重點</button><button type="button" id="rdHlNote">📝 寫筆記</button></div>
+  <div class="rdfind" id="rdFind" hidden><input id="rdFindQ" type="search" enterkeyhint="search" placeholder="在這一集搜尋…" autocomplete="off"><span id="rdFindN"></span>
+    <button type="button" id="rdFindUp" aria-label="上一個">▲</button><button type="button" id="rdFindDn" aria-label="下一個">▼</button><button type="button" id="rdFindX" aria-label="關閉">✕</button>
+    <button type="button" id="rdFindBack" class="rdfback" hidden>回原處</button>
+    <div class="rdfask" id="rdFindAsk" hidden><p>要回到原本讀的地方嗎？</p><button type="button" id="rdFindAskBack" class="on">回原位</button><button type="button" id="rdFindAskStay">留在這裡</button></div></div>
+  <div class="rdsheet" id="rdMkSheet" hidden><div class="rdsh"><b>這一集的重點與筆記</b><button type="button" class="rdx" id="rdMkClose" aria-label="關閉">✕</button></div><div id="rdMkList" class="rdmklist"></div></div>
+  <div class="rdsheet" id="rdNoteBox" hidden><div class="rdsh"><b>筆記</b><button type="button" class="rdx" id="rdNoteClose" aria-label="關閉">✕</button></div>
+    <blockquote id="rdNoteQ"></blockquote><textarea id="rdNoteT" rows="4" maxlength="2000" placeholder="寫下你的心得（可空白，只標重點）"></textarea>
+    <div class="rdnb"><button type="button" class="ghost" id="rdNoteDel">刪除這個重點</button><button type="button" id="rdNoteSave">儲存</button></div></div>
+  <div class="rdfoot"><div class="rdprog"><button type="button" id="rdPgPrev" class="pg" aria-label="上一頁">‹</button><div class="rdbar"><i id="rdBarFill"></i></div><span id="rdPct">0%</span><button type="button" id="rdPgNext" class="pg" aria-label="下一頁">›</button></div>
+    <button type="button" id="rdVid" class="rdvid" hidden></button>
+    <div class="rdctl" id="rdCtl">
+      <button type="button" id="rdChPrev"><b>‹‹</b><small>上一集</small></button>
+      <button type="button" id="rdMkBtn"><b>🖍<i id="rdMkN" hidden></i></b><small>重點</small></button>
+      <button type="button" id="rdRecite"><b>🎤</b><small>背這段</small></button>
+      <button type="button" id="rdFindBtn"><b>🔍</b><small>搜尋</small></button>
+      <button type="button" id="rdChNext"><b>››</b><small>下一集</small></button>
+    </div></div>
+</div>
+<div id="rcOver" class="rcover" hidden>
+  <div class="rctop"><button type="button" id="rcClose" class="rdib" aria-label="返回">‹</button><b id="rcTitle"></b><button type="button" id="rcHelpBtn" class="rdib" aria-label="使用說明">？</button></div>
+  <div class="rcseg" id="rcSeg" role="group" aria-label="內容"><button type="button" data-k="scr">只有經文</button><button type="button" data-k="all">經文和註解</button></div>
+  <div id="rcScroll" class="rcscroll">
+    <div id="rcHelp" class="rchelp" hidden><ol><li>點一句，選好從哪裡開始。</li><li>按「開始背誦」，後面的字會遮起來。</li><li>直接背出聲音，背到哪裡，字就出現到哪裡。</li></ol><p>同音字也算對。<u class="rcnear">虛線</u>是聽起來不太一樣，<span class="rcmiss">橘色</span>是漏掉，<span class="rchint">藍色</span>是看過提示。一句背出九成，句尾會畫一個紅圈，過幾天再請你複習。</p><p>麥克風聽不清楚時，按「改用鍵盤」，再按手機鍵盤上的麥克風說話，或直接打字。</p></div>
+    <article id="rcText" class="rctext"></article><p id="rcSrc" class="rcsrc"></p></div>
+  <div class="rcfoot"><div id="rcTip" class="rcmsg" role="status"></div>
+    <div id="rcReady"><div class="rcrange" id="rcRange" role="group" aria-label="背誦範圍"><button type="button" data-r="sent">這一句</button><button type="button" data-r="para">這一段落</button><button type="button" data-r="all">一直背下去</button></div><label class="chk"><input type="checkbox" id="rcCue">留下每句的第一個字</label><button type="button" id="rcStart" class="main">開始背誦</button></div>
+    <div id="rcLive" hidden><div id="rcHeard" class="rcheard"></div><textarea id="rcKb" rows="2" hidden aria-label="用鍵盤背誦" placeholder="點這裡，再按鍵盤上的麥克風說話，或直接打字" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="rchints" role="group" aria-label="提示"><button type="button" data-h="1">下一個字</button><button type="button" data-h="3">下三個字</button><button type="button" data-h="s">下一句</button><button type="button" id="rcPass">這句算過</button></div>
+      <div class="rcctl"><button type="button" id="rcMic">暫停</button><button type="button" id="rcKbBtn">改用鍵盤</button><button type="button" id="rcAgain">重背</button><button type="button" id="rcEnd">結束</button></div></div></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="/family-ledger/config.js"></script>
+<script src="recite.js?v=1"></script>
+<script src="read.js?v=1"></script>
+<script src="main.js?v=1"></script>
+</body>
+</html>
