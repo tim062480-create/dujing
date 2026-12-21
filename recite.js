@@ -65,6 +65,9 @@ if(typeof module!=="undefined")module.exports={rcPyLoad,rcMatch,rcAhead,rcClean,
 let rc=null;
 const rcSay=t=>{$("rcTip").textContent=t||""};
 function rcInit(){const o=$("rcOver");
+  // 手機鍵盤打開時，把畫面縮到鍵盤上方，經文才看得到
+  if(window.visualViewport){const vv=visualViewport,fit=()=>{const kb=!o.hidden&&innerHeight-vv.height>120;o.classList.toggle("kbup",kb);o.style.height=kb?vv.height+"px":"";o.style.top=kb?vv.offsetTop+"px":"";o.style.bottom=kb?"auto":"";if(kb&&rc&&rc.on&&!rc.done)setTimeout(()=>{if(rc&&rc.ch[rc.pos])rcSee(rc.ch[rc.pos])},60)};
+    vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
   $("rcClose").onclick=rcClose;$("rcHelpBtn").onclick=()=>{const h=$("rcHelp");h.hidden=!h.hidden;if(!h.hidden)$("rcScroll").scrollTop=0};
   $("rcText").onclick=e=>{const s=e.target.closest("[data-s]");if(!s||!rc)return;if(rc.on){if(!rc.done)rcSay("要換一句，請先按「結束」");return}rcPick(+s.dataset.s)};
   $("rcRange").querySelectorAll("button").forEach(b=>b.onclick=()=>{rc.range=b.dataset.r;rdSet({rcRange:rc.range});rcPaintPick()});
@@ -111,7 +114,7 @@ function rcSee(el){const o=$("rcScroll"),r=el.getBoundingClientRect(),v=o.getBou
 function rcStart(){
   if(!rcPy){rcSay("讀音資料還在載入，請再按一次");return}
   if(!rc.T.length){rcSay("這一段沒有可以背的字");return}
-  const kb=!$("rcKb").hidden;[rc.start,rc.end]=rcSpan();rc.on=true;rc.done=false;rc.pos=rc.start;rc.hintTo=rc.start;rc.st=new Array(rc.T.length).fill("");rc.hinted=new Set();rc.judged=new Set();rc.good=0;rc.bad=0;
+  const kb=!$("rcKb").hidden||rcNoMic();[rc.start,rc.end]=rcSpan();rc.on=true;rc.done=false;rc.pos=rc.start;rc.hintTo=rc.start;rc.st=new Array(rc.T.length).fill("");rc.hinted=new Set();rc.judged=new Set();rc.good=0;rc.bad=0;
   rc.ch.forEach((x,i)=>{x.className="c"+(i>=rc.start&&i<rc.end?" h"+(rc.cue&&rcBreak(i)?" cue":""):"")});rcPaintPick();
   $("rcText").classList.add("live");$("rcSeg").hidden=true;$("rcReady").hidden=true;$("rcLive").hidden=false;$("rcLive").classList.remove("fin");$("rcHelp").hidden=true;$("rcHeard").textContent="";rcSay("");rcCur();
   if(kb)rcKb(true);else rcMicStart()}
@@ -139,7 +142,7 @@ function rcHint(h){if(!rc||!rc.on||rc.done)return;const a=Math.max(rc.pos,rc.hin
 const rcBreak=i=>{const p=rc.ch[i].previousElementSibling;return !p||!p.classList.contains("c")};
 function rcPassSent(){if(!rc||!rc.on||rc.done)return;let b=rc.pos+1;while(b<rc.end&&!rcBreak(b))b++;for(let i=rc.pos;i<b;i++)rcShow(i,"pass");rc.pos=b;rcRebase();rcMoved()}
 function rcRebase(){if(rcM){rcM.base=rc.pos;rcM.skip=rcM.len||0}if(!$("rcKb").hidden){$("rcKb").value="";rc.kbBase=rc.pos}}
-function rcKb(on){const k=$("rcKb");k.hidden=!on;$("rcKbBtn").textContent=on?"改用麥克風":"改用鍵盤";$("rcMic").hidden=on;if(on){rcMicStop();k.value="";rc.kbBase=rc.pos;rcSay("");k.focus()}else k.blur()}
+function rcKb(on){const k=$("rcKb");k.hidden=!on;$("rcKbBtn").textContent=on?"改用麥克風":"改用鍵盤";$("rcMic").hidden=on;if(on){rcMicStop();k.value="";rc.kbBase=rc.pos;rcSay("按鍵盤上的麥克風，直接背");k.focus()}else k.blur()}
 
 // ---- 麥克風：手機的語音辨識常常自己停掉或沒反應，所以停了就自動重開，太久沒聽到就換一個新的 ----
 let rcM=null,rcWake=null;
@@ -154,16 +157,18 @@ function rcMicStart(){
     if(rcM.quiet>=2)rcSay(rcM.heard?"沒有聽到聲音。忘記了可以按提示":"一直沒有聽到聲音，可以按「改用鍵盤」試試");
     if(!rdIsIOS()&&(!rcM.heard||rcM.quiet>=2)){const r=rcM.rec;rcM.rec=null;if(r)try{r.abort()}catch(e){}rcMicNew(SR)}}},1000);
   rcMicNew(SR)}
+// 這支手機試過不能用網頁語音辨識：一週內直接用鍵盤聽寫，之後再試一次（系統可能更新了）
+const rcNoMic=()=>Date.now()-lsGet("dj_nomic",0)<7*864e5;
 // 試了三次還是「服務不給用」：說明 iPhone 上可能的原因
 function rcSvcMsg(){const ua=navigator.userAgent;
   if(!rdIsIOS())return"這個瀏覽器的語音辨識不能用，可以換 Chrome，或按「改用鍵盤」";
   if(/CriOS|FxiOS|EdgiOS|OPT\/|GSA|Line\/|FBAN|FBAV|Instagram/.test(ua))return"iPhone 要用 Safari 打開才能語音背誦，或按「改用鍵盤」";
-  return"iPhone 現在不讓網頁用語音辨識。正在通話或語音聊天請先結束，再把 Safari 關掉重開；也可以按「改用鍵盤」"}
+  return"這支 iPhone 不讓網頁直接辨識語音，已改用鍵盤：點輸入框，再按鍵盤上的麥克風背"}
 function rcMicNew(SR){
   if(!rcM||!rc||rc.done)return;const m=rcM,r=new SR();m.rec=r;m.base=rc.pos;m.skip=0;m.len=0;const t0=Date.now();
   // 服務不給用時換設定再試：先關掉連續聽，再改用手機預設的語言
   if((m.svc||0)<2)r.lang="zh-TW";r.interimResults=true;r.continuous=!m.svc;r.maxAlternatives=3;
-  r.onresult=e=>{if(rcM!==m||m.rec!==r)return;m.last=Date.now();m.quiet=0;m.heard=true;m.fails=0;const cut=t=>{const H=rcClean(t);return m.skip?H.slice(m.skip).join(""):t};
+  r.onresult=e=>{if(rcM!==m||m.rec!==r)return;localStorage.removeItem("dj_nomic");m.last=Date.now();m.quiet=0;m.heard=true;m.fails=0;const cut=t=>{const H=rcClean(t);return m.skip?H.slice(m.skip).join(""):t};
     let t="";const n=e.results.length;for(let i=0;i<n-1;i++)t+=e.results[i][0].transcript;
     // 最後一段有好幾種猜測：依序比對，哪個能往前就用哪個
     const L=e.results[n-1];for(let k=0;k<L.length;k++)if(rcHear(cut(t+L[k].transcript),m.base))break;
@@ -171,7 +176,7 @@ function rcMicNew(SR){
     if(L.length>1&&rc&&!rc.done){const H=rcClean(cut(t+L[0].transcript));if(H.length)$("rcHeard").textContent="聽到："+(H.length>22?"…":"")+H.slice(-22).join("")}};
   r.onerror=e=>{if(rcM!==m||m.rec!==r)return;
     if(e.error==="service-not-allowed"&&(m.svc=(m.svc||0)+1)<3){rcSay("語音辨識沒有回應，再試一次…");setTimeout(()=>{if(rcM===m&&m.rec===r){m.rec=null;rcMicNew(SR)}},900)}
-    else if(e.error==="service-not-allowed"){m.dead=true;rcMicStop(rcSvcMsg())}
+    else if(e.error==="service-not-allowed"){m.dead=true;rcMicStop();lsSet("dj_nomic",Date.now());rcKb(true);rcSay(rcSvcMsg())}
     else if(e.error==="not-allowed"){m.dead=true;rcMicStop("麥克風沒有開放。請允許這個網站用麥克風，或按「改用鍵盤」")}
     else if(e.error==="audio-capture"){rcMicStop("找不到麥克風，可以按「改用鍵盤」");m.dead=true}
     else if(e.error==="network"&&++m.fails>=3){rcMicStop("語音辨識連不上網路，可以按「改用鍵盤」直接打字");m.dead=true}};

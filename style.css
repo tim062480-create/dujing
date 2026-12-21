@@ -254,3 +254,5 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .fin .rchints,.fin #rcMic,.fin #rcKbBtn,.fin textarea{display:none!important}.fin .rcctl button{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}
 .rcfoot textarea{display:block;width:100%;font-size:16px;border-radius:6px;padding:8px 10px;background:var(--rdbg);color:var(--rdfg);border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent)}
 @media (max-width:360px){.rchints button,.rcctl button,.rcrange button{font-size:13.5px}}
+/* 鍵盤打開時少留空白，讓經文多露出一點 */
+.rcover.kbup .rctop,.rcover.kbup .rcheard{display:none}.rcover.kbup .rcscroll{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:110px}.rcover.kbup .rcfoot{padding:6px 12px}.rcover.kbup .rchints{margin:6px 0 0}.rcover.kbup .rchints button{min-height:42px}.rcover.kbup #rcLive:not(.fin) .rcctl{display:none}
