@@ -1,5 +1,6 @@
 // ---- 學佛答問 ----  畫面上的問答一律從 books/qa.json 照編號取出，程式不改寫任何字。
 // 兩種找法：線上版在瀏覽器裡比對字詞（免費、不用 AI）；用「啟動學佛答問」在自己電腦打開時，改由 AI 挑選（只回傳編號）。
+const QA_API="";   // Cloud Run 網址（部署後填入，結尾不要斜線）。空的就用瀏覽器內的字詞比對
 const QA=(()=>{
   // ===== 搜尋（和 src/學佛問答/app/engine.py 的本機檢索同一套算法）=====
   const STOP=new Set("請問 如何 為什 什麼 是否 可以 可否 應該 我們 他們 這個 那個 一個 沒有 怎麼 弟子 同修 法師 老法 是不 不是 能不 的時 時候 有沒".split(" ")),ONE=new Set("的了是我你他她它們這那有在不就也都要會可以嗎呢吧啊請問如何什麼怎麼為何之與和或及而但個一人說");
@@ -19,9 +20,9 @@ const QA=(()=>{
 
   // ===== 畫面 =====
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},but=(c,x,f)=>{const b=el("button",c,x);b.type="button";b.onclick=f;return b};
-  let D=null,BY=null,EN=null,H={},ai=false,loading=null,root=null,log,ta,go,acct,hist=[];
+  let API="",D=null,BY=null,EN=null,H={},ai=false,loading=null,root=null,log,ta,go,acct,hist=[];
   async function load(){if(D)return;loading=loading||(async()=>{const j=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
-      const[d,h,s]=await Promise.all([j("books/qa.json?v=1"),j("books/qa-help.json?v=1"),location.hostname==="localhost"?j("/api/status").catch(()=>null):null]);H=h;BY=new Map(d.map(x=>[x.id,x]));ai=!!(s&&s.key);D=d})().catch(e=>{loading=null;throw e});return loading}
+      const[d,h,s]=await Promise.all([j("books/qa.json?v=1"),j("books/qa-help.json?v=1"),location.hostname==="localhost"?j("/api/status").catch(()=>null):null]);H=h;API=s?"":QA_API;BY=new Map(d.map(x=>[x.id,x]));ai=!!((s&&s.key)||API);D=d})().catch(e=>{loading=null;throw e});return loading}
   const plain=x=>x.q.join("").replace(/^問：/,""),short=x=>{const q=plain(x);return q.length>70?q.slice(0,70)+"……":q};
   function card(x){const a=el("article"),t=el("div","t");x.q.forEach(p=>t.append(el("p","q",p)));x.a.forEach(p=>t.append(el("p","",p)));const s=el("div","qsrc");s.append(el("div","",`出處：《${x.book}》${x.section}，電子書第 ${x.page} 頁起，講次編號 ${x.ref}`));
     [["看原書這一頁",x.url],["看 PDF",x.pdf]].forEach(([n,u])=>{if(!u)return;const k=el("a","",n);k.href=u;k.target="_blank";k.rel="noopener";s.append(k)});a.append(t,s);return a}
@@ -36,7 +37,7 @@ const QA=(()=>{
       if(p.followup&&prev)s.before(el("p","qnote",`接著「${prev}」一起理解。`));
       if(a.length){s.className="qnote";s.textContent=`找到 ${a.length+b.length} 則問答，點開看原文。`}else{s.className="qnone";s.textContent=b.length?"資料庫裡沒有直接回答這個問題的問答，所以不回答。下面是相關的問答，僅供參考。":"資料庫裡找不到和這個問題相符的問答，所以不回答。"}
       group(`直接回答（${a.length} 則）`,a);group(`相關的問答（${b.length} 則）`,b);hist.push({q:many?p.text:q,ids:(a.length?a:b.slice(0,1)).map(x=>x.id)})})}
-  const post=(b,s)=>fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),signal:s});
+  const post=(b,s)=>fetch(API+"/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),signal:s});
   const local=q=>{EN=EN||engine(D);return{mode:"search",ids:EN.cover(q)<MIN?[]:EN.search(q).map(x=>x.id)}};
   async function ask(q){log.querySelector(".qstart")?.remove();const m=el("p","qme",q),w=el("p","qnote qwait","正在找…");w.setAttribute("role","status");log.append(m,w);ta.value="";go.disabled=true;let tick;
     try{await load();const han=(q.match(/[\u3400-\u9fff]/g)||[]).length;let hs=helpOf(H,q);const showHelp=l=>{m.parentNode.querySelectorAll(".qhelp[data-now]").forEach(x=>x.remove());if(l.length){const b=helpBox(l);b.dataset.now=1;m.after(b)}};showHelp(hs);
@@ -68,7 +69,7 @@ const QA=(()=>{
     const hd=el("div","qhead"),br=el("details","qbr");hd.append(el("h1","pt","學佛答問"),but("qnew","清空",()=>{if(!log.querySelector(".qme")||confirm("要清空目前的問題和回答嗎？")){hist=[];log.textContent="";log.append(start())}}));
     br.append(el("summary","","照書本目錄看"));br.ontoggle=async()=>{if(br.open&&br.children.length<2){const b=el("div");br.append(b);try{await load();browse(b)}catch(e){b.textContent="讀不到問答資料，請檢查網路。";br.ontoggle=null}}};
     log.append(start());const sr=el("p","qbook");sr.append("資料來源：淨空老法師《學佛答問》第一至五冊，");[["華藏淨宗弘化網","https://www.hwadzan.com/archives/35451"],["淨空老法師專集網","https://www.amtb.tw/"]].forEach(([n,u],i)=>{if(i)sr.append("、");const a=el("a","",n);a.href=u;a.target="_blank";a.rel="noopener";sr.append(a)});sr.append("。兩站文字不同時以華藏版為主。書中註明：文字由華藏講記組整理，尚未經淨空法師鑑定。共 1154 則，抓取日期 2026-12-24。試做版。");
-    root.append(hd,acct,log,f,br,sr);load().then(()=>{if(ai)root.dataset.ai=1}).catch(()=>{})}
+    root.append(hd,acct,log,f,br,sr);load().then(()=>{if(ai){root.dataset.ai=1;const p=el("p","sub","用 AI 幫忙找：你的問題會送給 Claude 挑選問答，請不要寫姓名、電話等個人資料。");p.id="qaAi";acct.after(p)}}).catch(()=>{})}
   return{engine,helpOf,view(m){if(!root)build();renderAcct();m.append(root)},busy:()=>!!(go&&go.disabled)||!!document.querySelector(".qhist")}
 })();
 if(typeof module!=="undefined")module.exports=QA;
