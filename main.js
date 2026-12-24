@@ -51,12 +51,13 @@ async function rcReview(){const due=recDue().slice(0,20);if(!due.length)return;c
 
 // ---- 畫面 ----
 let view="today",bookId=null;
-const TABS=["today","shelf","recite","set"];
+const TABS=["today","shelf","recite","ask","set"];
 function go(h){if(location.hash==="#"+h)render();else location.hash=h}
 function route(){const[a,b]=location.hash.replace(/^#/,"").split("/");view=TABS.includes(a)||a==="book"||a==="add"?a:"today";bookId=b||null;render();window.scrollTo(0,0)}
 function render(){if(!rdIdx)return;const m=$("main");m.innerHTML="";const v=view==="book"||view==="add"?"shelf":view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  ({today:vToday,shelf:vShelf,book:vBook,recite:vRecite,set:vSet,add:vAdd})[view](m);
+  ({today:vToday,shelf:vShelf,book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,add:vAdd})[view](m);
+  if(view==="ask"){m.appendChild(mkEl("footer","src",`頁面更新：${UPDATED}`));return}   // 問答的來源寫在它自己的頁面裡
   const f=mkEl("footer","src");f.append(mkEl("p",null,"經文來源："));const p=f.firstChild;[["淨空老法師專集網 amtb.tw","https://www.amtb.tw/"],["book.bfnn.org","https://book.bfnn.org/"]].forEach(([t,u],i)=>{if(i)p.append("、");const a=mkEl("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";p.append(a)});
   f.append(mkEl("p",null,`收錄 ${rdIdx.books.filter(b=>b.kind!=="my").length} 部，統計到 ${DATA_AT}。頁面更新：${UPDATED}`));m.appendChild(f)}
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
@@ -121,7 +122,7 @@ function vAdd(m){const x=my.find(y=>y.id===bookId);m.appendChild(btn("back","‹
     const id=x?x.id:"my"+Date.now().toString(36);mySave({id,title:t,text:v,ts:Date.now()});toast(x?"已存起來":"已加到書架");go("book/"+id)}}
 function vSet(m){m.appendChild(mkEl("h1","pt","設定"));const p=rdPref();
   const a=mkEl("section");a.appendChild(mkEl("h2",null,"帳號"));
-  if(signed){a.appendChild(mkEl("p",null,`已登入：${user.displayName||user.email||""}`));a.appendChild(mkEl("p","sub","進度、重點和自己加的文字會同步到你的帳號，和家庭記帳本用同一個帳號。"));a.appendChild(btn("","登出",()=>{localStorage.setItem("dj_uid","guest");fbAuth.signOut()}))}
+  if(signed){a.appendChild(mkEl("p",null,`已登入：${user.displayName||user.email||""}`));a.appendChild(mkEl("p","sub","進度、重點、自己加的文字和問答紀錄會存到你的帳號，和家庭記帳本用同一個帳號。"));a.appendChild(btn("","登出",()=>{localStorage.setItem("dj_uid","guest");fbAuth.signOut()}))}
   else{a.appendChild(mkEl("p","sub","不登入也可以用，資料只存在這支手機。用家庭記帳本的 Google 帳號登入，就會帶入之前的閱讀進度、重點和筆記。"));const b=btn("main","用 Google 登入",login);b.id="login";b.disabled=!fbAuth;a.append(b,Object.assign(mkEl("p","sub"),{id:"loginMsg"}))}m.appendChild(a);
   const r=mkEl("section");r.appendChild(mkEl("h2",null,"背誦"));const c=mkEl("label","chk"),i=document.createElement("input");i.type="checkbox";i.checked=!!p.rcCue;i.onchange=()=>rdSet({rcCue:i.checked});c.append(i,"遮字時留下每句的第一個字");r.append(c,mkEl("p","sub","剛開始背的時候可以打開，背熟了再關掉。"));m.appendChild(r);
   const f=mkEl("section");f.appendChild(mkEl("h2",null,"專注模式提醒"));f.appendChild(mkEl("p","sub","讀經超過這個時間，問你要不要打開手機的專注模式。iPhone 會執行同名的「捷徑」。"));
@@ -152,7 +153,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
   $("brand").textContent=APP;document.title=APP+"｜讀經與語音背誦";initRead();rcInit();window.addEventListener("hashchange",route);
   try{rdIdx=await(await fetch("books/index.json?v=1")).json()}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
-  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden,asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
+  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy(),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   try{firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}
     fbAuth.getRedirectResult().catch(loginErr);fbAuth.onAuthStateChanged(onUser);if(view==="set")render()}catch(e){}
 })();
