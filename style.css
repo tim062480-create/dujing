@@ -272,3 +272,4 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .qbr{margin:18px 0}.qbr .vol .qf{margin-inline:2px}.qbook{font-size:13px;color:var(--muted);margin:18px 0 14px}
 .qhist{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:18px}.qhist::backdrop{background:rgba(10,20,26,.5)}.qhr{display:flex;gap:10px;border-top:1px solid var(--line)}.qhr button{min-height:54px;padding:8px 0}.qhr button:first-child{flex:1;text-align:left}.qhr b{display:block;font-weight:600}.qhr small{color:var(--muted)}.qhr .del{min-width:52px}.qhist .qclose{min-height:46px;margin-top:14px;padding:0 20px;border:1px solid var(--line);border-radius:6px}
 @media (min-width:760px){.qform{bottom:0}}@media (max-width:359px){#tabs a{font-size:18px}}
+.qsrc .qby{color:var(--ink);font-weight:600}
