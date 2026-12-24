@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>經文驗證 v5｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=3"></head>
+<body class="rep"><main id="main">
+<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>
+<h1>讀經經文驗證報告 v5（線上網站 × PDF）</h1>
+<ul><li><strong>問題</strong>：家人實際看到的線上網站，經文和下載的 PDF 一不一樣？</li><li><strong>統計時點</strong>：2026-12-04 11:45（線上網站 GitHub main commit 08dbaae）　<strong>報告更新</strong>：2026-12-04</li><li><strong>資料來源</strong>：線上網站 <a href="https://tim062480-create.github.io/family-ledger/books/" target="_blank" rel="noopener">https://tim062480-create.github.io/family-ledger/books/</a> ；GitHub <code>tim062480-create/family-ledger</code>（main）；本機 PDF <code>data\經文</code>（v3 已確認 1,006 檔與 amtb.tw 相同）</li><li><strong>程式</strong>：<code>src\經文驗證\site_vs_local.py</code>（新增）、<code>compare_text.py --web &lt;線上版 books&gt; --all</code>、<code>compare_hb.py --web &lt;線上版 books&gt;</code></li></ul>
+<h2>結論</h2>
+<p><strong>線上網站的經文和 PDF 一致。</strong></p>
+<div class="tw"><table><thead><tr><th>書</th><th>逐字一致</th><th>PDF 本文字數 ＝ 線上網站字數</th><th>日期／地點</th></tr></thead><tbody><tr><td>太上感應篇</td><td>195 / 195 集</td><td>599,102 ＝ 599,102</td><td>全部正確</td></tr><tr><td>弟子規</td><td>41 / 41 集</td><td>356,561 ＝ 356,561</td><td>全部正確</td></tr><tr><td>無量壽經（淨土大經解演義）</td><td>600 / 600 集</td><td>8,070,618 ＝ 8,070,618</td><td>全部正確</td></tr><tr><td>十善業道經</td><td>149 / 149 集</td><td>478,162 ＝ 478,162</td><td>全部正確</td></tr><tr><td>了凡四訓</td><td>20 / 20 集</td><td>136,384 ＝ 136,384</td><td>全部正確</td></tr><tr><td>太上感應篇彙編</td><td>結果與 v2 完全相同</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>彙編沒有「需要人工看」的差異；剩下的只有電子版亂碼頁和 □ 缺字（第 32、36、605 頁及 2 字），要對照原書（步驟 6）。</p>
+<h2>三方怎麼確認</h2>
+<ol><li><strong>線上網站 × GitHub main</strong>：在內建瀏覽器逐檔下載線上 <code>books/</code> 全部 1,144 個檔算 SHA-256，和 GitHub main 的 <code>books/</code> 逐資料夾比摘要，<strong>全部相同</strong>。彙編在 11:44 重抓一次，138 檔沒有變。</li><li><strong>PDF × 線上版文字</strong>：直接拿 GitHub main 的 <code>books/</code>（＝線上版）跑逐字比對，結果如上表。</li><li><strong>PDF × amtb.tw</strong>：見 v3，1,006 / 1,006 相同。</li></ol>
+<p>另外確認：經文檔最後一次修改是 commit 3d75acc（v2 的修正），之後的 commit 沒有動到經文。</p>
+<h2>發現：電腦裡的網站副本比較舊</h2>
+<p><code>src\網站\books</code> 和線上版有 <strong>66 個檔不同</strong>（太上感應篇 17、弟子規 11、無量壽經 27、十善業道經 6、彙編 4、總目錄 1）。它們就是 3d75acc 修正過的檔，也就是說電腦副本還是修正前的版本；<code>index.html</code>、<code>tools\books_extract.py</code> 也比 GitHub 舊。線上網站不受影響（正式版以 GitHub 為準）。明細雜湊：<code>第三段_本機網站副本_雜湊.tsv</code>。</p>
+<h2>檔案</h2>
+<ul><li><code>第二段_五本講記_線上版\</code>：逐集比對與差異明細</li><li><code>第二段_太上感應篇彙編_線上版\</code>：彙編比對與差異明細</li><li><code>第三段_本機網站副本_雜湊.tsv</code>：電腦副本 1,144 檔的 SHA-256</li></ul>
+<footer class="src"><p>原始報告：經文驗證報告_v5.md。這一頁只重新排版，內容沒有更動。</p></footer>
+</main></body></html>

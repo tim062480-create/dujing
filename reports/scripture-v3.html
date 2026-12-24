@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>經文驗證 v3｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=3"></head>
+<body class="rep"><main id="main">
+<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>
+<h1>讀經經文驗證報告 v3（第一段 PDF 指紋：全部集數）</h1>
+<ul><li><strong>範圍</strong>：五本講記<strong>全部集數</strong>（太上感應篇 195、弟子規 41、無量壽經 600、十善業道經 149、了凡四訓 20，共 1,005 集）＋太上感應篇彙編 1 檔，合計 1,006 個 PDF</li><li><strong>統計時點</strong>：網站端 2026-12-01（第 21 集以後；前 20 集與彙編沿用 v1）　<strong>報告更新</strong>：2026-12-04</li><li><strong>資料來源</strong>：淨空老法師專集網 amtb.tw（講記 <a href="https://ft.amtb.tw/ft.php?sn=編號&amp;docstype=pdf" target="_blank" rel="noopener">https://ft.amtb.tw/ft.php?sn=編號&amp;docstype=pdf</a> ；彙編 <a href="https://www1.amtb.tw/pdf/HZ28-018-01.pdf" target="_blank" rel="noopener">https://www1.amtb.tw/pdf/HZ28-018-01.pdf</a>）；本機 <code>data\經文</code></li><li><strong>程式</strong>：<code>src\經文驗證\fingerprint_local.py --all</code>、<code>browser_fingerprint.js</code>、<code>web_digest_check.py</code>（新增）、<code>compare_fingerprints.py</code></li><li>PDF 只讀不改。第二段（逐字比對）沿用 v2：1,005 集逐字一致。</li></ul>
+<h2>結論</h2>
+<p><strong>1,006 / 1,006 個 PDF 和 amtb.tw 網站上的檔案相同</strong>，沒有任何不同的檔案，所以不需要另外下載逐字比對。</p>
+<div class="tw"><table><thead><tr><th>書</th><th>檔案數</th><th>結果</th></tr></thead><tbody><tr><td>太上感應篇</td><td>195</td><td>全部相同</td></tr><tr><td>弟子規</td><td>41</td><td>全部相同</td></tr><tr><td>無量壽經（淨土大經解演義）</td><td>600</td><td>全部相同</td></tr><tr><td>十善業道經</td><td>149</td><td>全部相同</td></tr><tr><td>了凡四訓</td><td>20</td><td>全部相同（v1）</td></tr><tr><td>太上感應篇彙編</td><td>1</td><td>相同（整檔 SHA-256，v1）</td></tr></tbody></table></div>
+<p>本機 PDF 合計 216,993,493 位元組，無缺檔。</p>
+<h2>怎麼比的</h2>
+<ul><li>amtb 的講記 PDF 是每次下載時即時產生，檔內只有 <code>/CreationDate</code>（下載時間）會變。指紋＝把這 14 位數字換成 0 之後的 SHA-256；其餘每個位元組都要一樣才算相同。每個檔都只有 1 個 CreationDate。</li><li>網站端：在內建瀏覽器開 ft.amtb.tw，每批 10 集、批間停 15 秒抓取（只在瀏覽器記憶體計算，不存 PDF），905 集全部成功，沒有遇到 HTTP 429。</li><li>搬資料：905 筆網站指紋沒有逐筆複製出瀏覽器，而是兩邊用同一格式（每行「編號、位元組、指紋」）各算 SHA-256 摘要，全部及每本書的摘要都相同，才寫出 <code>第一段_網站指紋_21集以後.tsv</code>。摘要值見 <code>第一段_網站指紋摘要_905集.json</code>，可用 <code>web_digest_check.py</code> 重算。</li></ul>
+<h2>檔案</h2>
+<ul><li><code>第一段_本機指紋_全部集數.csv</code>：本機 1,006 檔的指紋</li><li><code>第一段_網站指紋_全部集數.tsv</code>：網站指紋（v1 前 20 集＋彙編，加上本次 905 集）</li><li><code>第一段_指紋比對.csv</code>：合併比對表，「結果」欄全部為「相同」</li></ul>
+<h2>還沒做的（需要你）</h2>
+<ul><li>步驟 6：彙編書第 32、36、605 頁，以及「病□久廢」「風水，□墳」2 字，請對照原書核對／補字。</li></ul>
+<footer class="src"><p>原始報告：經文驗證報告_v3.md。這一頁只重新排版，內容沒有更動。</p></footer>
+</main></body></html>

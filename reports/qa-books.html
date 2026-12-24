@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>學佛答問：抓取驗證報告</title><style>:root{--bg:#eef1ef;--card:#f9fbfa;--ink:#17242b;--muted:#566870;--line:#cbd5d5;--accent:#23566f;--onaccent:#f4f8f8;--red:#bb2f25;--cover:#1f4357;--coverink:#eef4f3;
+ --kai:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif;--ui:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#10191e;--card:#18242a;--ink:#dfe7e6;--muted:#93a5ab;--line:#2f4048;--accent:#8fc1d6;--onaccent:#0e2029;--red:#ee7a69;--cover:#1b3a4b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.main{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+body{padding:28px 16px 40px}body>*{max-width:820px;margin-inline:auto}h1{font:400 30px/1.3 var(--kai);margin-block:0 4px}h2{font-size:21px;margin-block:36px 10px}h3{font-size:17px;margin-block:24px 8px}li{margin-bottom:6px}.m,footer{color:var(--muted)}footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}.w{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{font-weight:600}td:first-child{min-width:4.5em}td:nth-child(2){min-width:4em}</style></head><body>
+<h1>學佛答問：抓取驗證報告</h1><p class="m">第 8 版，2026-12-24。範圍：第一個網址（《學佛答問》五冊），以及兩站的來源盤點。</p>
+<h2>結論</h2>
+<ul><li>五冊共 <b>1154 則、486,724 字</b>，每則都有問、有答、有講次編號和原書頁碼。</li>
+<li><b>第二到五冊：信心很高。</b>文字直接從 PDF 取出，不是看圖辨識（第二、三、四冊用華藏的 PDF，第五冊用專集網的 PDF），再和華藏電子書自己的文字逐頁比對。</li>
+<li><b>第一冊：信心高，但比其他四冊低一級。</b>華藏的第一冊是掃描圖，沒有文字可以直接取。做法是用專集網的 PDF 文字當底，再逐字疊在掃描圖上比對，不同的地方改成華藏版。</li>
+<li>目前沒有已知的錯字。但我不能保證「絕對零錯」，所以附了抽查頁，請你親自驗證。</li></ul>
+<h2>請你這樣驗證</h2>
+<ol><li>啟動程式（指令在對話裡），打開 <a href="http://127.0.0.1:8765/verify" target="_blank" rel="noopener">抽查頁</a>。不需要金鑰。</li><li>選冊別，按「隨機抽一則」。左邊是我抓的文字，右邊是原書那一頁。</li><li>建議第一冊多抽一些。發現任何一個字不同，把編號（例如 B1-017）告訴我。</li></ol>
+<h2>各冊的檢查結果</h2>
+<div class="w"><table><tr><th>冊</th><th>則數</th><th>和華藏電子書比對</th><th>結果</th></tr><tr><td>第一冊</td><td>130</td><td>42,145 字逐字疊在掃描圖上，可疑的字都放大看過</td><td>找到 14 處兩版不同，全部改成華藏版（見下表）</td></tr><tr><td>第二冊</td><td>187</td><td>217 頁、73,674 字</td><td>字與順序相同。華藏的文字檔把標點都變成亂碼，標點另外用字形對照確認。PDF 缺 1 個字（見下）</td></tr><tr><td>第三冊</td><td>215</td><td>258 頁、79,960 字</td><td>257 頁完全相同，另 1 頁是前言，只有排列順序不同</td></tr><tr><td>第四冊</td><td>131</td><td>229 頁、79,079 字</td><td>字與順序相同，標點情況同第二冊</td></tr><tr><td>第五冊</td><td>491</td><td>8,118 行、215,490 字</td><td>每頁用字完全相同，5 行只有排列順序不同</td></tr></table></div>
+<h3>另外做的檢查</h3>
+<ul><li><b>漏字：</b>把已抓到的字從頁面塗白，看還剩什麼。只找到第二冊第 140 頁「七寶鉢器」的「鉢」，PDF 裡有圖沒有文字，已看原頁補上。</li>
+<li><b>獨立來源：</b>和專集網舊站的 1132 則文字比對，891 則漢字完全相同，225 則用詞不同，38 則找不到對應。用詞不同的全部看過，是兩邊編輯不同（舊站較口語），以書為準。這一步抓到我的程式把第四冊 19 行的「學」轉成「学」，已修正。</li>
+<li><b>問答切分：</b>書上的「問：」數量和切出的則數一致，全部字數前後相符。</li>
+<li><b>人工看圖：</b>最後用固定亂數每冊抽 1 則，共 5 則，逐字看過，全部一致。</li></ul>
+<h3>第一冊改成華藏版的地方</h3>
+<p>兩站的文字有 14 處不同。從內容看，華藏像是後來修訂過的版本（這是推斷，網站沒有說明）。已決定以華藏版為準。</p>
+<div class="w"><table><tr><th>PDF 頁</th><th>舊版（專集網）</th><th>採用（華藏）</th></tr><tr><td>27</td><td>從膝蓋走的是餓鬼道，從肚臍走的是畜生道</td><td>從膝蓋走的是畜生道，從肚臍走的是餓鬼道</td></tr><tr><td>27</td><td>從頭頂走的是天道</td><td>從眼睛走的是天道</td></tr><tr><td>27</td><td>世界也是從頭頂上走的</td><td>世界則是從頭頂上走的</td></tr><tr><td>31</td><td>大部份的員工</td><td>大部分的員工</td></tr><tr><td>32</td><td>一筆勾銷</td><td>一筆勾消</td></tr><tr><td>42</td><td>《聊齋志異》</td><td>《聊齋誌異》</td></tr><tr><td>44</td><td>查、平均壽命</td><td>查，平均壽命</td></tr><tr><td>54</td><td>垃圾桶裡</td><td>垃圾筒裡</td></tr><tr><td>59</td><td>優秀的底下一代人，對社會</td><td>優秀的下一代，對社會</td></tr><tr><td>75</td><td>古時候字紙大都是讀聖賢書人文以載道，所以</td><td>古時候的字紙，幾乎都是聖賢人的教誨，所以</td></tr><tr><td>78</td><td>以補魚為業</td><td>以捕魚為業</td></tr><tr><td>88</td><td>從近代往生錄裡面</td><td>從《近代往生錄》裡面</td></tr><tr><td>109</td><td>《戒經》</td><td>「戒經」</td></tr><tr><td>149</td><td>不被隨境界所轉</td><td>不被境界所轉</td></tr></table></div>
+<h3>照原書保留、看起來像錯字的地方</h3>
+<ul><li>B3-036 原書印成「不當瞋怒嫉妒』，前後引號不成對，沒有改。</li>
+<li>第二到五冊印出來的字形是「眞、爲」，但官方檔案裡存的文字就是「真、為」。這是字型的寫法，資料庫照檔案存的文字。</li>
+<li>有 36 則的講次編號比較短（例如 21-18），原書就是這樣。</li></ul>
+<h2>兩站的來源盤點</h2>
+<p>逐筆掃過專集網 2181 套講座、1845 筆電子書、1576 篇文章，以及華藏 1674 篇文章的標題，再查舊站、數位圖書館，並用網路搜尋補查。完整名單在同資料夾的「來源總表.csv」，每筆都有網址。</p>
+<div class="w"><table><tr><th>來源</th><th>數量</th><th>狀態</th></tr><tr><td><a href="https://www.hwadzan.com/archives/35451" target="_blank" rel="noopener">華藏：學佛答問五冊</a></td><td>1154 則</td><td><b>已完成</b></td></tr><tr><td><a href="https://www.amtb.tw/blog/archives/category/faq" target="_blank" rel="noopener">專集網：FAQ 分類（你的第 2 個網址）</a></td><td>18 篇，切出 777 題</td><td>全文已下載，未入庫。728 題和五冊同題</td></tr><tr><td><a href="https://www.amtb.tw/pdf/ans2.pdf" target="_blank" rel="noopener">專集網：ans2.pdf（你的第 3 個來源）</a></td><td>260 頁</td><td>已下載，未入庫。和第二冊大多相同，是另一個版本</td></tr><tr><td><a href="http://www1.amtb.tw/section1/fl1.asp?web_choice=1" target="_blank" rel="noopener">專集網舊站：答疑解惑</a></td><td>1132 則</td><td>已下載，只用來核對。約 46 則書上找不到同題</td></tr><tr><td><a href="https://www.amtb.tw/#/play_video/29/522" target="_blank" rel="noopener">專集網：學佛答問集 29-522</a></td><td>1003 集</td><td>有文字，未抓。<b>最大的後續來源</b></td></tr><tr><td>專集網：其他答問講座</td><td>154 套、264 集</td><td>有文字，未抓</td></tr><tr><td>華藏：答香港參學同修等文章</td><td>41 篇</td><td>全文已下載，未入庫。之九十九沒找到</td></tr><tr><td>專集網：其他答問電子書</td><td>臨終助念答問、21-236「童蒙養正」答問節錄</td><td>臨終助念答問已下載，其餘未抓</td></tr><tr><td>專集網：只有影音的答問</td><td>45 套、253 集</td><td>網站沒有文字，抓不到原文</td></tr><tr><td>第二批：訪談、座談、專訪</td><td>講座 63 套、文章 13 篇、電子書 18 筆</td><td>等第一批做完。這是用標題關鍵字篩的，混有不是問答或不是淨空老法師的書，抓之前要再挑</td></tr></table></div>
+<h2>可能漏掉什麼</h2>
+<ul><li>標題沒有「答問、問答、座談」等字，但內容有問答的講座。盤點只看標題，沒有逐集讀內容。</li>
+<li>兩站的全文檢索中心，我的搜尋沒有取得結果，沒辦法用它交叉確認。</li>
+<li>佛陀教育雜誌可能有答問專欄，32 篇分類文章還沒逐期查。</li>
+<li>已下架、改名，或只存在影音裡的內容。兩站都沒有網站地圖可以對總數。</li>
+<li>網路搜尋沒有查到官方的第六冊。</li></ul>
+<h2>問答視窗</h2>
+<ul><li>AI 只回傳編號，畫面上的字由程式照編號從資料庫取出。測試時故意讓 AI 回傳假編號和自己寫的句子，全部被丟掉。</li>
+<li>11 項流程測試通過，其中一項逐則確認 1154 則和資料庫相同。</li>
+<li><b>還沒測：真的 AI 選得準不準。</b>AI 可能選到不夠相關的一則，或漏掉其實有的。已準備 24 題（有答案、換句話問、資料庫沒有各 8 題）。</li></ul>
+<footer>資料來源：<a href="https://www.hwadzan.com/" target="_blank" rel="noopener">華藏淨宗弘化網</a>、<a href="https://www.amtb.tw/" target="_blank" rel="noopener">淨空老法師專集網</a>、<a href="http://www1.amtb.tw/section1/fl1.asp?web_choice=1" target="_blank" rel="noopener">專集網舊站</a>。抓取日期 2026-12-24，頁面更新 2026-12-24。專集網聲明：歡迎流通，但不得擅加版權、任意增減內容或牟利。</footer></body></html>

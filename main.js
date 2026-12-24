@@ -1,5 +1,5 @@
 // ---- 讀經：書架、今天、背誦、設定 ----
-const APP="讀經",UPDATED="2026-12-22",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
+const APP="讀經",UPDATED="2026-12-25",DATA_AT="2026-12-22",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
 const $=id=>document.getElementById(id);
 function mkEl(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
 function btn(cls,txt,fn){const b=mkEl("button",cls,txt);b.type="button";b.onclick=fn;return b}
@@ -58,7 +58,7 @@ function render(){if(!rdIdx)return;const m=$("main");m.innerHTML="";const v=view
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   ({today:vToday,shelf:vShelf,book:vBook,recite:vRecite,set:vSet,add:vAdd})[view](m);
   const f=mkEl("footer","src");f.append(mkEl("p",null,"經文來源："));const p=f.firstChild;[["淨空老法師專集網 amtb.tw","https://www.amtb.tw/"],["book.bfnn.org","https://book.bfnn.org/"]].forEach(([t,u],i)=>{if(i)p.append("、");const a=mkEl("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";p.append(a)});
-  f.append(mkEl("p",null,`收錄 ${rdIdx.books.filter(b=>b.kind!=="my").length} 部，統計到 ${UPDATED}。頁面更新：${UPDATED}`));m.appendChild(f)}
+  f.append(mkEl("p",null,`收錄 ${rdIdx.books.filter(b=>b.kind!=="my").length} 部，統計到 ${DATA_AT}。頁面更新：${UPDATED}`));m.appendChild(f)}
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
 const COVER={hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36"},SLIP={hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓"};
 function cover(b,cls){const d=mkEl("span","cover"+(cls?" "+cls:""));d.style.setProperty("--c",COVER[b.id]||"#4d5a5e");d.setAttribute("aria-hidden","true");d.appendChild(mkEl("span","slip",(SLIP[b.id]||b.name).slice(0,7)));return d}
@@ -127,6 +127,7 @@ function vSet(m){m.appendChild(mkEl("h1","pt","設定"));const p=rdPref();
   const f=mkEl("section");f.appendChild(mkEl("h2",null,"專注模式提醒"));f.appendChild(mkEl("p","sub","讀經超過這個時間，問你要不要打開手機的專注模式。iPhone 會執行同名的「捷徑」。"));
   const g=mkEl("div","form"),l1=mkEl("label",null,"多久提醒"),s=document.createElement("select");[[0,"不提醒"],[5,"5 分鐘"],[10,"10 分鐘"],[15,"15 分鐘"],[20,"20 分鐘"],[30,"30 分鐘"]].forEach(([v,t])=>{const o=mkEl("option",null,t);o.value=v;o.selected=+(p.focusMin||0)===v;s.appendChild(o)});s.onchange=()=>rdSet({focusMin:+s.value});l1.appendChild(s);g.appendChild(l1);
   [["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=p[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.appendChild(x);g.appendChild(l)});f.appendChild(g);m.appendChild(f);
+  const pf=mkEl("section");pf.append(mkEl("h2",null,"經文來源與驗證報告"),mkEl("p","sub","經本從哪裡來、怎麼轉成文字、做過哪些核對，還有完整的驗證報告。"));const pa=mkEl("a","vlink","看來源與驗證報告");pa.id="proof";pa.href="reports/";pf.appendChild(pa);m.appendChild(pf);
   const o=mkEl("section");o.appendChild(mkEl("h2",null,"其他"));const la=mkEl("a","vlink","打開家庭記帳本");la.href="/family-ledger/";o.append(mkEl("p","sub","背誦的聲音由手機或瀏覽器的語音辨識（Apple 或 Google）處理，這個網站不錄音、不儲存聲音。字體、字級和底色在閱讀畫面右上角的「Aa」調整。"),la);m.appendChild(o)}
 
 // ---- 登入與同步 ----
@@ -151,6 +152,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
   $("brand").textContent=APP;document.title=APP+"｜讀經與語音背誦";initRead();rcInit();window.addEventListener("hashchange",route);
   try{rdIdx=await(await fetch("books/index.json?v=1")).json()}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
+  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden,asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   try{firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}
     fbAuth.getRedirectResult().catch(loginErr);fbAuth.onAuthStateChanged(onUser);if(view==="set")render()}catch(e){}
 })();

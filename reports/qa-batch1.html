@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>其他問答來源下載｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=3"></head>
+<body class="rep"><main id="main">
+<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>
+<h1>學佛答問：第一批其他來源下載報告</h1>
+<p>更新：2026-12-25。只下載原始檔並檢查，<strong>還沒核對內容、還沒放進問答資料庫</strong>。</p>
+<h2>結論</h2>
+<div class="tw"><table><thead><tr><th>來源</th><th>應抓</th><th>抓到</th><th>缺</th></tr></thead><tbody><tr><td>專集網講座 155 套</td><td>1267 集</td><td>1266 集</td><td>1 集</td></tr><tr><td>專集網電子書</td><td>12 筆</td><td>11 筆</td><td>1 筆</td></tr></tbody></table></div>
+<p>講座全文合計 3,761,092 字。電子書 11 筆中，6 筆以前就下載過，這次確認大小和網站相同，沒有重抓；新抓 5 筆。</p>
+<h2>缺的</h2>
+<ul><li><strong>學佛答問集 29-522 第 376 集</strong>：網站自己的清單也沒有這一集，網站介面回報沒有資料。來源總表寫 1003 集，實際清單是 1002 集。</li><li><strong>電子書《幽冥問答錄白話註解》單行本 ch41-02-01.pdf</strong>：網站連結失效（404）。同批有抓到《冥報記／幽冥問答錄白話註解合刊》，內容是否相同還沒核對。</li></ul>
+<h2>要注意的</h2>
+<ul><li><strong>29-522 第 611 集</strong>：網站有這一集，但沒有文字。</li><li><strong>29-522 有 1001 集在文末註明「節錄自 21-090」</strong>，而 21-090 這次也下載了。所以這兩套很可能大量重複，入庫前要先處理，不能當成一千多則新問答。</li><li>把 29-522 的回答和已入庫的五冊比對，950 集裡有 306 集找到相同的 14 字片段，表示也和五冊部分重複。這是粗略比對，不是精確的重複數。</li><li>21-245 和 29-047 的第 1 集，去掉標題後正文相同。</li><li>29-522 第 28 集內文寫的檔名是 29-512-0028，看起來是網站寫錯，原始檔沒有改。</li><li>《莖草集（一）黃念祖居士答問篇》是掃描圖，沒有文字可取；從書名看，回答的人也不是淨空老法師，入庫前要先確認要不要收。</li></ul>
+<h2>來源與時間</h2>
+<ul><li>講座：[淨空老法師專集網](<a href="https://www.amtb.tw/" target="_blank" rel="noopener">https://www.amtb.tw/</a>) 播放頁使用的公開介面 <a href="https://www.amtb.tw/v2/playlist?src=集號.mp4" target="_blank" rel="noopener">https://www.amtb.tw/v2/playlist?src=集號.mp4</a></li><li>電子書：<a href="https://www.amtb.tw/pdf/檔名" target="_blank" rel="noopener">https://www.amtb.tw/pdf/檔名</a></li><li>抓取時間：2026-12-25 02:22 到 04:57（台灣時間）。一次只發一個請求，每次間隔至少 1.1 秒。</li><li>03:02 電腦因 Windows 更新 KB5143899 自動重新開機，下載中斷；04:47 從中斷處接著抓完。</li></ul>
+<h2>怎麼檢查的</h2>
+<ol><li>每套的集數對照來源總表和網站清單。</li><li>重算每個檔案的 SHA-256 指紋，和下載時的紀錄相同。</li><li>檢查集號、能不能打開、有沒有空檔、亂碼、錯誤頁、完全相同的檔案。</li><li>固定亂數抽 10 集（29-522 抽 5 集、其他抽 5 集），和網站另外提供的 PDF 版比對，去掉空白、頁碼和日期行後，<strong>10 集逐字相同</strong>。</li></ol>
+<h2>漏抓的可能性</h2>
+<ul><li>這次只抓來源總表列的講座。標題看不出是問答的講座、只有影音沒有文字的 45 套，都不在內。</li><li>抽樣只有 10 集，不能保證網站上兩種版本每一集都相同。</li></ul>
+<h2>檔案</h2>
+<ul><li>原始檔：<code>data/raw/學佛問答/04_專集網講座/</code>、<code>data/raw/學佛問答/05_專集網電子書/</code>，各有 manifest.jsonl 記錄網址、時間、大小和指紋</li><li>程式：<code>src/學佛問答/fetch_batch1.py</code>（重跑會自動跳過已下載的）、<code>src/學佛問答/check_batch1.py</code></li></ul>
+<h2>下一步</h2>
+<p>等使用者確認五冊可靠後，再切分問答、和五冊去重、逐字核對，然後才入庫。</p>
+<footer class="src"><p>原始報告：第一批下載報告.md。這一頁只重新排版，內容沒有更動。</p></footer>
+</main></body></html>

@@ -10,6 +10,7 @@ button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulati
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 h1,h2,p{margin:0}a{color:var(--accent)}
 #top{display:flex;align-items:baseline;gap:12px;max-width:860px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 6px}
+#top .fbbtn{margin-left:auto;align-self:center;color:var(--accent)}
 #brand{font:700 24px/1.3 var(--kai);color:var(--ink);text-decoration:none}
 #main{max-width:860px;margin:0 auto;padding:8px 20px calc(96px + env(safe-area-inset-bottom))}
 #main>section{margin:0 0 34px}
@@ -256,3 +257,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 @media (max-width:360px){.rchints button,.rcctl button,.rcrange button{font-size:13.5px}}
 /* 鍵盤打開時少留空白，讓經文多露出一點 */
 .rcover.kbup .rctop,.rcover.kbup .rcheard{display:none}.rcover.kbup .rcscroll{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:110px}.rcover.kbup .rcfoot{padding:6px 12px}.rcover.kbup .rchints{margin:6px 0 0}.rcover.kbup .rchints button{min-height:42px}.rcover.kbup #rcLive:not(.fin) .rcctl{display:none}
+/* 驗證報告頁（reports/，由 tools/reports.js 產生） */
+.rep #main{padding-bottom:40px}.rep h1{font:700 28px/1.35 var(--kai);margin:6px 0 16px}.rep h2{margin:32px 0 8px}.rep h3{font-size:17px;margin:22px 0 6px}.rep p{margin:0 0 12px}.rep li{margin-bottom:7px}.rep ul,.rep ol{padding-left:24px;margin:0 0 14px}
+.rep .tw{overflow-x:auto;margin:0 0 16px}.rep table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}.rep th,.rep td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;min-width:5.5em}.rep code{font-size:.92em;background:var(--track);padding:1px 5px;border-radius:4px}.rep pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;font:15px/1.7 var(--ui)}.rep blockquote{margin:0 0 12px;padding-left:12px;border-left:3px solid var(--line)}.rep hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.rep .rl{list-style:none;padding:0}.rep .rl li{border-top:1px solid var(--line);padding:11px 0;margin:0}.rep .rl li>a{font-weight:600}.rep .rl small{display:block;color:var(--muted);font-size:14px}

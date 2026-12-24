@@ -3,6 +3,8 @@
 讀經與語音背誦。純靜態網頁，沒有後端。網址：https://tim062480-create.github.io/dujing/
 
 - `main.js` 今天／書架／背誦／設定、登入與同步；`read.js` 閱讀畫面（由家庭記帳本移來）；`recite.js` 語音背誦與複習間隔
+- `feedback.js` 意見信箱、累積 3 小時邀請一次（學佛答問也用這個檔案）；意見寫進 Firebase 的 `feedback`
+- `reports/` 來源與驗證報告，由 `node tools/reports.js` 從專案的 `output/` 產生，不手動改；目錄頁內容在 `tools/reports-index.html`
 - `books/` 由 `node tools/build.js` 從隔壁的 `family-ledger/books` 合併產生，不手動改
 - 測試：`node tests/run.js`（要 Playwright，`family-ledger` 專案放在同一層）
 - 改 js／css 後，把 index.html 裡的 `?v=` 加一

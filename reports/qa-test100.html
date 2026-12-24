@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>學佛答問 100 題測試｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=3"></head>
+<body class="rep"><main id="main">
+<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>
+<h1>學佛答問：100 題測試報告</h1>
+<p>更新：2026-12-24。模型 Claude Haiku 5.5。題目在 src/學佛問答/app/questions100.json 和 questions_new20.json，每次原始結果是同資料夾的「百題_*.json」。</p>
+<h2>結論</h2>
+<div class="tw"><table><thead><tr><th></th><th>題數</th><th>正確</th></tr></thead><tbody><tr><td>有答案（口語改寫）</td><td>55</td><td>52</td></tr><tr><td>資料庫沒有（不該回答）</td><td>22</td><td>22</td></tr><tr><td>接著問（有標準答案的）</td><td>18</td><td>16</td></tr><tr><td><strong>合計</strong></td><td><strong>95</strong></td><td><strong>90（95%）</strong></td></tr><tr><td>另外 20 題全新的</td><td>20</td><td>18</td></tr></tbody></table></div>
+<p>另有 5 題「接著問」沒有單一標準答案，由人看。全新 20 題是修完才出的，成績和 100 題接近，表示不是把答案背起來。</p>
+<p>「正確」的意思：標準答案出現在「直接回答」；不該回答的題目什麼都沒列。它不代表每一則列出的問答都很貼切。</p>
+<h2>沒答對的 7 題</h2>
+<ul><li>5 題有找到對的那則，但只放在「相關」：#17、#18、#80、#89、#111。</li><li>#37「想去念佛堂住到往生」被誤當成找機構服務而擋掉。已修正，之後重測有列出來。</li><li>#119「在辦公室念佛要出聲嗎」列出的是別的問答。</li></ul>
+<p>跑完 100 題後，又補了兩句「哪些問題不該擋」的規則（#37 和「老法師跟李木源」）。這個步驟單獨重測過，但沒有再重跑整套 100 題。</p>
+<h2>過程</h2>
+<div class="tw"><table><thead><tr><th>版本</th><th>做了什麼</th><th>95 題正確</th></tr></thead><tbody><tr><td>第 1 版</td><td>只跑前半，用來找錯</td><td>41/49</td></tr><tr><td>第 2 版</td><td>加「問題」索引、加逐則複查</td><td>84/95</td></tr><tr><td>第 3、4 版</td><td>擋掉非問答的要求、接續判斷獨立成一步</td><td>只跑部分</td></tr><tr><td>第 5 版</td><td>修正側邊對話審查找到的程式問題</td><td>89/95</td></tr><tr><td>第 6 版</td><td>接續時一定帶上前一題；用字很像時不擋</td><td>90/95</td></tr></tbody></table></div>
+<p>中途金鑰曾達到用量上限，調高後才跑完。</p>
+<h2>限制</h2>
+<ul><li>同一題每次結果可能略有不同。「幾點睡覺好 → 做不到像釋迦牟尼佛」用第 6 版連跑 5 次，5 次都接對。</li><li>每句的時間中位數約 10 秒，九成在 18 秒內（同時跑很多題時測的）。比之前慢，因為多了複查。</li><li>費用每句約 0.003 美元。這次測試總共約 1.3 美元。</li><li>標準答案是 AI 訂的，其中 2 題看過結果後更正過（#85 原本寫錯；#95 多加一則也正確的）。</li></ul>
+<footer class="src"><p>原始報告：百題測試報告.md。這一頁只重新排版，內容沒有更動。</p></footer>
+</main></body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>經文驗證 v1｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=3"></head>
+<body class="rep"><main id="main">
+<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>
+<h1>讀經經文驗證報告 v1</h1>
+<ul><li><strong>範圍</strong>：太上感應篇、弟子規、無量壽經（淨土大經解演義）、十善業道經、了凡四訓，各前 20 集（共 100 集）＋太上感應篇彙編（全書 134 段）</li><li><strong>統計時點</strong>：2026-12-01（amtb.tw 與網站資料都在當天 21:50–23:30 取得）　<strong>報告更新</strong>：2026-12-01</li><li><strong>資料來源</strong>：淨空老法師專集網 amtb.tw（講記 PDF：<a href="https://ft.amtb.tw/ft.php?sn=編號&amp;docstype=pdf" target="_blank" rel="noopener">https://ft.amtb.tw/ft.php?sn=編號&amp;docstype=pdf</a>；彙編：<a href="https://www1.amtb.tw/pdf/HZ28-018-01.pdf" target="_blank" rel="noopener">https://www1.amtb.tw/pdf/HZ28-018-01.pdf</a>）；本機 <code>data\經文</code>；網站 <a href="https://tim062480-create.github.io/family-ledger/" target="_blank" rel="noopener">https://tim062480-create.github.io/family-ledger/</a> （<code>books/</code> 資料）</li><li><strong>程式</strong>：<code>src\經文驗證\</code>（可重跑，說明見該資料夾 README.md）。全程只讀取，<strong>沒有修改任何 PDF 或網站檔案，也沒有另外下載</strong>。</li></ul>
+<hr>
+<h2>結論先講</h2>
+<div class="tw"><table><thead><tr><th>項目</th><th>結果</th></tr></thead><tbody><tr><td>第一段：amtb.tw 上的 PDF vs 你下載的 PDF</td><td><strong>101 個檔案全部相同</strong>（100 集＋彙編），不需要另外下載</td></tr><tr><td>第二段：五本講記本文逐字</td><td><strong>97 / 100 集完全一致</strong>；十善業道經第 7、8、10 集網站<strong>漏了開頭短句（共 35 字）</strong></td></tr><tr><td>第二段：講記的日期／地點欄位</td><td>日期全部正確；<strong>地點欄位有 15 集顯示錯誤</strong>（弟子規 9 集、太上感應篇 4 集、十善業道經 2 集）</td></tr><tr><td>第二段：太上感應篇彙編逐字</td><td>卷一～卷四、書末內文<strong>一致</strong>；書前有 <strong>6 處網站多出頁眉文字</strong>；另有 <strong>3 頁電子版本身是亂碼</strong>，網站內容無法用程式驗證（其中 1 頁網站仍是「待補」）</td></tr><tr><td>網站線上版 vs 電腦裡的網站快照</td><td>235 個經文檔全部相同（只有總目錄 index.json 線上版較新，多了彙編一項，字數記錄一致）</td></tr></tbody></table></div>
+<hr>
+<h2>第一段：PDF 指紋比對（內建瀏覽器 × 本機）</h2>
+<p><strong>做法</strong>：在內建瀏覽器打開 amtb.tw，逐集讀取網站上的 PDF（只在瀏覽器裡計算，不存檔），算 SHA-256 指紋，和 <code>data\經文</code> 裡的檔案比對。分 11 小批進行（網站有流量限制，遇到會自動等待重試）。</p>
+<p><strong>一個要說明的發現</strong>：amtb.tw 的講記 PDF 是「每次下載才即時產生」的，檔案裡會寫入下載當下的時間（<code>/CreationDate</code>）。所以同一集連續下載兩次，整檔指紋也會不同（實測確認）。因此指紋的算法是：<strong>把那 14 位數的時間戳遮成 0，其餘每一個位元組都必須相同</strong>。你的檔案裡記錄的下載時間是 2026-11-25，與說明檔一致。</p>
+<div class="tw"><table><thead><tr><th>書</th><th>集數</th><th>位元組相同</th><th>指紋相同</th></tr></thead><tbody><tr><td>太上感應篇 19-012</td><td>1–20</td><td>20</td><td>20</td></tr><tr><td>弟子規 52-116</td><td>1–20</td><td>20</td><td>20</td></tr><tr><td>無量壽經 02-039</td><td>1–20</td><td>20</td><td>20</td></tr><tr><td>十善業道經 19-014</td><td>1–20</td><td>20</td><td>20</td></tr><tr><td>了凡四訓 19-016</td><td>1–20</td><td>20</td><td>20</td></tr><tr><td>太上感應篇彙編 HZ28-018-01（固定檔，整檔比對，6,854,474 位元組）</td><td>—</td><td>1</td><td>1</td></tr></tbody></table></div>
+<p>→ <strong>沒有不同的檔案，所以不需要另外下載逐字比。</strong> 明細：<code>第一段_指紋比對.csv</code></p>
+<hr>
+<h2>第二段 A：五本講記逐字比對（下載的 PDF × 網站文字）</h2>
+<p><strong>做法</strong>：用 PyMuPDF 取出 PDF 文字（和網站當初轉檔用的 pdftotext 是不同工具，可互相驗證），分成「標題區」（講題、集數、檔名、日期、地點）和「本文」。本文與網站段落都去掉空白後逐字對齊。字數＝不含空白的字元數（含標點）。</p>
+<div class="tw"><table><thead><tr><th>書</th><th>本文逐字一致</th><th>PDF 本文字數</th><th>網站字數</th><th>差</th></tr></thead><tbody><tr><td>太上感應篇</td><td>20 / 20</td><td>61,274</td><td>61,274</td><td>0</td></tr><tr><td>弟子規</td><td>20 / 20</td><td>176,508</td><td>176,508</td><td>0</td></tr><tr><td>無量壽經</td><td>20 / 20</td><td>303,468</td><td>303,468</td><td>0</td></tr><tr><td>十善業道經</td><td><strong>17 / 20</strong></td><td>70,131</td><td>70,096</td><td><strong>−35</strong></td></tr><tr><td>了凡四訓</td><td>20 / 20</td><td>136,384</td><td>136,384</td><td>0</td></tr><tr><td><strong>合計</strong></td><td><strong>97 / 100</strong></td><td><strong>747,765</strong></td><td><strong>747,730</strong></td><td><strong>−35</strong></td></tr></tbody></table></div>
+<p>網站 index.json 記錄的每集字數，也和網站 JSON 實際字數全部相符。</p>
+<h3>⚠ 十善業道經：網站漏掉每集開頭的短句</h3>
+<div class="tw"><table><thead><tr><th>集</th><th>PDF 本文開頭有、網站沒有的字</th><th>字數</th></tr></thead><tbody><tr><td>第 7 集</td><td>諸位同學，大家好！【佛說十善業道經】</td><td>18</td></tr><tr><td>第 8 集</td><td>【佛說十善業道經】</td><td>9</td></tr><tr><td>第 10 集</td><td>請看經本第三頁：</td><td>8</td></tr></tbody></table></div>
+<p><strong>原因</strong>：網站轉檔程式 <code>src\網站\tools\books_extract.py</code> 判斷標題區時，會把本文開頭「少於 14 字的行」也當成標題跳過。第 7、10 集被跳過的句子還被塞進了「地點」欄位（見下）。<br><strong>提醒</strong>：同樣的問題可能也出現在前 20 集以外的集數，這次沒有驗證到。</p>
+<h3>⚠ 地點欄位顯示錯誤（本文不受影響）</h3>
+<div class="tw"><table><thead><tr><th>書</th><th>集</th><th>網站目前顯示的地點</th><th>PDF 上的地點</th></tr></thead><tbody><tr><td>弟子規</td><td>4–10</td><td>：52-116-000X台灣台南淨宗學會</td><td>台灣台南淨宗學會</td></tr><tr><td>弟子規</td><td>13、14</td><td>：52-116-0013（沒有地名）</td><td>台灣台南淨宗學會</td></tr><tr><td>太上感應篇</td><td>14–17</td><td>名：19-012-0014香港檔</td><td>香港</td></tr><tr><td>十善業道經</td><td>7</td><td>新加坡淨諸位同學，大家好！宗學會</td><td>新加坡淨宗學會</td></tr><tr><td>十善業道經</td><td>10</td><td>新加坡淨請看經本第三頁：宗學會</td><td>新加坡淨宗學會</td></tr></tbody></table></div>
+<p>日期欄位：100 集全部與 PDF 相符。</p>
+<p>明細：<code>第二段_五本講記\逐字比對_*.csv</code>（每集一列，含標題區原文）、<code>差異明細_*.csv</code>（每一處不同，含前後文）</p>
+<hr>
+<h2>第二段 B：太上感應篇彙編逐字比對（amtb 電子版 PDF × 網站文字）</h2>
+<p><strong>做法</strong>：依網站目錄分 6 批。PDF 取全部文字，只去掉版心外兩側邊欄（頁眉、頁碼、「感應篇彙編」「卷一」等；位置是實測全書得出）。網站取各段標題＋內文。逐字對齊後自動分類差異，「需要人工看」的逐一查證。</p>
+<div class="tw"><table><thead><tr><th>批次</th><th>書頁</th><th>PDF 字數</th><th>網站字數</th><th>相同字數</th><th>真正的內文問題</th></tr></thead><tbody><tr><td>書前（序・印光大師談・本文）</td><td>6–37</td><td>10,209</td><td>10,265</td><td>9,754</td><td>6 處多出頁眉字；2 頁亂碼人工補字</td></tr><tr><td>卷一</td><td>38–191</td><td>58,051</td><td>58,029</td><td>58,025</td><td>1 個□缺字</td></tr><tr><td>卷二</td><td>192–319</td><td>47,706</td><td>47,679</td><td>47,679</td><td>無</td></tr><tr><td>卷三</td><td>320–470</td><td>55,450</td><td>55,423</td><td>55,423</td><td>無</td></tr><tr><td>卷四</td><td>471–613</td><td>52,265</td><td>51,978</td><td>51,901</td><td>1 個□缺字；1 頁「待補」</td></tr><tr><td>書末（跋・書後・頌）</td><td>614–626</td><td>3,883</td><td>3,883</td><td>3,883</td><td>無（100% 一致）</td></tr></tbody></table></div>
+<p>卷一～卷四其餘的差異都已確認是排版重複的文字：卷名「太上感應篇註講證案彙編卷X」「…卷X終」、書前各篇的標題／落款（網站另外用標題顯示），以及網站自己加的「卷一・前言」標題，都不是內文缺漏。</p>
+<h3>⚠ 書前：網站內文多出頁眉文字（6 處）</h3>
+<p>網站把書前頁面上方的頁眉也當成內文，插在句子中間：</p>
+<div class="tw"><table><thead><tr><th>網站段落</th><th>網站目前的文字</th></tr></thead><tbody><tr><td>太上感應篇註講證案彙編序（周邦道）</td><td>…竊<strong>太上感應篇註講證案彙編序</strong>望讀誦受持之君子…</td></tr><tr><td>重刊序（林俠菴）</td><td>…儒教至<strong>重刊序</strong>理名言…</td></tr><tr><td>印光大師談《感應篇》</td><td>…譬如以<strong>印光大師談《感應篇》</strong>醜像置之於明鏡之前…</td></tr><tr><td>印光大師談《感應篇》</td><td>…民不<strong>印光大師談《感應篇》</strong>聊生也…</td></tr><tr><td>印光大師談《感應篇》</td><td>…諸惡莫作，<strong>印光大師談《感應篇》</strong>眾善奉行…</td></tr><tr><td>印光大師談《感應篇》</td><td>…人天小果而已<strong>印光大師談《感應篇》</strong>乎？…</td></tr></tbody></table></div>
+<p>原因：<code>hb_extract.py</code> 處理書前時只用字級排除頁眉，漏了 9.4pt 的頁眉。</p>
+<h3>⚠ 電子版本身亂碼、程式無法驗證的地方</h3>
+<div class="tw"><table><thead><tr><th>位置</th><th>情況</th><th>網站目前</th></tr></thead><tbody><tr><td>書第 32 頁（太上感應篇本文「侮君親…蔽人之善」）</td><td>電子版整頁亂碼</td><td>人工對照原書補字 234 字</td></tr><tr><td>書第 36 頁（本文「乃計其妻子…胡不勉而行之」）</td><td>電子版整頁亂碼</td><td>人工對照原書補字 222 字</td></tr><tr><td>書第 605 頁（卷四最後一句經文開頭）</td><td>電子版整頁亂碼</td><td>只有經文標題＋「書第 605 頁電子版文字缺漏，待補」</td></tr><tr><td>卷一「慈谿秦三，力貧養母，病□久廢」</td><td>電子版這個字是壞字</td><td>□</td></tr><tr><td>卷四「六曰風水，□墳害人」</td><td>電子版這個字是壞字</td><td>□</td></tr></tbody></table></div>
+<p>這幾處只能拿你的紙本／原檔掃描版人工核對。</p>
+<p>明細：<code>第二段_太上感應篇彙編\逐字比對_hb_*.csv</code>、<code>差異明細_hb_*.csv</code></p>
+<hr>
+<h2>建議下一步（都還沒做，等你決定）</h2>
+<ol><li>修正網站轉檔程式：講記開頭短句不要跳過、地點欄位只取地名；彙編書前排除邊欄頁眉。修好後重新轉檔，再用 <code>src\經文驗證\</code> 重跑一次驗證。</li><li>把驗證範圍擴大到全部集數（設定在 <code>src\經文驗證\books.py</code> 的 <code>N_EPS</code>）。</li><li>彙編第 32、36、605 頁和 2 個□字，用原書人工核對／補字。</li></ol>
+<footer class="src"><p>原始報告：經文驗證報告.md。這一頁只重新排版，內容沒有更動。</p></footer>
+</main></body></html>

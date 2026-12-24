@@ -1,0 +1,28 @@
+// 把專案 output/ 的驗證報告轉成網頁，放進 reports/（只排版，不改報告內容）。用法：node tools/reports.js　來源：../../output
+const fs=require("fs"),path=require("path"),ROOT=path.join(__dirname,".."),SRC=path.join(ROOT,"../../output"),OUT=path.join(ROOT,"reports"),Q="學佛問答",S="經文驗證";
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const inl=s=>{const c=[];s=esc(s).replace(/`([^`]+)`/g,(_,x)=>{c.push(x);return`\u0001${c.length-1}\u0001`}).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/https?:\/\/[^\s）)，；、<\u0001]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>`<code>${c[i]}</code>`)};
+function md(t){const L=t.replace(/^\ufeff/,"").replace(/\r/g,"").split("\n"),o=[];let i=0;
+  const li=/^(\s*)(?:[-*]|\d+\.)\s+(.*)$/,cells=l=>l.trim().replace(/^\||\|$/g,"").split("|").map(x=>inl(x.trim()));
+  const list=ind=>{const ol=/^\s*\d+\./.test(L[i]),r=[];while(i<L.length){const m=L[i].match(li);if(!m||m[1].length<ind)break;if(m[1].length>ind){r[r.length-1]+=list(m[1].length);continue}if(/^\s*\d+\./.test(L[i])!==ol)break;r.push(inl(m[2]));i++;while(i<L.length&&/^\s+\S/.test(L[i])&&!li.test(L[i]))r[r.length-1]+="<br>"+inl(L[i++].trim())}return`<${ol?"ol":"ul"}>${r.map(x=>`<li>${x}</li>`).join("")}</${ol?"ol":"ul"}>`};
+  while(i<L.length){const l=L[i];let m;
+    if(!l.trim()){i++;continue}
+    if(l.startsWith("```")){const b=[];i++;while(i<L.length&&!L[i].startsWith("```"))b.push(L[i++]);i++;o.push(`<pre>${esc(b.join("\n"))}</pre>`);continue}
+    if(m=l.match(/^(#{1,4})\s+(.*)/)){o.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`);i++;continue}
+    if(/^-{3,}\s*$/.test(l)){o.push("<hr>");i++;continue}
+    if(l.trim().startsWith("|")){const R=[];while(i<L.length&&L[i].trim().startsWith("|"))R.push(L[i++]);const hd=cells(R[0]),b=R.slice(/^[\s|:-]+$/.test(R[1]||"")?2:1);o.push(`<div class="tw"><table><thead><tr>${hd.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${b.map(r=>`<tr>${cells(r).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);continue}
+    if(li.test(l)){o.push(list(l.match(li)[1].length));continue}
+    if(l.startsWith(">")){const b=[];while(i<L.length&&L[i].startsWith(">"))b.push(inl(L[i++].replace(/^>\s?/,"")));o.push(`<blockquote>${b.join("<br>")}</blockquote>`);continue}
+    const b=[];do b.push(inl(L[i++]));while(i<L.length&&L[i].trim()&&!/^(#|\||>|```|-{3,}\s*$)/.test(L[i])&&!li.test(L[i]));o.push(`<p>${b.join("<br>")}</p>`)}
+  return o.join("\n")}
+const page=(t,b)=>`<!doctype html>\n<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(t)}｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=3"></head>\n<body class="rep"><main id="main">\n${b}\n</main></body></html>\n`;
+// [輸出檔名, 來源, 標題]；PDF、CSV 和已經是網頁的直接複製
+const LIST=[["scripture-v1",`${S}/v1/經文驗證報告.md`,"經文驗證 v1"],["scripture-v2",`${S}/v2/經文驗證報告_v2.md`,"經文驗證 v2"],["scripture-v3",`${S}/v3/經文驗證報告_v3.md`,"經文驗證 v3"],["scripture-v5",`${S}/v5/經文驗證報告_v5.md`,"經文驗證 v5"],["scripture-v6",`${S}/v6/經文原本逐字驗證.txt`,"經文原本逐字驗證 v6"],
+  ["qa-gemini",`${Q}/v9_抽查給Gemini/核實結果_第一冊.md`,"學佛答問第一冊抽查"],["qa-test100",`${Q}/v8/百題測試報告.md`,"學佛答問 100 題測試"],["qa-test30",`${Q}/v11/實測30題報告.md`,"學佛答問 30 題實測"],["qa-batch1",`${Q}/v12/第一批下載報告.md`,"其他問答來源下載"]];
+fs.mkdirSync(OUT,{recursive:true});
+for(const[n,f,t]of LIST){const s=fs.readFileSync(path.join(SRC,f),"utf8");fs.writeFileSync(path.join(OUT,n+".html"),page(t,`<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>\n`+(f.endsWith(".md")?md(s):`<pre>${esc(s)}</pre>`)+`\n<footer class="src"><p>原始報告：${esc(path.basename(f))}。這一頁只重新排版，內容沒有更動。</p></footer>`))}
+fs.copyFileSync(path.join(SRC,Q,"v8/驗證報告.html"),path.join(OUT,"qa-books.html"));
+for(const[a,b]of[["v3/第一段_指紋比對.csv","scripture-v3-files.csv"],["v2/新舊轉檔比對.csv","scripture-v2-changes.csv"]])fs.copyFileSync(path.join(SRC,S,a),path.join(OUT,b));
+fs.writeFileSync(path.join(OUT,"index.html"),page("經文來源與驗證報告",fs.readFileSync(path.join(__dirname,"reports-index.html"),"utf8")));
+console.log("完成",fs.readdirSync(OUT).length,"個檔案");
+module.exports={LIST};

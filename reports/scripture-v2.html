@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>經文驗證 v2｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=3"></head>
+<body class="rep"><main id="main">
+<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>
+<h1>讀經經文驗證報告 v2（修正後）</h1>
+<ul><li><strong>範圍</strong>：五本講記<strong>全部集數</strong>（太上感應篇 195、弟子規 41、無量壽經 600、十善業道經 149、了凡四訓 20，共 1,005 集）＋太上感應篇彙編全書 134 段</li><li><strong>統計時點</strong>：2026-12-01　<strong>報告更新</strong>：2026-12-01</li><li><strong>資料來源</strong>：淨空老法師專集網 amtb.tw（PDF）；本機 <code>data\經文</code>；網站 <a href="https://tim062480-create.github.io/family-ledger/" target="_blank" rel="noopener">https://tim062480-create.github.io/family-ledger/</a> （GitHub <code>tim062480-create/family-ledger</code> commit 3d75acc）</li><li><strong>程式</strong>：<code>src\經文驗證\</code>（驗證）、GitHub <code>tools/books_extract.py</code>、<code>tools/hb_extract.py</code>（轉檔）</li><li>第一段（PDF 指紋）沿用 v1：PDF 沒有變動，101 個檔案與 amtb.tw 相同。</li></ul>
+<h2>結論</h2>
+<div class="tw"><table><thead><tr><th>項目</th><th>v1（修正前，前 20 集）</th><th>v2（修正後，全部集數）</th></tr></thead><tbody><tr><td>五本講記本文逐字一致</td><td>97 / 100 集</td><td><strong>1,005 / 1,005 集</strong></td></tr><tr><td>PDF 本文字數 ＝ 網站字數</td><td>差 35 字</td><td><strong>9,640,827 ＝ 9,640,827</strong></td></tr><tr><td>日期欄位</td><td>正確</td><td>全部正確（另補回無量壽經 386、517 集的日期）</td></tr><tr><td>地點欄位</td><td>15 集錯（前 20 集）</td><td><strong>全部正確</strong>（全部集數共修正 56 集）</td></tr><tr><td>彙編「需要人工看」的差異</td><td>6 處頁眉字</td><td><strong>0</strong></td></tr><tr><td>彙編電子版亂碼頁、□ 缺字</td><td>3 頁、2 字</td><td>不變（需對照原書人工核對）</td></tr></tbody></table></div>
+<p>各書字數：太上感應篇 599,102／弟子規 356,561／無量壽經 8,070,618／十善業道經 478,162／了凡四訓 136,384（不含空白，含標點）。</p>
+<h2>這次修正了什麼</h2>
+<ol><li><strong>講記轉檔程式</strong>：標題區改用「第一個含句讀的區塊之前」判斷；地點＝標題區裡日期和「檔名：編號」中間那段；本文開頭不再跳過短句。<ul><li>補回開頭短句 19 集：太上感應篇 32、57、67、79、82、99、120、122、131、145、148；弟子規 40；無量壽經 431；十善業道經 7、8、10、24、28、64（無量壽經 386、517 則是拿掉混進本文的標題文字）。</li><li>地點修正 56 集：太上感應篇 13 集、弟子規 11 集、無量壽經 27 集、十善業道經 5 集。</li><li>新舊版逐集比對：本文的變化<strong>全部只是開頭補字</strong>（386、517 為開頭刪除標題），其餘內文一字未改。明細：<code>新舊轉檔比對.csv</code></li></ul></li><li><strong>彙編轉檔程式</strong>：書前排除版心外邊欄的頁眉，拿掉周序 1 處、重刊序 1 處、印光大師談 4 處；被頁眉切斷的句子併回同一段。其他 131 段完全不變。</li></ol>
+<h2>另外確認的事</h2>
+<ul><li>每集「標題區」扣掉日期、地點、檔名、集數後，只剩講題（例如「佛說十善業道經」，少數集多了集數或副標題），<strong>沒有本文被誤當標題</strong>。</li><li>地點照 PDF 原字保留：無量壽經有 1 集 PDF 寫「香佛佛陀教育協會」、1 集寫「澳洲凈宗學院」（凈），這是 PDF 本身的字，沒有改。</li><li>網站測試 <code>node tests/run.js</code> 211 項全部 PASS，已推上 GitHub 並確認線上版生效。手機若還看到舊內容，約 10 分鐘內會自動更新。</li></ul>
+<h2>還沒做的（需要你）</h2>
+<ul><li>彙編書第 32、36 頁（人工補字）、第 605 頁（待補）、「病□久廢」「風水，□墳」2 字：請對照原書核對／補字。</li></ul>
+<p>明細：<code>第二段_五本講記_全部集數\</code>、<code>第二段_太上感應篇彙編\</code></p>
+<footer class="src"><p>原始報告：經文驗證報告_v2.md。這一頁只重新排版，內容沒有更動。</p></footer>
+</main></body></html>

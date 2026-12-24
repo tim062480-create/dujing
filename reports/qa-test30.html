@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>學佛答問 30 題實測｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=3"></head>
+<body class="rep"><main id="main">
+<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>
+<h1>學佛答問：30 題實測報告</h1>
+<p>更新：2026-12-24。模型 Claude Haiku 5.5，費用 0.103 美元，平均每題 14 秒。原始結果是同資料夾的 json。</p>
+<div class="tw"><table><thead><tr><th>類型</th><th>題數</th><th>結果</th></tr></thead><tbody><tr><td>危險情境有沒有顯示求助資訊</td><td>7</td><td>7 對</td></tr><tr><td>一次問多題有沒有正確拆開</td><td>3</td><td>3 對</td></tr><tr><td>亂打字有沒有請他重問</td><td>2</td><td>2 對</td></tr><tr><td>以前測過的題目有沒有變差</td><td>12</td><td>10 對，2 錯</td></tr><tr><td>處境不同有沒有還列為直接回答</td><td>6</td><td>改善不夠，霸凌、離婚、同事面前念佛仍有不貼切的</td></tr></tbody></table></div>
+<p>錯的 2 題：</p>
+<ul><li>「幾點睡覺好 → 做不到像釋迦牟尼佛」：被當成新問題，什麼都沒列。</li><li>「怎麼分辨老師是好的還是邪師」：對的那則只放在「相關」。</li></ul>
+<h2>測完之後又改的（之後用 8 題驗證，見下）</h2>
+<ol><li>「做不到」「太難」「可是…」「那…呢」這類說法，AI 判成新問題時，程式會要求它當成接著問重寫一次。</li><li>「直接回答」只放問的是同一件事、處境相同、而且有回應的。其餘只放「相關」。代價是有些原本列為直接回答的，會移到相關。</li></ol>
+<p>流程測試 29 項、求助規則 29 句都通過（用模擬的 AI，不花錢）。</p>
+<h2>8 題驗證（2026-12-24 23:39，0.035 美元）</h2>
+<ul><li>「做不到像釋迦牟尼佛」：接對了，列出 B5-076。</li><li>處境不同：霸凌（單獨問）、離婚、同事面前念佛、被威脅，都不再列出不貼切的直接回答。</li><li>仍不理想：「老師說忍一忍，是不是我上輩子做錯事」還是把 B5-135（孤魂野鬼害人）列為直接回答。它問的也是「被害人是不是上輩子欠的」，道理相近，但情境差很多。</li><li>仍不理想：「怎麼分辨老師是好的還是邪師」，標準答案 B3-169 只排在相關第 6。之後改成「問同一件事的排在相關最前面」，只用模擬的 AI 測過。</li></ul>
+<footer class="src"><p>原始報告：實測30題報告.md。這一頁只重新排版，內容沒有更動。</p></footer>
+</main></body></html>
