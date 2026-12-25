@@ -11,6 +11,8 @@ for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) if (!fs.existsSync(`${LEDG
 const PY = new Set(Object.values(JSON.parse(fs.readFileSync(`${LEDGER}/books/pinyin.json`, "utf8"))).join(""));
 for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) { const a = JSON.parse(fs.readFileSync(`${ROOT}/books/${id}.json`, "utf8")); ok(a.every(j => JSON.stringify(j) === JSON.stringify(JSON.parse(fs.readFileSync(`${LEDGER}/books/${id}/${j.n}.json`, "utf8")))), `${id} 經文和來源檔逐字相同（${a.length} 段）`);
   const no = new Set(a.flatMap(j => [...(id === "hb" ? j.t : j.p.join(""))].filter(c => /[\u3400-\u9fff]/.test(c) && !PY.has(c)))); ok(!no.size, `${id} 每個字都有讀音${no.size ? "，缺：" + [...no].join("") : ""}`) }
+// 照台灣讀音背也要算對：讀音表原本只有大陸讀音
+{ R.rcPyLoad(JSON.parse(fs.readFileSync(`${LEDGER}/books/pinyin.json`, "utf8"))); const no = [..."剎差驟奏轍徹腋義淆搖櫛節浣晚"].flatMap((c, i, a) => i % 2 || R.rcSim(c, a[i + 1]) === 1 ? [] : [c]); ok(!no.length, `台灣讀音算同音：剎、驟、轍、腋、淆、櫛、浣${no.length ? "，不對的：" + no.join("") : ""}`) }
 (async () => {
   await new Promise(r => srv.listen(PORT, r)); const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium" }).catch(() => chromium.launch());
   const mock = fs.readFileSync(LEDGER + "/tests/mock-firebase.js", "utf8");
