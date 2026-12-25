@@ -256,8 +256,13 @@ function rdMkSave(){if(!rdMk)return;const k=rdMk.key,it=rdMk.items;try{localStor
 async function rdMkGuest(uid){let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith("fl_rdm_guest_"))}catch(e){}
   for(const g of ks){if(myId!==uid)return;const k=g.slice(13),its=lsGet(g,[]);if(!its.length){lsPut(g,null);continue}
     try{const d=DB.doc(`users/${uid}/readmarks/${k}`),sn=await d.get(),all=rdMkUnion(sn.exists?sn.data().items||[]:lsGet(`fl_rdm_${uid}_${k}`,[]),its);await d.set({items:all,ts:Date.now()});lsPut(`fl_rdm_${uid}_${k}`,JSON.stringify(all));lsPut(g,null)}catch(e){}}}
+// 經文補過字的書：以前標的重點，段號和字數是舊的。用已知的差距 [段, 字] 試著對回來，和當時記下的字完全相同才移；對不上的不動、不刪
+// 彙編 2026-12-25 補了書第 605 頁：第 131 段開頭多 244 字，原本單獨一段的「待補」拿掉，所以後面的段號少 1
+const RD_MOVED={hb_all:[[-1,0],[-1,244]]};
+function rdMkFit(){const mv=RD_MOVED[rdMk.key];if(mv)(rdMk.items||[]).forEach(m=>{if(!m.t||rdText(m)===m.t)return;
+  for(const[d,k]of mv){const x={p:m.p+d,s:m.s+k,pe:m.pe+d,e:m.e+(m.pe===m.p?k:0)};if(rdText(x)===m.t){Object.assign(m,x);return}}})}
 // 把重點畫進段落（不改經文，只是包上 <mark>）
-function rdPaint(){if(!rdMk)return;const tx=$("rdText"),its=rdMk.items||[];
+function rdPaint(){if(!rdMk)return;rdMkFit();const tx=$("rdText"),its=rdMk.items||[];
   tx.querySelectorAll("p[data-i]").forEach(p=>{const i=+p.dataset.i,t=rdMk.j.p[i]||"";
     const segs=its.filter(m=>m.p<=i&&i<=m.pe).map(m=>({id:m.id,note:!!(m.note||"").trim(),s:i===m.p?m.s:0,e:i===m.pe?m.e:t.length})).filter(x=>x.e>x.s);
     if(!segs.length){if(p.childElementCount)p.textContent=t;rdGlyph(p);return}
