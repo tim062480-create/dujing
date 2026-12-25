@@ -4,7 +4,7 @@ let rdBackTo=null,rdAt=null;   // 從原文點「法師講解」打開講記：�
 let rdPeek="";   // 從搜尋結果打開的書：先不記讀到哪裡
 let rdCur=null,rdBar=true,rdSaveT=null,rdRestoring=false;
 // 以「段」為單位、每段有標題的書（例如彙編）；□ 是電子版缺字，用原書字形圖片顯示（不改文字）
-const rdU=b=>(b&&b.unit)||"集",rdNo=(n,b)=>n===0?"書前題辭":`第 ${n} ${rdU(b)}`;   // 彙編開頭的題辭是第 0 段，其他段的編號不變
+const rdU=b=>(b&&b.unit)||"集",rdNo=(n,b)=>n===0?"書前":`第 ${n} ${rdU(b)}`;   // 彙編開頭的題辭是第 0 段，其他段的編號不變
 
 const RD_GLYPH={hb:{7:"glyph/g1.png",127:"glyph/g2.png"}};
 const RD_VOL=["書前","卷一","卷二","卷三","卷四","書末"];
@@ -60,7 +60,7 @@ async function openWhole(b,id,n){
   tx.innerHTML="";const flat={p:[],cls:[]},offs={},secs=[];
   js.forEach((j,k)=>{const sn=j.n??b.eps[k][0];offs[sn]=flat.p.length;secs.push(sn);
     const sec=mkEl("section","rdsec far"),box=mkEl("div"),h=mkEl("header","rdhd tl rdsech");sec.append(box);h.id="rdS"+sn;h.dataset.n=sn;
-    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t&&sn?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.sub||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
+    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t&&sn?`第 ${sn} ${rdU(b)}`:"",sn?((b.vols||RD_VOL)[j.vol])||"":"",j.sub||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
     j.p.forEach((s,i)=>{const g=flat.p.length;flat.p.push(s);flat.cls.push((j.cls&&j.cls[i])||null);
       const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)});
     if(j.img){const[src,w,hh,alt]=j.img,f=mkEl("figure","rdimg"),im=mkEl("img");im.src=`${BASE}${id}/${src}?v=1`;im.width=w;im.height=hh;im.alt=alt;f.append(im,mkEl("figcaption",null,alt));box.appendChild(f)}   // 原書是圖片的頁，直接放原圖
