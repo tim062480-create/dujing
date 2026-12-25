@@ -203,5 +203,9 @@ for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) { const a = JSON.parse(fs.
   const dk = await mk({ colorScheme: "dark" }); await dk.goto(BASE); await dk.waitForSelector(".hero"); await dk.waitForTimeout(400); await shot("14-dark", dk);
   const ds = await mk({ viewport: { width: 1200, height: 800 } }); await ds.goto(BASE + "#shelf"); await ds.waitForSelector(".shelf"); await ds.waitForTimeout(400); await shot("15-desk", ds); await ds.goto(BASE + "#today"); await ds.waitForTimeout(400); await shot("16-desk", ds);
   const sm = await mk({ viewport: { width: 320, height: 568 } }); await sm.goto(BASE); await sm.waitForSelector(".hero"); await sm.waitForTimeout(300); ok(await sm.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "小螢幕不超出"); await shot("17-small", sm);
+  // 不能用 AI、只比對字詞時：只有幾個字相同的要明說可能無關；很接近的照舊
+  { const g = await mk({}); await g.route("**/*.run.app/**", r => r.abort()); const ask = async q => { await g.goto(BASE + "?t=" + encodeURIComponent(q) + "#ask"); await g.waitForSelector("#qaQ"); await g.fill("#qaQ", q); await g.press("#qaQ", "Enter"); await g.waitForSelector(".qgrp .qg", { timeout: 20000 }); return g.innerText("#main") };
+    const a = await ask("所得稅要怎麼報"); ok(a.includes("沒有找到很接近的問答") && a.includes("有幾個字相同的問答") && !a.includes("最接近的問答"), "字詞搜尋：只有幾個字相同時，明說可能無關"); await shot("30-weak", g);
+    const c = await ask("請問放生能消除業障嗎"); ok(c.includes("最接近的問答") && c.includes("請問放生能消除業障嗎"), "字詞搜尋：很接近的照舊列出"); await g.context().close() }
   ok(!errs.length, "沒有程式錯誤 " + errs.join(" | ")); console.log(`${n - bad}/${n}`); await b.close(); srv.close();
 })().catch(e => { console.log("FAIL 中斷", e.message.split("\n").slice(0, 4).join(" "), errs); process.exit(1) });
