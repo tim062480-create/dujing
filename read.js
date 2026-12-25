@@ -41,9 +41,9 @@ const RD_INTRO={
       "了凡先生十五歲遇到孔先生替他算命，往後的考試、做官、壽命一一應驗，他便認定命中注定；後來遇到雲谷禪師，才明白「命由我作，福自己求」，從此斷惡修善，命運跟著改變。淨空法師說這是他二十六歲剛接觸佛法時讀的第一本書，影響了他一生。2001 年應鳳凰衛視邀請在中國深圳講述。"]
 };
 // ---- 經文原本：整本書連成一篇，從頭一路往下讀；目錄點一段就跳到那裡 ----
-const rdWhole=b=>!!b&&(b.kind==="orig"||b.kind==="my");
+const rdWhole=b=>!!b&&(b.kind==="orig"||b.kind==="my"||b.kind==="qa"&&!b.ep);
 const rdWholeCache={};let rdOpenTok=0;
-function rdChLabel(b){$("rdRecite").hidden=!rdWhole(b);$("rdCtl").classList.toggle("four",!rdWhole(b));const u=rdU(b);$("rdChPrev").querySelector("small").textContent="上一"+u;$("rdChNext").querySelector("small").textContent="下一"+u}
+function rdChLabel(b){$("rdRecite").hidden=!canRc(b);$("rdCtl").classList.toggle("four",!canRc(b));const u=rdU(b);$("rdChPrev").querySelector("small").textContent="上一"+u;$("rdChNext").querySelector("small").textContent="下一"+u}
 async function openWhole(b,id,n){
   const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok;
   if(rdCur&&rdCur.whole&&rdCur.id===id&&!o.hidden){rdJump(n,0,true);return}   // 已經打開這本：直接跳過去
@@ -55,7 +55,7 @@ async function openWhole(b,id,n){
   tx.innerHTML="";const flat={p:[],cls:[]},offs={},secs=[];
   js.forEach((j,k)=>{const sn=j.n||b.eps[k][0];offs[sn]=flat.p.length;secs.push(sn);
     const h=mkEl("header","rdhd tl rdsech");h.id="rdS"+sn;h.dataset.n=sn;
-    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[`第 ${sn} ${rdU(b)}`,((b.vols||RD_VOL)[j.vol])||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));tx.appendChild(h);
+    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));tx.appendChild(h);
     j.p.forEach((s,i)=>{const g=flat.p.length;flat.p.push(s);flat.cls.push((j.cls&&j.cls[i])||null);
       const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;tx.appendChild(p)})});
   const end=mkEl("p","rdend","— 全書完 —");tx.appendChild(end);
@@ -93,7 +93,7 @@ async function openEp(id,n){
   rdOpenTok++;rdChLabel(b);
   o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;
   rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));
-  let j;try{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}catch(e){tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
+  let j;try{if(b.kind==="qa")j=await QA.episode(n);else{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}}catch(e){tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
   rdCur={id,n,b};tx.innerHTML="";setTimeout(()=>rdVidLoad(id,n),0);
   const h=mkEl("header","rdhd");if(b.titled){h.classList.add("tl");h.append(mkEl("h1",null,j.t||`第 ${n} ${rdU(b)}`),mkEl("p",null,[b.name,`第 ${n} ${rdU(b)}`,((b.vols||RD_VOL)[j.vol])||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")))}else h.append(mkEl("h1",null,`第 ${n} 集`),mkEl("p",null,[b.name,j.date,j.place].filter(Boolean).join("・")));tx.appendChild(h);
   j.p.forEach((s,i)=>{const p=mkEl("p",(j.cls&&j.cls[i])||null,s);   // cls：偈頌 rdverse、小字 rdnote（只改樣式，不改字）

@@ -1,5 +1,5 @@
 // ---- 讀經：書架、今天、背誦、設定 ----
-const APP="讀經",UPDATED="2026-12-25",DATA_AT="2026-12-22",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
+const APP="讀經",UPDATED="2026-12-25",DATA_AT="2026-12-22",QA_AT="2026-12-25",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
 const $=id=>document.getElementById(id);
 function mkEl(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
 function btn(cls,txt,fn){const b=mkEl("button",cls,txt);b.type="button";b.onclick=fn;return b}
@@ -25,7 +25,7 @@ function bookGot(b){let got=0,all=0;const m=rec[b.id]||{};b.eps.forEach(e=>{cons
 const bookOf=id=>rdIdx&&rdIdx.books.find(b=>b.id===id);
 const bookSrc=b=>!b?"":b.kind==="my"?"自己加的文字":`${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`;
 const canRc=b=>!!b&&(b.kind==="orig"||b.kind==="my");
-async function bookData(id){if(rdWholeCache[id])return rdWholeCache[id];const r=await fetch(`books/${id}.json?v=1`);if(!r.ok)throw 0;return rdWholeCache[id]=await r.json()}
+async function bookData(id){if(rdWholeCache[id])return rdWholeCache[id];{const b=bookOf(id);if(b&&b.kind==="qa")return rdWholeCache[id]=await QA.shelfBook(b)}const r=await fetch(`books/${id}.json?v=1`);if(!r.ok)throw 0;return rdWholeCache[id]=await r.json()}
 const isScr=j=>j.vol>=1&&j.vol<=4&&!/前言$/.test(j.t);
 // 自己加的文字
 let my=[];
@@ -57,11 +57,11 @@ function route(){const[a,b]=location.hash.replace(/^#/,"").split("/");view=TABS.
 function render(){if(!rdIdx)return;const m=$("main");m.innerHTML="";const v=view==="book"||view==="add"?"shelf":view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   ({today:vToday,shelf:vShelf,book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,add:vAdd})[view](m);
-  if(view==="ask"){m.appendChild(mkEl("footer","src",`頁面更新：${UPDATED}`));return}   // 問答的來源寫在它自己的頁面裡
-  const f=mkEl("footer","src");f.append(mkEl("p",null,"經文來源："));const p=f.firstChild;[["淨空老法師專集網 amtb.tw","https://www.amtb.tw/"],["book.bfnn.org","https://book.bfnn.org/"]].forEach(([t,u],i)=>{if(i)p.append("、");const a=mkEl("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";p.append(a)});
-  f.append(mkEl("p",null,`收錄 ${rdIdx.books.filter(b=>b.kind!=="my").length} 部，統計到 ${DATA_AT}。頁面更新：${UPDATED}`));m.appendChild(f)}
+  if(view==="ask")return;   // 問答的來源和更新日期寫在設定的「問答」，每則原文下面也有出處
+  const f=mkEl("footer","src");f.append(mkEl("p",null,"經文來源："));const p=f.firstChild;[["淨空老法師專集網 amtb.tw","https://www.amtb.tw/"],["book.bfnn.org","https://book.bfnn.org/"],["華藏淨宗弘化網","https://www.hwadzan.com/"]].forEach(([t,u],i)=>{if(i)p.append("、");const a=mkEl("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";p.append(a)});
+  {const q=rdIdx.books.filter(b=>b.kind==="qa").length,k=rdIdx.books.filter(b=>b.kind!=="my").length-q;f.append(mkEl("p",null,`收錄經文與講經 ${k} 部，統計到 ${DATA_AT}${q?`；學佛問答 ${q} 部，統計到 ${QA_AT}`:""}。頁面更新：${UPDATED}`))};m.appendChild(f)}
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
-const COVER={hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36"},SLIP={hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓"};
+const COVER={hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
 function cover(b,cls){const d=mkEl("span","cover"+(cls?" "+cls:""));d.style.setProperty("--c",COVER[b.id]||"#4d5a5e");d.setAttribute("aria-hidden","true");d.appendChild(mkEl("span","slip",(SLIP[b.id]||b.name).slice(0,7)));return d}
 // 接著背哪一段：最近一次背到的那段之後，第一個還沒背完的；後面都背完了就從頭找
 function nextSec(b){const m=rec[b.id]||{};let d=0,n=0;for(const k in m){const s=+k.split("_")[0];if(m[k][2]>d||(m[k][2]===d&&s>n)){d=m[k][2];n=s}}
@@ -87,7 +87,7 @@ function row(ic,t,sub,act,fn){const r=mkEl(fn?"button":"div","row");if(fn){r.typ
 const DOT={all:"都記住了",due:"該複習",some:"記住一部分",none:"還沒背"};
 function dots(b){const d=mkEl("div","dots");d.setAttribute("role","img");const c={};b.eps.forEach(e=>{const s=secSt(b,e);if(s==="na")return;c[s]=(c[s]||0)+1;d.appendChild(mkEl("i","dot "+s))});d.setAttribute("aria-label",Object.keys(DOT).filter(k=>c[k]).map(k=>`${DOT[k]} ${c[k]} 段`).join("、"));return d}
 function vShelf(m){const pr=rdPref().prog||{};m.appendChild(mkEl("h1","pt","書架"));
-  [["orig","經文原本","可以讀，也可以背"],["my","我的文字","自己貼上的文章，一樣可以讀和背"],["talk","講經版本","法師、老師的講記"]].forEach(([k,t,s])=>{const bs=rdIdx.books.filter(b=>(b.kind||"talk")===k);
+  [["orig","經文原本","可以讀，也可以背"],["my","我的文字","自己貼上的文章，一樣可以讀和背"],["talk","講經版本","法師、老師的講記"],["qa","學佛問答","一問一答的書，也可以在「問答」裡搜尋"]].forEach(([k,t,s])=>{const bs=rdIdx.books.filter(b=>(b.kind||"talk")===k);if(!bs.length&&k==="qa")return;
     const sec=mkEl("section");sec.append(mkEl("h2",null,t),mkEl("p","sub",s));const g=mkEl("div","shelf");
     bs.forEach(b=>{const p=pr[b.id],u=rdU(b),a=btn("bk","",()=>go("book/"+b.id));a.dataset.id=b.id;const gt=canRc(b)?bookGot(b).got:0;a.append(cover(b),mkEl("b",null,b.name),mkEl("small",null,gt?`記住 ${gt} 句`:p?`讀到第 ${p.n} ${u}`:`${b.total} ${u}`));g.appendChild(a)});
     if(k==="my"){const a=btn("bk add","",()=>go("add"));a.append(mkEl("span","cover plus","＋"),mkEl("b",null,"加一篇"));g.appendChild(a)}
@@ -95,14 +95,16 @@ function vShelf(m){const pr=rdPref().prog||{};m.appendChild(mkEl("h1","pt","書�
 function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref().prog||{})[b.id],u=rdU(b),rcOk=canRc(b);
   m.appendChild(btn("back","‹ 書架",()=>go("shelf")));
   const h=mkEl("section","bookhd"),t=mkEl("div");t.append(mkEl("h1",null,b.name),mkEl("p","sub",b.kind==="my"?"自己加的文字":`${b.role||"主講"}：${b.author}。共 ${b.total} ${u}`));
-  const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀第 ${p.n} ${u}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0][0])));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}
+  const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀第 ${p.n} ${u}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0]?b.eps[0][0]:1)));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}
   t.appendChild(bt);h.append(cover(b,"lg"),t);m.appendChild(h);
-  if(RD_INTRO[b.id]){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,"關於這部經"));RD_INTRO[b.id].forEach(x=>d.appendChild(mkEl("p",null,x)));m.appendChild(d)}
+  const it=RD_INTRO[b.id]||b.intro;if(it){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,b.kind==="qa"?"關於這本書":"關於這部經"));it.forEach(x=>d.appendChild(mkEl("p",null,x)));m.appendChild(d)}
   {const v=rdVidLink(b.id,"vlink","看講經影片（YouTube 播放清單）");if(v)m.appendChild(v)}
   if(b.kind==="my"){const x=my.find(y=>y.id===b.id),r=mkEl("div","bt");r.appendChild(btn("","修改內容",()=>go("add/"+b.id)));const dl=btn("del","刪除",()=>{if(dl.dataset.a){myDel(b.id);toast("已刪除");go("shelf")}else{dl.dataset.a=1;dl.textContent="再按一次刪除（背誦進度也會刪掉）"}});r.appendChild(dl);if(x)m.appendChild(r)}
-  m.appendChild(mkEl("h2",null,"目錄"));toc(m,b,e=>openEp(b.id,e[0]),p&&p.n,false)}
+  m.appendChild(mkEl("h2",null,"目錄"));
+  if(!b.eps.length){const w=mkEl("p","sub","目錄載入中…");m.appendChild(w);bookData(b.id).then(()=>{if(view==="book"&&bookId===b.id)render()}).catch(()=>{w.textContent="目錄讀不到，請檢查網路後再打開一次。"});return}
+  toc(m,b,e=>openEp(b.id,e[0]),p&&p.n,false)}
 function toc(m,b,fn,cur,rcOnly){
-  if(!canRc(b)){for(let i=0;i<b.total;i+=50){const es=b.eps.filter(e=>e[0]>i&&e[0]<=i+50),d=mkEl("details","vol");d.open=cur?cur>i&&cur<=i+50:i===0;d.appendChild(mkEl("summary",null,`第 ${i+1}–${Math.min(b.total,i+50)} 集`));const g=mkEl("div","nums");es.forEach(e=>{const x=btn(cur===e[0]?"on":"",String(e[0]),()=>fn(e));x.dataset.n=e[0];x.title=e[1];x.setAttribute("aria-label",`第 ${e[0]} 集，${e[1]}`);g.appendChild(x)});d.appendChild(g);m.appendChild(d)}return}
+  if(!rdWhole(b)){for(let i=0;i<b.total;i+=50){const es=b.eps.filter(e=>e[0]>i&&e[0]<=i+50),d=mkEl("details","vol");d.open=cur?cur>i&&cur<=i+50:i===0;d.appendChild(mkEl("summary",null,`第 ${i+1}–${Math.min(b.total,i+50)} 集`));const g=mkEl("div","nums");es.forEach(e=>{const x=btn(cur===e[0]?"on":"",String(e[0]),()=>fn(e));x.dataset.n=e[0];x.title=e[1];x.setAttribute("aria-label",`第 ${e[0]} 集，${e[1]}`);g.appendChild(x)});d.appendChild(g);m.appendChild(d)}return}
   const vs=[...new Set(b.eps.map(e=>e[3]||0))];
   vs.forEach(v=>{const es=b.eps.filter(e=>(e[3]||0)===v&&(!rcOnly||e[4]));if(!es.length)return;let box=m;
     if(vs.length>1){box=mkEl("details","vol");box.open=es.some(e=>e[0]===cur)||(!cur&&v===(rcOnly?1:vs[0]));const got=es.filter(e=>secSt(b,e)==="all").length;box.appendChild(mkEl("summary",null,((b.vols||RD_VOL)[v]||`第 ${v} 卷`)+(got?`　記住 ${got}／${es.length} 段`:"")));m.appendChild(box)}
@@ -128,6 +130,7 @@ function vSet(m){m.appendChild(mkEl("h1","pt","設定"));const p=rdPref();
   const f=mkEl("section");f.appendChild(mkEl("h2",null,"專注模式提醒"));f.appendChild(mkEl("p","sub","讀經超過這個時間，問你要不要打開手機的專注模式。iPhone 會執行同名的「捷徑」。"));
   const g=mkEl("div","form"),l1=mkEl("label",null,"多久提醒"),s=document.createElement("select");[[0,"不提醒"],[5,"5 分鐘"],[10,"10 分鐘"],[15,"15 分鐘"],[20,"20 分鐘"],[30,"30 分鐘"]].forEach(([v,t])=>{const o=mkEl("option",null,t);o.value=v;o.selected=+(p.focusMin||0)===v;s.appendChild(o)});s.onchange=()=>rdSet({focusMin:+s.value});l1.appendChild(s);g.appendChild(l1);
   [["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=p[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.appendChild(x);g.appendChild(l)});f.appendChild(g);m.appendChild(f);
+  QA.settings(m);
   const pf=mkEl("section");pf.append(mkEl("h2",null,"經文來源與驗證報告"),mkEl("p","sub","經本從哪裡來、怎麼轉成文字、做過哪些核對，還有完整的驗證報告。"));const pa=mkEl("a","vlink","看來源與驗證報告");pa.id="proof";pa.href="reports/";pf.appendChild(pa);m.appendChild(pf);
   const o=mkEl("section");o.appendChild(mkEl("h2",null,"其他"));const la=mkEl("a","vlink","打開家庭記帳本");la.href="/family-ledger/";o.append(mkEl("p","sub","背誦的聲音由手機或瀏覽器的語音辨識（Apple 或 Google）處理，這個網站不錄音、不儲存聲音。字體、字級和底色在閱讀畫面右上角的「Aa」調整。"),la);m.appendChild(o)}
 
@@ -151,7 +154,7 @@ async function onUser(u){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")Object.keys(recT).forEach(recPush)});
 (async()=>{
   $("brand").textContent=APP;document.title=APP+"｜讀經與語音背誦";initRead();rcInit();window.addEventListener("hashchange",route);
-  try{rdIdx=await(await fetch("books/index.json?v=1")).json()}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
+  try{const[a,q]=await Promise.all([fetch("books/index.json?v=1").then(r=>r.json()),fetch("books/qa-shelf.json?v=1").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
   window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy(),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   try{firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}

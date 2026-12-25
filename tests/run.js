@@ -17,7 +17,7 @@ for (const id of ["hb", "tsg", "wlsg", "sxg"]) { const a = JSON.parse(fs.readFil
   await pg.goto(BASE); await pg.waitForSelector(".hero"); await wait(500);
   ok((await txt(".vert")).replace(/\n/g, "").includes("禍福無門，惟人自召") && (await txt(".heroside")).includes("第 8 段"), "第一次打開：直接給第一句經文，不用登入"); await shot("1-today");
   const wide = async m => ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), m + " 沒有超出畫面寬度"); await wide("今天");
-  await pg.click("#tabs a[data-v=shelf]"); await wait(300); ok((await pg.$$(".bk[data-id]")).length === 9, "書架有 9 部"); await shot("2-shelf"); await wide("書架");
+  await pg.click("#tabs a[data-v=shelf]"); await wait(300); ok((await pg.$$(".bk[data-id]")).length === 18, "書架有 18 部（經文講經 9、學佛問答 9）"); await shot("2-shelf"); await wide("書架");
   await pg.click(".bk[data-id=hb]"); await wait(200); ok((await txt("#main")).includes("關於這部經") && (await pg.$$(".trow")).length === 134, "書本頁有介紹和 134 段目錄"); await shot("3-book");
   await pg.evaluate(() => openEp("hb", 22)); await pg.waitForSelector("#rdS22"); await wait(500); ok((await txt("#rdTitle")).includes("第 22 段") && await pg.isVisible("#rdRecite"), "閱讀器打開到第 22 段"); await shot("4-read");
   await pg.click("#rdSetBtn"); await wait(150); await shot("4b-readset"); await pg.click("#rdSetBtn");
