@@ -22,7 +22,7 @@
 function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);return l}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header id="top"><a id="brand" href="#today">讀經</a><span id="slogan">讓善知識伴你處世待人</span></header>
@@ -54,13 +54,6 @@ if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // �
     <div class="rdnb"><button type="button" class="ghost" id="rdNoteDel">刪除這個重點</button><button type="button" id="rdNoteSave">儲存</button></div></div>
   <div class="rdfoot"><div class="rdprog"><button type="button" id="rdPgPrev" class="pg" aria-label="上一頁">‹</button><div class="rdbar"><i id="rdBarFill"></i></div><span id="rdPct">0%</span><button type="button" id="rdPgNext" class="pg" aria-label="下一頁">›</button></div>
     <button type="button" id="rdVid" class="rdvid" hidden></button>
-    <div id="lsStart" class="lsstart" role="group" aria-label="聽老法師讀誦" hidden><button type="button" id="lsHere">🎧 聽老法師讀誦</button><button type="button" id="lsLast"></button></div>
-    <div id="lsBar" class="lsbar" role="group" aria-label="老法師讀誦" hidden>
-      <div class="lsrow"><button type="button" id="lsGo" title="跳到正在念的地方"><small>正在念</small><b id="lsName"></b></button><span id="lsTime"></span><button type="button" id="lsX" class="rdib" aria-label="停止聽">✕</button></div>
-      <input type="range" id="lsSeek" min="0" max="1" step="1" aria-label="錄音位置">
-      <div class="lsrow lsb"><button type="button" id="lsBack" aria-label="退回 15 秒">−15 秒</button><button type="button" id="lsPlay" aria-label="播放">▶</button><button type="button" id="lsFwd" aria-label="前進 15 秒">＋15 秒</button><button type="button" id="lsRate" aria-label="播放速度">1 倍</button></div>
-      <div id="lsErr" class="lserr" role="alert" hidden>錄音沒有載入成功，要有網路才能聽。按 ▶ 再試一次，或<a id="lsOpen" target="_blank" rel="noopener">直接打開原錄音</a>。</div>
-      <audio id="lsAudio" preload="none"></audio></div>
     <div class="rdctl" id="rdCtl">
       <button type="button" id="rdChPrev"><b>‹‹</b><small>上一集</small></button>
       <button type="button" id="rdMkBtn"><b>🖍<i id="rdMkN" hidden></i></b><small>重點</small></button>
@@ -84,8 +77,7 @@ if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // �
 <div id="toast" role="status" hidden></div>
 <script src="/family-ledger/config.js"></script>
 <script src="recite.js?v=6"></script>
-<script src="read.js?v=10"></script>
-<script src="listen.js?v=1"></script>
+<script src="read.js?v=9"></script>
 <script src="feedback.js?v=1"></script>
 <script src="qa.js?v=10"></script>
 <script src="main.js?v=13"></script>
