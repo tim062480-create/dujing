@@ -70,7 +70,7 @@ async function openWhole(b,id,n){
       const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)});
     if(b.talkOf&&j.talk&&j.talk.length)box.appendChild(rdTalkLine(b.talkOf,j.talk))});
   const end=mkEl("p","rdend","— 全書完 —");tx.appendChild(end);
-  tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));
+  tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));if(b.kind==="orig")LS.srcLine(id,tx);
   rdCur={id,n,b,whole:true,offs,secs,j:flat};rdRate=[0,0];rdEst();
   rdMk={key:`${id}_all`,j:flat,items:rdMkLocalWhole(id,offs)};rdPaint();rdMkLoad(rdMk.key);
   const pr=rdPref().prog||{},last=at&&at.id===id?at:pr[id],pos=last&&last.n===n?last.pos||0:0;
@@ -78,7 +78,7 @@ async function openWhole(b,id,n){
   rdTouched=false;rdGoal=()=>rdJump(n,pos);requestAnimationFrame(()=>{rdJump(n,pos);setTimeout(()=>{rdJump(n,pos);rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
   if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
-const rdTopY=()=>{const t=document.querySelector(".rdtop");return t&&!t.hidden?t.getBoundingClientRect().bottom:0};
+const rdTopY=()=>{const t=document.querySelector(".rdtop");return Math.max(VP.bottom(),t&&!t.hidden?t.getBoundingClientRect().bottom:0)};
 // 長書只排版正在看的前後幾段；其他段（.far）的字先收起來，用估計的高度佔位，快捲到時才打開。字都在頁面裡，搜尋和重點不受影響
 const rdSecs=()=>$("rdText").getElementsByClassName("rdsec"),rdSecEl=n=>{const h=$("rdS"+n);return h&&h.closest(".rdsec")};
 let rdRate=[0,0],rdIdleT=null;   // 已打開的段：[實際高度合計, 估計高度合計]，用來校正估計
@@ -132,6 +132,7 @@ function rdApply(){const p=rdPref(),o=$("rdOver"),look=[p.size,p.lh,p.font2].joi
   document.querySelectorAll("#rdFonts button").forEach(b=>b.classList.toggle("on",b.dataset.f===(p.font2||"kai")));document.querySelectorAll("#rdLh button").forEach(b=>b.classList.toggle("on",+b.dataset.l===p.lh));rdReflow(was)}
 async function openEp(id,n){
   const b0=rdIdx.books.find(x=>x.id===id),b={...b0,total:b0.total||Math.max(0,...b0.eps.map(e=>e[0]))};const o=$("rdOver"),tx=$("rdText");
+  if(LS.cur?LS.cur.id!==id:VP.cur)VP.close();
   if(rdWhole(b))return openWhole(b,id,n);
   const tok=++rdOpenTok;rdChLabel(b);if(o.hidden)ovPush(closeEp);
   o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;
@@ -200,7 +201,7 @@ function initRead(){
   $("rdClose").onclick=closeEp;
   rdMkInit();rdFindInit();
   $("rdSetBtn").onclick=()=>{$("rdSet").classList.remove("low");$("rdSet").hidden=!$("rdSet").hidden};
-  $("rdRecite").onclick=()=>{if(rdCur)rcSection(rdCur.id,rdCur.n)};
+  $("rdRecite").onclick=()=>{LS.pause();if(rdCur)rcSection(rdCur.id,rdCur.n)};
   // 下方工具列：翻頁時不要把工具列收起來，方便連續按
   const page=d=>{rdKeep=Date.now();$("rdSet").hidden=true;o.scrollBy({top:d*(o.clientHeight-110),behavior:"instant"})};
   // 拖動下方進度條跳到想看的地方
@@ -379,11 +380,12 @@ setInterval(()=>{const now=Date.now();if(rdFocusLast&&now-rdFocusLast>10*60000){
   if(!$("rdOver").hidden&&document.visibilityState!=="hidden"){rdFocusAdd(rdFocusLast&&now-rdFocusLast<60000?now-rdFocusLast:0);rdFocusLast=now}},15000);
 (function(){const go=()=>{const g=$("rdFocusGo");if(!g)return;g.onclick=()=>{$("rdFocus").hidden=true;rdFocusOn=true;rdRunFocus(rdPref().focusName,null)};$("rdFocusNo").onclick=()=>{$("rdFocus").hidden=true}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
 
-// ---- 到影片聽這一段（目前只有無量壽經）：用讀到的位置推算影片時間 ----
-// 實測（第 4、100 集共 8 個點，比對畫面字幕）：最多差 3.2 分、平均 1.4 分，而且推算一律比較早，所以從推算的時間往後聽 0～3 分鐘內會聽到
-const RD_MP4={wls:n=>`https://vod.amtb.de/redirect/media/mp4/02/02-039/02-039-${String(n).padStart(4,"0")}.mp4`};
-const rdVidDur={};   // 每集影片長度（秒），打開那一集時讀影片的基本資料
-let rdVidT=0;
+// ---- 看影片講這一段：四部講記的每一集都有 YouTube 影片，用讀到的位置推算講到哪裡 ----
+// books/video.json：每一集的影片代號和長度（由專案的 src/讀誦錄音/export_video.py 從播放清單整理，集數和長度都核對過）
+// 大經解實測（第 4、100 集共 8 個點，比對畫面字幕）：最多差 3.2 分、平均 1.4 分，而且推算一律比較早，所以從推算的時間往後聽 0～3 分鐘內會聽到；其他三部還沒有實測
+const RD_VIDBY={wls:1,sx:1,gy:1,dzg:1};
+let rdVidT=0,rdVidTab=null,rdVidWait=null;
+const rdVidOf=c=>{const b=c&&!c.whole&&rdVidTab&&rdVidTab[c.id];return b&&b.v[c.n-1]?{id:b.v[c.n-1],d:b.d[c.n-1]}:null};
 function rdTextFrac(){   // 用「字數」算讀到哪裡：畫面最上面那一段之前有多少字
   const ps=[...document.querySelectorAll("#rdText p[data-i]")];if(!ps.length)return 0;
   const top=rdTopY();
@@ -392,33 +394,22 @@ function rdTextFrac(){   // 用「字數」算讀到哪裡：畫面最上面那�
   return 1;
 }
 function rdVidUpdate(){
-  const b=$("rdVid");if(!b)return;const c=rdCur,d=c&&rdVidDur[c.id+"/"+c.n];
-  if(!c||!RD_MP4[c.id]||!d){b.hidden=true;return}
-  rdVidT=Math.floor(rdTextFrac()*d);b.hidden=false;b.textContent=`▶ 到影片第 ${Math.floor(rdVidT/60)} 分鐘聽`;
+  LS.update();
+  const b=$("rdVid"),v=rdVidOf(rdCur);if(!b)return;if(!v){b.hidden=true;return}
+  rdVidT=Math.floor(rdTextFrac()*v.d);if(rdVidT<60)rdVidT=0;const m=Math.floor(rdVidT/60);b.hidden=false;b.textContent=VP.cur?`▶ 跳到影片第 ${m} 分鐘`:m?`▶ 看影片第 ${m} 分鐘`:"▶ 看這一集的影片";
 }
-// 影片長度先查表（books/<書>/video.json）：iPhone 不會在背景先讀影片資料，所以不能靠讀影片才知道長度
-const rdVidTab={};
-async function rdVidLoad(id,n){
-  if(!RD_MP4[id]||rdVidDur[id+"/"+n])return rdVidUpdate();
-  try{if(!rdVidTab[id])rdVidTab[id]=await (await fetch(`${BASE}${id}/video.json?v=1`)).json();const d=(rdVidTab[id].dur||[])[n-1];if(d>60){rdVidDur[id+"/"+n]=d;return rdVidUpdate()}}catch(e){}
-  const v=document.createElement("video");v.preload="metadata";v.muted=true;
-  v.onloadedmetadata=()=>{if(isFinite(v.duration)&&v.duration>60){rdVidDur[id+"/"+n]=v.duration;rdVidUpdate()}v.removeAttribute("src");v.load()};
-  v.src=RD_MP4[id](n);
+async function rdVidLoad(id){
+  if(RD_VIDBY[id]&&!rdVidTab)try{await(rdVidWait=rdVidWait||fetch("books/video.json?v=1").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{Object.values(j.books).forEach(b=>{b.v=b.v.split(" ")});rdVidTab=j.books}))}catch(e){rdVidWait=null}
+  rdVidUpdate();
 }
 function rdVidAsk(){
-  rdVidUpdate();const m=Math.floor(rdVidT/60),pct=Math.round(rdTextFrac()*100);
-  $("rdVidAskT").textContent=`這是用你讀到的位置（約 ${pct}%）推算的時間，不一定準確。實際講到這一段的地方，通常在第 ${m} 分鐘之後的 0～3 分鐘內（推算多半會早一點），從第 ${m} 分鐘開始往後聽就能找到。`;
+  rdVidUpdate();if(!rdVidT||VP.cur)return rdVidPlay();const m=Math.floor(rdVidT/60),pct=Math.round(rdTextFrac()*100);
+  $("rdVidAskT").textContent=`這是用你讀到的位置（約 ${pct}%）推算的時間，不一定準確。`+(rdCur.id==="wls"?`實際講到這一段的地方，通常在第 ${m} 分鐘之後的 0～3 分鐘內，往後聽就能找到。`:"這部還沒有實際核對過，可能差幾分鐘。");
   $("rdVidAsk").hidden=false;
 }
-// iPhone：要在按下按鈕的當下就 play()，等影片資料回來再播會被擋；開始時間用網址的 #t= 帶給播放器
 function rdVidPlay(){
-  const c=rdCur;if(!c||!RD_MP4[c.id])return;$("rdVidAsk").hidden=true;
-  const v=$("rdVidEl"),t=rdVidT,url=RD_MP4[c.id](c.n);$("rdVidT").textContent=`${c.b.name}・第 ${c.n} 集・從第 ${Math.floor(t/60)} 分鐘開始`;$("rdVidBox").hidden=false;
-  $("rdVidErr").hidden=true;v.hidden=false;
-  $("rdVidOpen").href=url+"#t="+t;$("rdVidYt").href=RD_VIDEO[c.id]||"https://www.youtube.com/";
-  v.onerror=()=>{v.hidden=true;$("rdVidErr").hidden=false};
-  v.onloadedmetadata=()=>{if(Math.abs(v.currentTime-t)>5){try{v.currentTime=t}catch(e){}}};
-  v.dataset.src=url;v.preload="auto";v.src=url+"#t="+t;v.load();v.play().catch(()=>{});
+  const c=rdCur,v=rdVidOf(c);if(!v)return;$("rdVidAsk").hidden=true;if(VP.cur&&VP.cur.id===v.id)return VP.seek(rdVidT);
+  VP.open({id:v.id,t:rdVidT,title:`${c.b.name}・第 ${c.n} 集`,end:()=>setTimeout(rdVidUpdate,0)});rdVidUpdate();
 }
-function rdVidClose(){const v=$("rdVidEl");v.pause();$("rdVidBox").hidden=true}
-(function(){const go=()=>{const b=$("rdVid");if(!b)return;b.onclick=rdVidAsk;$("rdVidPlay").onclick=rdVidPlay;$("rdVidCancel").onclick=()=>{$("rdVidAsk").hidden=true};$("rdVidClose").onclick=rdVidClose};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+const rdVidClose=()=>VP.close();
+(function(){const go=()=>{const b=$("rdVid");if(!b)return;b.onclick=rdVidAsk;$("rdVidPlay").onclick=rdVidPlay;$("rdVidCancel").onclick=()=>{$("rdVidAsk").hidden=true}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
