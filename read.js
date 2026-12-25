@@ -94,8 +94,14 @@ function rdHit(p,a,z){const o=$("rdOver"),go=()=>{if(!rdCur||!p.isConnected||o.h
   rdGoal=go;rdTouched=false;go();setTimeout(()=>{if(!rdTouched)go()},320);setTimeout(()=>p.classList.remove("hitp","hitall"),8000)}
 // 停下來時，把上面多打開幾段，往回捲才不用邊捲邊補
 function rdNearIdle(){clearTimeout(rdIdleT);rdIdleT=setTimeout(()=>{if(!$("rdOver").hidden)rdNear(3)},220)}
-// 字級、行距、字體或畫面寬度改變：重新估計，停在原來讀的地方
-function rdReflow(w){if(!rdCur||!rdCur.whole||!w)return;rdRate=[0,0];rdEst();rdJump(w.n,w.pos)}
+// 字級、行距、字體或畫面寬度改變：停在原來讀的地方。長書記第幾段的百分之幾；講經一集一頁，記最上面那一行在哪一段的哪裡
+const rdLineY=()=>Math.max($("rdOver").getBoundingClientRect().top,rdTopY())+12;
+function rdHold(){const o=$("rdOver"),y=rdLineY();if(o.scrollTop<8)return{top:true};const p=[...$("rdText").querySelectorAll("p[data-i]")].find(x=>x.getBoundingClientRect().bottom>y);
+  if(!p)return{all:o.scrollTop/Math.max(1,o.scrollHeight-o.clientHeight)};const r=p.getBoundingClientRect();return r.top>y?{p,gap:r.top-y}:{p,f:(y-r.top)/r.height}}
+const rdPos=()=>rdCur.whole?rdSecPos():rdHold();
+function rdReflow(w){if(!rdCur||!w)return;if(rdCur.whole){if(w.n==null)return;rdRate=[0,0];rdEst();rdJump(w.n,w.pos);return}
+  const o=$("rdOver");if(w.p&&!w.p.isConnected||w.n!=null)return;rdKeep=Date.now();
+  if(w.top)o.scrollTop=0;else if(w.p){const r=w.p.getBoundingClientRect();o.scrollTop+=r.top+(w.gap!=null?-w.gap:w.f*r.height)-rdLineY()}else o.scrollTop=w.all*(o.scrollHeight-o.clientHeight);rdProg()}
 // 某一段在整篇裡的範圍（相對於捲動區）
 function rdSecBox(n){const o=$("rdOver"),s=rdSecEl(n);if(!s)return null;const ot=o.getBoundingClientRect().top,Y=e=>e.getBoundingClientRect().top-ot+o.scrollTop+(e.previousElementSibling?rdPref().size*3:0),nx=s.nextElementSibling;
   const top=Y(s),bot=nx&&nx.classList.contains("rdsec")?Y(nx):s.getBoundingClientRect().bottom-ot+o.scrollTop;return{top,h:Math.max(1,bot-top)}}
@@ -112,7 +118,7 @@ function rdWholeSec(force){if(!rdCur||!rdCur.whole)return;const n=force?rdCur.n:
   $("rdChPrev").disabled=i<=0;$("rdChNext").disabled=i>=rdCur.secs.length-1}
 // ---- 閱讀畫面 ----
 let rdLook="";
-function rdApply(){const p=rdPref(),o=$("rdOver"),look=[p.size,p.lh,p.font2].join(),was=rdCur&&rdCur.whole&&!o.hidden&&look!==rdLook?rdSecPos():null;rdLook=look;o.dataset.theme=p.theme;o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);o.dataset.font=p.font2||"kai";
+function rdApply(){const p=rdPref(),o=$("rdOver"),look=[p.size,p.lh,p.font2].join(),was=rdCur&&!o.hidden&&look!==rdLook?rdPos():null;rdLook=look;o.dataset.theme=p.theme;o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);o.dataset.font=p.font2||"kai";
   $("rdSizeV").textContent=p.size;{const br=p.bright||100;$("rdBright").value=br;$("rdBrightV").textContent=br+"%";$("rdDim").style.opacity=(100-br)/100}document.querySelectorAll("#rdThemes button").forEach(b=>b.classList.toggle("on",b.dataset.t===p.theme));
   document.querySelectorAll("#rdFonts button").forEach(b=>b.classList.toggle("on",b.dataset.f===(p.font2||"kai")));document.querySelectorAll("#rdLh button").forEach(b=>b.classList.toggle("on",+b.dataset.l===p.lh));rdReflow(was)}
 async function openEp(id,n){
@@ -165,7 +171,7 @@ function initRead(){
   const o=$("rdOver");
   ["pointerdown","touchstart","wheel"].forEach(t=>o.addEventListener(t,()=>{rdTouched=true},{passive:true,capture:true}));document.addEventListener("keydown",()=>{rdTouched=true},true);
   if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>requestAnimationFrame(rdReGoal));
-  {let w=innerWidth,last=null;o.addEventListener("scroll",()=>{if(rdCur&&rdCur.whole&&innerWidth===w)last=rdSecPos()},{passive:true});window.addEventListener("resize",()=>{if(innerWidth===w)return;w=innerWidth;if(!o.hidden&&last&&rdCur&&rdCur.whole)rdReflow(last)})}
+  {let w=innerWidth,last=null;o.addEventListener("scroll",()=>{if(rdCur&&innerWidth===w)last=rdPos()},{passive:true});window.addEventListener("resize",()=>{if(innerWidth===w)return;w=innerWidth;if(!o.hidden&&last&&rdCur)rdReflow(last)})}
   o.addEventListener("scroll",()=>{if(rdCur&&rdCur.whole){rdNear();rdNearIdle()}const f=rdProg();if(!rdTouched)return;if(rdCur&&rdCur.whole)rdWholeSec();if(rdCur&&!rdRestoring&&rdPeek!==rdCur.id&&$("rdFind").hidden){const pr=rdPref().prog||{},w=rdCur.whole?rdSecPos():{n:rdCur.n,pos:f};rdSet({prog:{...pr,[rdCur.id]:{n:w.n,pos:Math.round(w.pos*1000)/1000,ts:Date.now()}}})}if(rdBar&&!$("rdSet").hidden)return;if(Date.now()-rdKeep<900)return;if(rdBar){rdBar=false;o.classList.remove("rdui")}},{passive:true});
   $("rdText").onclick=e=>{if(e.target.closest("button"))return;
     const mk=e.target.closest("mark.rdhl");if(mk&&$("rdText").classList.contains("showmk")){const s=window.getSelection();if(!s||s.isCollapsed){rdNoteOpen(mk.dataset.id);return}}
