@@ -63,9 +63,12 @@ function ovPush(fn){ov.push(fn);try{history.pushState({ov:1},"")}catch(e){}}
 function ovDone(fn){const i=ov.lastIndexOf(fn);if(i<0)return;ov.splice(i,1);ovSkip++;history.back()}
 window.addEventListener("popstate",()=>{if(ovSkip){ovSkip--;return}const h=document.querySelector(".qhist");if(h)h.close();const f=ov.pop();if(f)f()});
 let drawn="";
+// 頂部的雲海圖：來過的人圖已存在裝置上，網頁載完就放；第一次來的排在楷體後面，不和經文搶網速（還沒好時是同色的漸層）
+const skyOn=()=>{if(document.readyState==="complete")$("sky").classList.add("on");else window.addEventListener("load",skyOn,{once:true})};
 function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),same=k===drawn;
   if(same&&view==="ask"&&m.querySelector(".qa")){QA.view(m);return}   // 問答頁不重畫，正在打的字才不會不見
   const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const v=view==="book"||view==="find"?"shelf":view==="new"?"today":view;
+  document.body.dataset.v=view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   ({today:vToday,shelf:vShelf,book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,new:vNew,find:vFind})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
   }   // 來源、統計時點和更新日期都在設定的「說明與來源」（使用者 2026-12-25 指定）
@@ -91,7 +94,7 @@ const byline=b=>`${b.role||"主講"}：${b.author}`;
 function vToday(m){const rd=readList(),rc=lastRc(),readFirst=rd.length&&tsDay((rdPref().prog[rd[0]]||{}).ts)>=rc;
   if(readFirst){tdRead(m,rd,true);tdRecite(m,false)}else{tdRecite(m,true);if(rd.length)tdRead(m,rd,false)}
   tdNew(m);
-  const b=rcBook(),g=bookGot(b);if(g.got||!readFirst&&g.all){const s=mkEl("section");s.append(mkEl("h2",null,b.name),mkEl("p","sub",`一圈是一段，背熟就畫紅。已經記住 ${g.got}／${g.all} 句`),dots(b));m.appendChild(s)}}
+  const b=rcBook(),g=bookGot(b);if(g.got||!readFirst&&g.all){const s=mkEl("section","panel");s.append(mkEl("h2",null,b.name),mkEl("p","sub",`一圈是一段，背熟就畫紅。已經記住 ${g.got}／${g.all} 句`),dots(b));m.appendChild(s)}}
 const at=(b,p)=>`第 ${p.n} ${rdU(b)}${p.pos>0.01?`，這${rdU(b)}讀到 ${Math.round(p.pos*100)}%`:""}`;
 function tdRead(m,ids,big){const pr=rdPref().prog,b=bookOf(ids[0]),p=pr[b.id];
   if(!big){const l=mkEl("section","rows");l.appendChild(row("",`接著讀 ${b.name}`,at(b,p),"打開",()=>openEp(b.id,p.n)));m.appendChild(l);return}
@@ -182,7 +185,8 @@ function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref(
   if(b.kind==="my"){const x=my.find(y=>y.id===b.id),r=mkEl("div","bt");const dl=btn("del","刪除",()=>{if(dl.dataset.a){myDel(b.id);toast("已刪除");go("shelf")}else{dl.dataset.a=1;dl.textContent="再按一次刪除（背誦進度也會刪掉）"}});r.appendChild(dl);if(x)m.appendChild(r)}
   m.appendChild(mkEl("h2",null,"目錄"));
   if(!b.eps.length){const w=mkEl("p","sub","目錄載入中…");m.appendChild(w);bookData(b.id).then(()=>{if(view==="book"&&bookId===b.id)render()}).catch(()=>{w.textContent="目錄讀不到，請檢查網路後再打開一次。"});return}
-  toc(m,b,e=>openEp(b.id,e[0]),p&&p.n,false)}
+  toc(tocBox(m),b,e=>openEp(b.id,e[0]),p&&p.n,false)}
+const tocBox=m=>{const x=mkEl("div","panel tocb");m.append(x);return x};   // 目錄放在一張卡片裡
 function toc(m,b,fn,cur,rcOnly){
   if(!rdWhole(b)){for(let i=0;i<b.total;i+=50){const es=b.eps.filter(e=>e[0]>i&&e[0]<=i+50),d=mkEl("details","vol");d.open=cur?cur>i&&cur<=i+50:i===0;d.appendChild(mkEl("summary",null,`第 ${i+1}–${Math.min(b.total,i+50)} 集`));const g=mkEl("div","nums");es.forEach(e=>{const x=btn(cur===e[0]?"on":"",String(e[0]),()=>fn(e));x.dataset.n=e[0];x.title=e[1];x.setAttribute("aria-label",`第 ${e[0]} 集，${e[1]}`);g.appendChild(x)});d.appendChild(g);m.appendChild(d)}return}
   const vs=[...new Set(b.eps.map(e=>e[3]||0))];
@@ -192,9 +196,9 @@ function toc(m,b,fn,cur,rcOnly){
 function vRecite(m){const b=rcBook(),g=bookGot(b),e=nextSec(b),due=recDue();
   m.appendChild(mkEl("h1","pt","背誦"));
   const s=mkEl("label","pickb");s.append(mkEl("span",null,"現在背的書"));const se=document.createElement("select");se.id="rcBookSel";rdIdx.books.filter(canRc).forEach(x=>{const o=mkEl("option",null,x.name);o.value=x.id;o.selected=x.id===b.id;se.appendChild(o)});se.onchange=()=>{rdSet({rcBook:se.value});render()};s.appendChild(se);m.appendChild(s);
-  const c=mkEl("section");c.append(mkEl("p","big",`記住 ${g.got}／${g.all} 句`),dots(b));const lg=mkEl("p","legend");Object.keys(DOT).forEach(k=>{const x=mkEl("span");x.append(mkEl("i","dot "+k),DOT[k]);lg.appendChild(x)});c.appendChild(lg);
+  const c=mkEl("section","panel");c.append(mkEl("p","big",`記住 ${g.got}／${g.all} 句`),dots(b));const lg=mkEl("p","legend");Object.keys(DOT).forEach(k=>{const x=mkEl("span");x.append(mkEl("i","dot "+k),DOT[k]);lg.appendChild(x)});c.appendChild(lg);
   const bt=mkEl("div","bt");if(e)bt.appendChild(btn("main",g.got?`接著背第 ${e[0]} 段`:"從頭開始背",()=>rcSection(b.id,e[0])));if(due.length)bt.appendChild(btn("",`複習 ${due.length} 句`,rcReview));c.appendChild(bt);m.appendChild(c);
-  m.appendChild(mkEl("h2",null,b.id==="hb"?"點一句經文開始背":"點一段開始背"));toc(m,b,x=>rcSection(b.id,x[0]),e&&e[0],true)}
+  m.appendChild(mkEl("h2",null,b.id==="hb"?"點一句經文開始背":"點一段開始背"));toc(tocBox(m),b,x=>rcSection(b.id,x[0]),e&&e[0],true)}
 // 本站聲明：放在設定的「說明與來源」
 const HELLO="本網頁由個人製作，若有不周全之處，請諸位大德海涵，並歡迎提出建議。";
 // 設定：照 iPhone「設定」的排版。一組一張圓角卡片，每列左邊小圖示、中間名稱、右邊是值或開關。來源和聲明都收在最下面的「說明與來源」
@@ -262,7 +266,8 @@ if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEa
   try{const[a,q]=await Promise.all([fetch("books/index.json?v=2").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
   window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy(),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
-  const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(swInit);
+  const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(()=>{skyOn();swInit()});
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller)skyOn()
   try{await fbGot;firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}
     fbAuth.getRedirectResult().catch(loginErr);fbAuth.onAuthStateChanged(onUser);if(view==="set")render()}catch(e){}
 })();
