@@ -17,6 +17,7 @@ const QA=(()=>{
     return{cover,search(t,k=10,ok){const s=new Map();[full(t,20,ok),ques(t,20,ok),ques(t,20,ok)].forEach(l=>l.forEach((i,r)=>s.set(i,(s.get(i)||0)+1/(20+r))));return[...s].sort((a,b)=>b[1]-a[1]).slice(0,k).map(x=>D[x[0]])}}}
   const MIN=.11;   // 使用者的用字和任何一則「問」重疊不到這個比例，就當作找不到。由 src/學佛問答/test_search.js 量出來：67 題有答案的誤擋 2 題，26 題沒有答案的擋下 14 題
   const MINX=.2;   // 「書上沒有、只有現場逐字稿」那一組的門檻，比較嚴：同樣 26 題沒有答案的只多列出 1 題。最多列 5 則
+  const WEAK=.2;   // 只有幾個字相同、低於這個比例的，照樣列出，但明說可能無關。沒有答案卻會列出的 12 題裡有 11 題在這以下；有答案的 67 題也有 28 題落在這一段，所以不能直接擋掉
   // 書和逐字稿的配對。lead：這個編號在目前的顯示方式要以哪一個開頭；key：同一組的記號，同一組只列一次
   function links(K){const P=K.pairs,F=new Set(K.diff),H={};Object.keys(P).forEach(b=>P[b].forEach(t=>(H[t]=H[t]||[]).push(b)));
     Object.entries(H).forEach(([t,l])=>l.sort((a,b)=>F.has(a)-F.has(b)||(P[a][0]!==t)-(P[b][0]!==t)||P[a].length-P[b].length));
@@ -24,7 +25,7 @@ const QA=(()=>{
     return{lead,key,diff:b=>F.has(b),talks:b=>P[b]||[],home:t=>H[t]&&H[t][0],books:t=>(H[t]||[]).filter(b=>P[b][0]===t),extra:K.items.filter(x=>!H[x.id]||F.has(H[x.id][0])),
       units(ids,m){const s=new Set();return ids.map(i=>lead(i,m)).filter(i=>{const k=key(i);return!s.has(k)&&s.add(k)})}}}
   const helpOf=(H,t)=>Object.keys(H).filter(k=>new RegExp(H[k].rule).test(t)).map(k=>({key:k,text:H[k].text,phones:H[k].phones}));
-  if(typeof document==="undefined")return{engine,helpOf,links,MIN,MINX};
+  if(typeof document==="undefined")return{engine,helpOf,links,MIN,MINX,WEAK};
 
   // ===== 畫面 =====
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},but=(c,x,f)=>{const b=el("button",c,x);b.type="button";b.onclick=f;return b};
@@ -63,7 +64,7 @@ const QA=(()=>{
   const lay=s=>{const o={};Object.entries(s||{}).forEach(([i,n])=>{if(!BY.has(i))return;const k=lead(i);if(!(k in o)||k===i)o[k]=k===i&&Number.isInteger(n)?n:-1});return o};
   // 結果只帶編號；prev 是接著問時的前一題
   function show(r,q,w,pin,to){const say=(c,x)=>{w.className=c;w.textContent=x},pick=l=>pin?take(l):units(take(l)).filter(allow);
-    if(r.mode==="search"){const l=pick(r.ids),x=pick(r.more),o=pick(r.other);if(!l.length&&!x.length&&!o.length)return say("qnone","找不到相近的問答，所以不回答。可以換個說法再試一次。");say("qnote","照你用的字詞，找到最接近的問答。順序由程式比對，不代表一定回答了你的問題。");if(!pin)hist.push({q,ids:l.concat(x,o).slice(0,1)});group("最接近的問答",l,pin,to);group("書上沒有、只有現場逐字稿的",x,pin,to);return group("其他答問書",o,pin,to)}
+    if(r.mode==="search"){const l=pick(r.ids),x=pick(r.more),o=pick(r.other);if(!l.length&&!x.length&&!o.length)return say("qnone","找不到相近的問答，所以不回答。可以換個說法再試一次。");if(l.length&&r.weak)say("qnone","沒有找到很接近的問答。下面只是有幾個字相同，可能和你問的無關。");else say("qnote","照你用的字詞，找到最接近的問答。順序由程式比對，不代表一定回答了你的問題。");if(!pin)hist.push({q,ids:l.concat(x,o).slice(0,1)});group(r.weak?"有幾個字相同的問答":"最接近的問答",l,pin,to);group("書上沒有、只有現場逐字稿的",x,pin,to);return group("其他答問書",o,pin,to)}
     const many=r.parts.length>1,prev=hist.length?hist[hist.length-1].q:"";if(many)say("qnote",`你一次問了 ${r.parts.length} 件事，分開找的結果如下。`);
     r.parts.forEach((p,i)=>{const a=pick(p.items),ks=new Set(a.map(y=>L?L.key(y):y)),b=pick(p.related).filter(y=>pin||!ks.has(L?L.key(y):y)),S=pin?p.said||{}:lay(p.said),t=b.filter(y=>y in S),c=b.filter(y=>!(y in S));let s=w;if(many){s=el("p");to.append(el("h2","qpart",`${i+1}. ${p.text}`),s)}
       if(p.followup&&prev)s.before(el("p","qnote",`接著「${prev}」一起理解。`));
@@ -71,9 +72,9 @@ const QA=(()=>{
       if(a.length||t.length){s.className="qnote";s.textContent=a.length?"找到了，點開看原文。":"沒有找到問同一件事的問答，但回答別的問題時有談到，點開看原文。"}else{s.className="qnone";s.textContent=(b.length?`問答裡沒有找到直接回答這個問題的。下面是相關的問答，${p.said?"僅供參考":"裡面可能有談到"}。`:"問答裡找不到和這個問題相符的，所以不回答。")+"這裡只找問答，還不能找講經。"}
       group("直接回答",a,pin,to);group("回答別的問題時談到",t,pin,to,pin?S:p.said);group("相關的問答",c,pin,to);if(!pin)hist.push({q:many&&!/^第 \d 個問題$/.test(p.text)?p.text:q,ids:a.length?a:(t.length?t:b).slice(0,1)})})}
   // 紀錄存當時顯示的編號
-  const seen=r=>r.mode==="search"?{mode:"search",ids:units(take(r.ids)),...(r.more&&r.more.length?{more:units(take(r.more))}:{}),...(r.other&&r.other.length?{other:take(r.other)}:{})}:{...r,parts:r.parts.map(p=>({...p,items:units(take(p.items)),related:units(take(p.related)),...(p.said?{said:lay(p.said)}:{})}))};
+  const seen=r=>r.mode==="search"?{mode:"search",ids:units(take(r.ids)),...(r.weak?{weak:true}:{}),...(r.more&&r.more.length?{more:units(take(r.more))}:{}),...(r.other&&r.other.length?{other:take(r.other)}:{})}:{...r,parts:r.parts.map(p=>({...p,items:units(take(p.items)),related:units(take(p.related)),...(p.said?{said:lay(p.said)}:{})}))};
   const post=(b,s)=>fetch(API+"/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),signal:s});
-  const local=q=>{EN=EN||engine(D);const talk=K&&view!=="book";if(talk)EX=EX||engine(L.extra);return{mode:"search",ids:EN.cover(q)<MIN?[]:EN.search(q).map(x=>x.id),more:talk&&EX.cover(q)>=MINX?EX.search(q,5).map(x=>x.id):[],other:other(q)}};
+  const local=q=>{EN=EN||engine(D);const talk=K&&view!=="book";if(talk)EX=EX||engine(L.extra);const cv=EN.cover(q);return{mode:"search",ids:cv<MIN?[]:EN.search(q).map(x=>x.id),...(cv>=MIN&&cv<WEAK?{weak:true}:{}),more:talk&&EX.cover(q)>=MINX?EX.search(q,5).map(x=>x.id):[],other:other(q)}};
   // 其他答問書：先照「回答的人」篩掉，再找；門檻和逐字稿組一樣，最多 5 則
   const other=q=>{EM=EM||engine(M);const ok=x=>allow(x.id);return EM.cover(q,ok)>=MINX?EM.search(q,5,ok).map(x=>x.id):[]};
   // 每一題一個方框，結果只放進自己的方框；清空、換人之後才回來的結果不處理

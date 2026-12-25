@@ -11,6 +11,8 @@ for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) if (!fs.existsSync(`${LEDG
 const PY = new Set(Object.values(JSON.parse(fs.readFileSync(`${LEDGER}/books/pinyin.json`, "utf8"))).join(""));
 for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) { const a = JSON.parse(fs.readFileSync(`${ROOT}/books/${id}.json`, "utf8")); ok(a.every(j => JSON.stringify(j) === JSON.stringify(JSON.parse(fs.readFileSync(`${LEDGER}/books/${id}/${j.n}.json`, "utf8")))), `${id} 經文和來源檔逐字相同（${a.length} 段）`);
   const no = new Set(a.flatMap(j => [...(id === "hb" ? j.t : j.p.join(""))].filter(c => /[\u3400-\u9fff]/.test(c) && !PY.has(c)))); ok(!no.size, `${id} 每個字都有讀音${no.size ? "，缺：" + [...no].join("") : ""}`) }
+// 照台灣讀音背也要算對：讀音表原本只有大陸讀音
+{ R.rcPyLoad(JSON.parse(fs.readFileSync(`${LEDGER}/books/pinyin.json`, "utf8"))); const no = [..."剎差驟奏轍徹腋義淆搖櫛節浣晚"].flatMap((c, i, a) => i % 2 || R.rcSim(c, a[i + 1]) === 1 ? [] : [c]); ok(!no.length, `台灣讀音算同音：剎、驟、轍、腋、淆、櫛、浣${no.length ? "，不對的：" + no.join("") : ""}`) }
 (async () => {
   await new Promise(r => srv.listen(PORT, r)); const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium" }).catch(() => chromium.launch());
   const mock = fs.readFileSync(LEDGER + "/tests/mock-firebase.js", "utf8");
@@ -186,9 +188,24 @@ for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) { const a = JSON.parse(fs.
     await g.route("**/books/gy/5.json*", async r => { await new Promise(f => setTimeout(f, 700)); return r.continue().catch(() => {}) }); await g.evaluate(() => { openEp("gy", 5) }); await w(100); await g.click("#rdClose"); await w(100); await g.evaluate(() => openEp("dzg", 2)); await w(1200); ok(await g.evaluate(() => rdCur.id === "dzg" && !rdPref().prog.gy), "慢的舊請求不會蓋掉後來打開的書"); await g.click("#rdClose") }
   { const g = await mk({}), w = m => g.waitForTimeout(m); await g.goto(BASE); await g.waitForSelector(".hero"); await g.evaluate(() => { localStorage.setItem("fl_rdm_guest_hb_all", JSON.stringify([{ id: "g1", p: 3, s: 0, pe: 3, e: 4, t: "a", note: "訪客筆記", ts: 1 }])); rdSet({ qaView: "book" }); __store["users/u1/readmarks/hb_all"] = { items: [{ id: "c1", p: 1, s: 0, pe: 1, e: 2, t: "b", note: "雲端筆記", ts: 1 }] } }); await w(700); await g.evaluate(() => login()); await g.waitForFunction(() => prefsOk); await w(500);
     ok(await g.evaluate(() => __store["users/u1/readmarks/hb_all"].items.map(x => x.id).join() === "c1,g1" && !localStorage.getItem("fl_rdm_guest_hb_all") && rdPref().qaView === "book"), "登入後，訪客的筆記和設定帶進帳號，雲端原有的還在") }
+  // 經文補字以後，以前標的重點要跟著文字走。彙編 2026-12-25 補了書第 605 頁：第 131 段開頭多 244 字、少一個「待補」段，所以舊的段號多 1
+  { const g = await mk({}); await g.goto(BASE); await g.waitForSelector(".hero"); const r = await g.evaluate(async () => {
+      const js = await bookData("hb"), P = n => js.find(j => j.n === n).p, off = {}; let k = 0; js.forEach(j => { off[j.n] = k; k += j.p.length });
+      const old = (id, n, i, t, ins) => { const s = P(n)[i].indexOf(t) - ins, p = off[n] + i + 1; return { id, p, s, pe: p, e: s + t.length, t, note: "", ts: 1 } }, b = P(132), t0 = P(130)[0].slice(2, 9);
+      const its = [{ id: "same", p: off[130], s: 2, pe: off[130], e: 9, t: t0, note: "", ts: 1 }, old("ins", 131, 0, "精神到處，何事不成", 244), old("next", 131, 1, P(131)[1].slice(5, 20), 0),
+        { id: "cross", p: off[131] + 1, s: P(131)[0].length - 6 - 244, pe: off[131] + 2, e: 4, t: P(131)[0].slice(-6) + "\n" + P(131)[1].slice(0, 4), note: "", ts: 1 },
+        { id: "two", p: off[132] + 1, s: 4, pe: off[132] + 2, e: 6, t: b[0].slice(4) + "\n" + b[1].slice(0, 6), note: "", ts: 1 }, old("last", 134, 0, P(134)[0].slice(3, 12), 0),
+        { id: "gone", p: off[131] + 5, s: 0, pe: off[131] + 5, e: 4, t: "書上沒有", note: "留著", ts: 1 }];
+      localStorage.setItem("fl_rdm_guest_hb_all", JSON.stringify(its)); await openEp("hb", 131); const shown = id => [...document.querySelectorAll(`#rdText mark[data-id="${id}"]`)].map(x => x.textContent).join("\n");
+      return { bad: its.filter(m => m.id !== "gone" && shown(m.id) !== m.t).map(m => m.id + "「" + shown(m.id).slice(0, 12) + "」"), gone: rdMk.items.filter(m => m.id === "gone" && m.note === "留著" && m.p === off[131] + 5).length, n: rdMk.items.length } });
+    ok(!r.bad.length && r.gone === 1 && r.n === 7, "經文補字後，以前標的重點還在原來的字上 " + r.bad.join(" ")) }
   { const g = await mk({ viewport: { width: 844, height: 390 } }); await g.goto(BASE); await g.waitForSelector(".hero"); await g.evaluate(() => rcSection("hb", 22)); await g.waitForFunction(() => rcPy); await g.waitForTimeout(300); const b = await g.locator("#rcStart").boundingBox(); await shot("22-land", g); ok(b.y + b.height <= 390, "手機橫放按得到「開始背誦」"); await g.click("#rcStart"); await g.waitForTimeout(200); const e = await g.locator("#rcEnd").boundingBox(), s = await g.locator("#rcScroll").boundingBox(); await shot("23-land", g); ok(e.y + e.height <= 390 && s.height > 90, `橫放背誦時「結束」也在畫面裡（經文高 ${Math.round(s.height)}）`) }
   const dk = await mk({ colorScheme: "dark" }); await dk.goto(BASE); await dk.waitForSelector(".hero"); await dk.waitForTimeout(400); await shot("14-dark", dk);
   const ds = await mk({ viewport: { width: 1200, height: 800 } }); await ds.goto(BASE + "#shelf"); await ds.waitForSelector(".shelf"); await ds.waitForTimeout(400); await shot("15-desk", ds); await ds.goto(BASE + "#today"); await ds.waitForTimeout(400); await shot("16-desk", ds);
   const sm = await mk({ viewport: { width: 320, height: 568 } }); await sm.goto(BASE); await sm.waitForSelector(".hero"); await sm.waitForTimeout(300); ok(await sm.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "小螢幕不超出"); await shot("17-small", sm);
+  // 不能用 AI、只比對字詞時：只有幾個字相同的要明說可能無關；很接近的照舊
+  { const g = await mk({}); await g.route("**/*.run.app/**", r => r.abort()); const ask = async q => { await g.goto(BASE + "?t=" + encodeURIComponent(q) + "#ask"); await g.waitForSelector("#qaQ"); await g.fill("#qaQ", q); await g.press("#qaQ", "Enter"); await g.waitForSelector(".qgrp .qg", { timeout: 20000 }); return g.innerText("#main") };
+    const a = await ask("所得稅要怎麼報"); ok(a.includes("沒有找到很接近的問答") && a.includes("有幾個字相同的問答") && !a.includes("最接近的問答"), "字詞搜尋：只有幾個字相同時，明說可能無關"); await shot("30-weak", g);
+    const c = await ask("請問放生能消除業障嗎"); ok(c.includes("最接近的問答") && c.includes("請問放生能消除業障嗎"), "字詞搜尋：很接近的照舊列出"); await g.context().close() }
   ok(!errs.length, "沒有程式錯誤 " + errs.join(" | ")); console.log(`${n - bad}/${n}`); await b.close(); srv.close();
 })().catch(e => { console.log("FAIL 中斷", e.message.split("\n").slice(0, 4).join(" "), errs); process.exit(1) });
