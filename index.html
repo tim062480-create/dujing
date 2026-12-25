@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="讀經：讓善知識伴你處世待人">
 <!-- 第一次打開的順序：經文 → 登入元件 → 楷體 → 背景存離線用的檔案（後三項在 main.js），一起下載會互相搶網速。書目的網址要和 main.js 的 fetch 一樣 -->
-<link rel="preload" href="books/index.json?v=1" as="fetch" crossorigin>
+<link rel="preload" href="books/index.json?v=2" as="fetch" crossorigin>
 <link rel="preload" href="books/qa-shelf.json?v=2" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@
 function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);return l}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header id="top"><a id="brand" href="#today">讀經</a><span id="slogan">讓善知識伴你處世待人</span></header>
@@ -76,10 +76,10 @@ if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // �
 </div>
 <div id="toast" role="status" hidden></div>
 <script src="/family-ledger/config.js"></script>
-<script src="recite.js?v=5"></script>
-<script src="read.js?v=6"></script>
+<script src="recite.js?v=6"></script>
+<script src="read.js?v=9"></script>
 <script src="feedback.js?v=1"></script>
-<script src="qa.js?v=9"></script>
-<script src="main.js?v=11"></script>
+<script src="qa.js?v=10"></script>
+<script src="main.js?v=13"></script>
 </body>
 </html>
