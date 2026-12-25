@@ -22,7 +22,7 @@
 function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);return l}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <div id="kaichang" aria-hidden="true" hidden><div class="kcpic"><i class="kcsun"></i></div><i class="kcdark"></i><i class="kcfog"></i><i class="kcfog kcfog2"></i><p><b>覺</b><b>光</b><b>常</b><b>照</b></p></div>
@@ -35,11 +35,10 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 </script>
 <div id="sky" aria-hidden="true"><i></i></div>
 <header id="top"><a id="brand" href="#today">讀經</a><span id="slogan">讓善知識伴你處世待人</span></header>
-<nav id="tabs" aria-label="主選單"><a href="#today" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M12 5.5v-2M5.6 8l-1.4-1.4M18.4 8l1.4-1.4M3 17.5h18M7 20.5h10"/></svg>今天</a><a href="#shelf" data-v="shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM13.6 6l3.7-1 3.6 14-3.7 1z"/></svg>書架</a><a href="#recite" data-v="recite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10.5h-8L7 19.8V16H4.5z"/><path d="M8.5 9.2h7M8.5 12.3h4.5"/></svg>背誦</a><a href="#ask" data-v="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6M12 16.5h.01"/></svg>問答</a><a href="#set" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>設定</a></nav>
+<nav id="tabs" aria-label="主選單"><a href="#today" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M12 5.5v-2M5.6 8l-1.4-1.4M18.4 8l1.4-1.4M3 17.5h18M7 20.5h10"/></svg>今天</a><a href="#shelf" data-v="shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM13.6 6l3.7-1 3.6 14-3.7 1z"/></svg>書架</a><a href="#ting" data-v="ting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15"/><path d="M4.5 14h3.3v6H6.3a1.8 1.8 0 0 1-1.8-1.8zM19.5 14h-3.3v6h1.5a1.8 1.8 0 0 0 1.8-1.8z"/></svg>聽經</a><a href="#ask" data-v="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6M12 16.5h.01"/></svg>問答</a><a href="#recite" data-v="recite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10.5h-8L7 19.8V16H4.5z"/><path d="M8.5 9.2h7M8.5 12.3h4.5"/></svg>背誦</a><a href="#set" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>設定</a></nav>
 <main id="main"><p>載入中…</p></main>
 <div id="rdOver" class="rdover" hidden data-theme="paper">
   <div class="rdtop"><button type="button" id="rdClose" class="rdib" aria-label="回到目錄">‹</button><b id="rdTitle"></b><button type="button" id="rdSetBtn" class="rdib" aria-label="閱讀設定">Aa</button></div>
-  <div id="rdVidAsk" class="rdfocus" hidden role="dialog" aria-label="看影片講這一段"><b>▶ 看影片講這一段</b><p id="rdVidAskT"></p><div class="bt"><button type="button" id="rdVidPlay">開始播放</button><button type="button" id="rdVidCancel" class="ghost">取消</button></div></div>
   <div id="rdVidBox" class="rdvidbox" role="region" aria-label="影片" hidden><div class="rdvidtop"><span id="rdVidT"></span><button type="button" id="rdVidClose" class="rdib" aria-label="關閉影片">✕</button></div><div id="rdVidPl" class="rdvidpl"></div><p id="rdVidHint" class="rdvidhint" role="status" hidden></p><div id="rdVidErr" class="rdviderr" role="alert" hidden><p>影片沒有載入成功，要有網路才能看。可以關掉再按一次，或是：</p><a id="rdVidOpen" class="rdvidalt" target="_blank" rel="noopener">到 YouTube 看這一段</a></div></div>
   <div id="rdFocus" class="rdfocus" hidden role="status" aria-live="polite"><span id="rdFocusT"></span><div class="bt"><button type="button" id="rdFocusGo">開專注模式</button><button type="button" id="rdFocusNo" class="ghost">不用</button></div></div>
   <div class="rdset" id="rdSet" hidden>
@@ -62,7 +61,6 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
     <blockquote id="rdNoteQ"></blockquote><textarea id="rdNoteT" rows="4" maxlength="2000" placeholder="寫下你的心得（可空白，只標重點）"></textarea>
     <div class="rdnb"><button type="button" class="ghost" id="rdNoteDel">刪除這個重點</button><button type="button" id="rdNoteSave">儲存</button></div></div>
   <div class="rdfoot"><div class="rdprog"><button type="button" id="rdPgPrev" class="pg" aria-label="上一頁">‹</button><div class="rdbar"><i id="rdBarFill"></i></div><span id="rdPct">0%</span><button type="button" id="rdPgNext" class="pg" aria-label="下一頁">›</button></div>
-    <button type="button" id="rdVid" class="rdvid" hidden></button>
     <div id="lsStart" class="lsstart" role="group" aria-label="聽老法師讀誦" hidden><button type="button" id="lsHere">▶ 聽老法師讀誦</button><button type="button" id="lsLast"></button></div>
     <div id="lsBar" class="lsbar" role="group" aria-label="老法師讀誦" hidden>
       <div class="lsrow"><button type="button" id="lsGo" title="跳到正在念的地方"><small>正在念</small><b id="lsName"></b></button><span id="lsTime"></span></div>
@@ -90,11 +88,12 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <div id="toast" role="status" hidden></div>
 <script src="/family-ledger/config.js"></script>
 <script src="recite.js?v=10"></script>
-<script src="read.js?v=15"></script>
-<script src="video.js?v=1"></script>
+<script src="read.js?v=17"></script>
+<script src="video.js?v=3"></script>
 <script src="listen.js?v=1"></script>
+<script src="ting.js?v=1"></script>
 <script src="feedback.js?v=1"></script>
 <script src="qa.js?v=14"></script>
-<script src="main.js?v=20"></script>
+<script src="main.js?v=23"></script>
 </body>
 </html>

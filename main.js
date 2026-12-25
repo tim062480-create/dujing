@@ -50,7 +50,7 @@ async function rcReview(){const due=recDue().slice(0,20);if(!due.length)return;c
 
 // ---- 畫面 ----
 let view="today",bookId=null;
-const TABS=["today","shelf","recite","ask","set"];
+const TABS=["today","shelf","ting","ask","recite","set"];
 function go(h){if(h.startsWith("book/"))delete scr[h];if(location.hash==="#"+h)render();else location.hash=h}
 // 每一頁記得捲到哪裡：從書回到書架、切換分頁再回來，都停在原來的地方
 const scr={};let pageKey="";
@@ -67,10 +67,11 @@ let drawn="";
 const skyOn=()=>{if(document.readyState==="complete")$("sky").classList.add("on");else window.addEventListener("load",skyOn,{once:true})};
 function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),same=k===drawn;
   if(same&&view==="ask"&&m.querySelector(".qa")){QA.view(m);return}   // 問答頁不重畫，正在打的字才不會不見
+  if(same&&view==="ting"&&TG.on)return;TG.leave();   // 影片播放中不重畫；離開這一頁就停
   const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const v=view==="book"||view==="find"?"shelf":view==="new"?"today":view;
   document.body.dataset.v=view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  ({today:vToday,shelf:vShelf,book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,new:vNew,find:vFind})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
+  ({today:vToday,shelf:vShelf,ting:m=>TG.view(m,bookId),book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,new:vNew,find:vFind})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
   }   // 來源、統計時點和更新日期都在設定的「說明與來源」（使用者 2026-12-25 指定）
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
 const COVER={lfg:"#6b4b36",hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={lfg:"了凡四訓",hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
@@ -184,7 +185,7 @@ function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref(
   const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀第 ${p.n} ${u}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0]?b.eps[0][0]:1)));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}
   t.appendChild(bt);h.append(cover(b,"lg"),t);m.appendChild(h);
   const it=RD_INTRO[b.id]||b.intro;if(it){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,b.kind==="qa"?"關於這本書":"關於這部經"));it.forEach(x=>d.appendChild(mkEl("p",null,x)));m.appendChild(d)}
-  {const v=rdVidLink(b.id,"vlink","看講經影片（YouTube 播放清單）");if(v)m.appendChild(v)}
+  if(TG.has(b.id))m.appendChild(btn("vlink act","到「聽經」看講經影片 ›",()=>go("ting/"+b.id)))
   {const o=offRow(b);if(o)m.appendChild(o)}
   if(b.kind==="my"){const x=my.find(y=>y.id===b.id),r=mkEl("div","bt");const dl=btn("del","刪除",()=>{if(dl.dataset.a){myDel(b.id);toast("已刪除");go("shelf")}else{dl.dataset.a=1;dl.textContent="再按一次刪除（背誦進度也會刪掉）"}});r.appendChild(dl);if(x)m.appendChild(r)}
   m.appendChild(mkEl("h2",null,"目錄"));
@@ -269,7 +270,7 @@ if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEa
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
   try{const[a,q]=await Promise.all([fetch("books/index.json?v=3").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
-  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy(),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
+  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||TG.on,asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(()=>{skyOn();swInit()});
   if(navigator.serviceWorker&&navigator.serviceWorker.controller)skyOn()
   try{await fbGot;firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}

@@ -3,8 +3,6 @@
 let rdBackTo=null,rdAt=null;   // 從原文點「法師講解」打開講記：記下當時停在哪裡 {id,n,pos,peek}，關掉講記時回到那裡（不是上次存的進度，從搜尋打開時兩者不同）
 let rdPeek="";   // 從搜尋結果打開的書：先不記讀到哪裡
 let rdCur=null,rdBar=true,rdSaveT=null,rdRestoring=false;
-// 每本書的講經影片（YouTube 播放清單）
-const RD_VIDEO={wls:"https://www.youtube.com/playlist?list=PLj3-6Dw0D3Q4LAmJ7x70Vf9u28UNIlgQ8",sx:"https://www.youtube.com/playlist?list=PLj3-6Dw0D3Q70HliQ7hzTAoVdYCd9FdkT",gy:"https://www.youtube.com/playlist?list=PLj3-6Dw0D3Q4KrFdPBEjx9HkikG1OePDX",dzg:"https://www.youtube.com/playlist?list=PLj3-6Dw0D3Q6gtkQ7K6chU3M3cidBKF8N"};
 // 以「段」為單位、每段有標題的書（例如彙編）；□ 是電子版缺字，用原書字形圖片顯示（不改文字）
 const rdU=b=>(b&&b.unit)||"集";
 const RD_GLYPH={hb:{7:"glyph/g1.png",127:"glyph/g2.png"}};
@@ -13,7 +11,6 @@ function rdGlyph(p,bid){bid=bid||(rdCur&&rdCur.id);const gn=+(p.dataset.n||(rdCu
   const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
   ns.forEach(t=>{if(t.parentElement&&t.parentElement.classList.contains("rdgl"))return;const v=t.nodeValue;if(!v.includes("□"))return;
     const f=document.createDocumentFragment();v.split("□").forEach((x,k)=>{if(k){const g=mkEl("span","rdgl","□");g.style.backgroundImage=`url("${BASE}${bid}/${src}")`;g.title="原書字形（電子版缺字）";f.appendChild(g)}if(x)f.appendChild(document.createTextNode(x))});t.replaceWith(f)})}
-const rdVidLink=(id,cls,label)=>{if(!RD_VIDEO[id])return null;const a=mkEl("a",cls,label);a.href=RD_VIDEO[id];a.target="_blank";a.rel="noopener noreferrer";return a};
 const RD_THEMES=[["paper","米黃"],["white","白"],["green","護眼綠"],["night","夜間"]];
 const rdPref=()=>{const c=(curPrefs&&curPrefs.read)||{};let l={};try{l=JSON.parse(localStorage.getItem("fl_read_"+myId)||"{}")||{}}catch(e){}
   const prog={...(c.prog||{})};for(const k in (l.prog||{}))if(!prog[k]||(l.prog[k].ts||0)>(prog[k].ts||0))prog[k]=l.prog[k];
@@ -139,7 +136,7 @@ async function openEp(id,n){
   rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let j;try{if(b.kind==="qa")j=await QA.episode(n);else{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}}catch(e){if(tok!==rdOpenTok||o.hidden)return;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
   if(tok!==rdOpenTok||o.hidden)return;   // 等資料時已經關掉或改開別本
-  rdCur={id,n,b};tx.innerHTML="";setTimeout(()=>rdVidLoad(id,n),0);
+  rdCur={id,n,b};tx.innerHTML="";setTimeout(LS.update,0);
   const h=mkEl("header","rdhd");if(b.titled){h.classList.add("tl");h.append(mkEl("h1",null,j.t||`第 ${n} ${rdU(b)}`),mkEl("p",null,[b.name,`第 ${n} ${rdU(b)}`,((b.vols||RD_VOL)[j.vol])||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")))}else h.append(mkEl("h1",null,`第 ${n} 集`),mkEl("p",null,[b.name,j.date,j.place].filter(Boolean).join("・")));tx.appendChild(h);
   j.p.forEach((s,i)=>{const p=mkEl("p",(j.cls&&j.cls[i])||null,s);   // cls：偈頌 rdverse、小字 rdnote（只改樣式，不改字）
    p.dataset.i=i;tx.appendChild(p)});
@@ -148,7 +145,6 @@ async function openEp(id,n){
   const has=k=>b.eps.some(e=>e[0]===k);pv.disabled=!has(n-1);nx.disabled=!has(n+1);pv.id="rdPrev";nx.id="rdNext";
   pv.onclick=()=>openEp(id,n-1);nx.onclick=()=>openEp(id,n+1);
   $("rdChPrev").disabled=!has(n-1);$("rdChNext").disabled=!has(n+1);nav.append(pv,nx);tx.appendChild(nav);
-  {const v=rdVidLink(id,"rdvid2","▶ 看這部經的講經影片");if(v)tx.appendChild(v)}
   tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}（${j.code||b.code}）`,rdEpSrc(b,n)));
   const pr=rdPref().prog||{},last=pr[id];const pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
@@ -156,8 +152,8 @@ async function openEp(id,n){
   rdTouched=false;rdGoal=go;requestAnimationFrame(()=>{go();setTimeout(()=>{go();rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
   if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
-let rdVidTm=0;
-function rdProg(){clearTimeout(rdVidTm);rdVidTm=setTimeout(rdVidUpdate,250);const o=$("rdOver");const f=o.scrollHeight>o.clientHeight?o.scrollTop/(o.scrollHeight-o.clientHeight):1;$("rdBarFill").style.width=Math.round(f*100)+"%";$("rdPct").textContent=Math.round(f*100)+"%";return f}
+let rdLsTm=0;
+function rdProg(){clearTimeout(rdLsTm);rdLsTm=setTimeout(LS.update,250);const o=$("rdOver");const f=o.scrollHeight>o.clientHeight?o.scrollTop/(o.scrollHeight-o.clientHeight):1;$("rdBarFill").style.width=Math.round(f*100)+"%";$("rdPct").textContent=Math.round(f*100)+"%";return f}
 // 閱讀時把手機的雙指放大縮回 1 倍並暫時關掉（iPhone 放大時固定畫面會偏掉、露出後面的頁面）；兩指張開改成放大字級，也可以用「Aa」調
 function rdZoom(lock){const m=document.querySelector('meta[name=viewport]');if(!m)return;
   m.setAttribute("content",lock?"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover":"width=device-width,initial-scale=1,viewport-fit=cover")}
@@ -181,7 +177,7 @@ function rdLockBody(on){const b=document.body;
   if(on){if(b.classList.contains("rdlock"))return;rdScrollY=window.scrollY||0;b.classList.add("rdlock");b.style.top=(-rdScrollY)+"px"}
   else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";window.scrollTo(0,rdScrollY)}}
 // 換書或離開前，把影片、搜尋列、筆記視窗收掉
-function rdTidy(){rdVidClose();$("rdVidAsk").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox"].forEach(k=>$(k).hidden=true);rdFindClose();rdShowMk(false);rdMk=null}
+function rdTidy(){VP.close();["rdSelBar","rdMkSheet","rdNoteBox"].forEach(k=>$(k).hidden=true);rdFindClose();rdShowMk(false);rdMk=null}
 function closeEp(){rdPeek="";const t=rdBackTo;rdBackTo=null;
   if(t&&!(rdCur&&rdCur.id===t.id)&&bookOf(t.id)){rdFlush();rdTidy();if(!ov.includes(closeEp))ovPush(closeEp);if(t.peek)rdPeek=t.id;rdAt=t;openEp(t.id,t.n);return}
   ovDone(closeEp);rdFocusExit();rdFlush();rdTidy();$("rdOver").hidden=true;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
@@ -384,37 +380,3 @@ function rdFocusAdd(ms){
 setInterval(()=>{const now=Date.now();if(rdFocusLast&&now-rdFocusLast>10*60000){rdFocusAcc=0;rdFocusShown=false}   // 離開超過 10 分鐘就重新計時
   if(!$("rdOver").hidden&&document.visibilityState!=="hidden"){rdFocusAdd(rdFocusLast&&now-rdFocusLast<60000?now-rdFocusLast:0);rdFocusLast=now}},15000);
 (function(){const go=()=>{const g=$("rdFocusGo");if(!g)return;g.onclick=()=>{$("rdFocus").hidden=true;rdFocusOn=true;rdRunFocus(rdPref().focusName,null)};$("rdFocusNo").onclick=()=>{$("rdFocus").hidden=true}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
-
-// ---- 看影片講這一段：四部講記的每一集都有 YouTube 影片，用讀到的位置推算講到哪裡 ----
-// books/video.json：每一集的影片代號和長度（由專案的 src/讀誦錄音/export_video.py 從播放清單整理，集數和長度都核對過）
-// 大經解實測（第 4、100 集共 8 個點，比對畫面字幕）：最多差 3.2 分、平均 1.4 分，而且推算一律比較早，所以從推算的時間往後聽 0～3 分鐘內會聽到；其他三部還沒有實測
-const RD_VIDBY={wls:1,sx:1,gy:1,dzg:1};
-let rdVidT=0,rdVidTab=null,rdVidWait=null;
-const rdVidOf=c=>{const b=c&&!c.whole&&rdVidTab&&rdVidTab[c.id];return b&&b.v[c.n-1]?{id:b.v[c.n-1],d:b.d[c.n-1]}:null};
-function rdTextFrac(){   // 用「字數」算讀到哪裡：畫面最上面那一段之前有多少字
-  const ps=[...document.querySelectorAll("#rdText p[data-i]")];if(!ps.length)return 0;
-  const top=rdTopY();
-  const len=ps.map(p=>p.textContent.replace(/\s/g,"").length),tot=len.reduce((a,b)=>a+b,0)||1;let acc=0;
-  for(let i=0;i<ps.length;i++){const r=ps[i].getBoundingClientRect();if(r.bottom>top+4){const f=r.height?Math.max(0,Math.min(1,(top-r.top)/r.height)):0;return(acc+f*len[i])/tot}acc+=len[i]}
-  return 1;
-}
-function rdVidUpdate(){
-  LS.update();
-  const b=$("rdVid"),v=rdVidOf(rdCur);if(!b)return;if(!v){b.hidden=true;return}
-  rdVidT=Math.floor(rdTextFrac()*v.d);if(rdVidT<60)rdVidT=0;const m=Math.floor(rdVidT/60);b.hidden=false;b.textContent=VP.cur?`▶ 跳到影片第 ${m} 分鐘`:m?`▶ 看影片第 ${m} 分鐘`:"▶ 看這一集的影片";
-}
-async function rdVidLoad(id){
-  if(RD_VIDBY[id]&&!rdVidTab)try{await(rdVidWait=rdVidWait||fetch("books/video.json?v=1").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{Object.values(j.books).forEach(b=>{b.v=b.v.split(" ")});rdVidTab=j.books}))}catch(e){rdVidWait=null}
-  rdVidUpdate();
-}
-function rdVidAsk(){
-  rdVidUpdate();if(!rdVidT||VP.cur)return rdVidPlay();const m=Math.floor(rdVidT/60),pct=Math.round(rdTextFrac()*100);
-  $("rdVidAskT").textContent=`這是用你讀到的位置（約 ${pct}%）推算的時間，不一定準確。`+(rdCur.id==="wls"?`實際講到這一段的地方，通常在第 ${m} 分鐘之後的 0～3 分鐘內，往後聽就能找到。`:"這部還沒有實際核對過，可能差幾分鐘。");
-  $("rdVidAsk").hidden=false;
-}
-function rdVidPlay(){
-  const c=rdCur,v=rdVidOf(c);if(!v)return;$("rdVidAsk").hidden=true;if(VP.cur&&VP.cur.id===v.id)return VP.seek(rdVidT);
-  VP.open({id:v.id,t:rdVidT,title:`${c.b.name}・第 ${c.n} 集`,end:()=>setTimeout(rdVidUpdate,0)});rdVidUpdate();
-}
-const rdVidClose=()=>VP.close();
-(function(){const go=()=>{const b=$("rdVid");if(!b)return;b.onclick=rdVidAsk;$("rdVidPlay").onclick=rdVidPlay;$("rdVidCancel").onclick=()=>{$("rdVidAsk").hidden=true}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
