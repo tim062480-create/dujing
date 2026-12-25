@@ -54,13 +54,13 @@ async function openWhole(b,id,n){
   if(tok!==rdOpenTok||o.hidden)return;
   tx.innerHTML="";const flat={p:[],cls:[]},offs={},secs=[];
   js.forEach((j,k)=>{const sn=j.n||b.eps[k][0];offs[sn]=flat.p.length;secs.push(sn);
-    const h=mkEl("header","rdhd tl rdsech");h.id="rdS"+sn;h.dataset.n=sn;
-    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));tx.appendChild(h);
+    const sec=mkEl("section","rdsec far"),box=mkEl("div"),h=mkEl("header","rdhd tl rdsech");sec.append(box);h.id="rdS"+sn;h.dataset.n=sn;
+    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
     j.p.forEach((s,i)=>{const g=flat.p.length;flat.p.push(s);flat.cls.push((j.cls&&j.cls[i])||null);
-      const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;tx.appendChild(p)})});
+      const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)})});
   const end=mkEl("p","rdend","— 全書完 —");tx.appendChild(end);
   tx.appendChild(mkEl("p","rdsrc",`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`));
-  rdCur={id,n,b,whole:true,offs,secs,j:flat};
+  rdCur={id,n,b,whole:true,offs,secs,j:flat};rdRate=[0,0];rdEst();
   rdMk={key:`${id}_all`,j:flat,items:rdMkLocalWhole(id,offs)};rdPaint();rdMkLoad(rdMk.key);
   const pr=rdPref().prog||{},last=pr[id],pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
@@ -68,14 +68,31 @@ async function openWhole(b,id,n){
   rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
 const rdTopY=()=>{const t=document.querySelector(".rdtop");return t&&!t.hidden?t.getBoundingClientRect().bottom:0};
+// 長書只排版正在看的前後幾段；其他段（.far）的字先收起來，用估計的高度佔位，快捲到時才打開。字都在頁面裡，搜尋和重點不受影響
+const rdSecs=()=>$("rdText").getElementsByClassName("rdsec"),rdSecEl=n=>{const h=$("rdS"+n);return h&&h.closest(".rdsec")};
+let rdRate=[0,0],rdIdleT=null;   // 已打開的段：[實際高度合計, 估計高度合計]，用來校正估計
+function rdEst(){const tx=$("rdText"),p=rdPref(),cs=getComputedStyle(tx),W=tx.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),em=p.size,k=rdRate[1]>0?rdRate[0]/rdRate[1]:1;
+  for(const s of rdSecs()){if(!s._e||s._e.w!==W||s._e.em!==em||s._e.lh!==p.lh){let h=em*(3+1.6+1.725+.72*p.lh);
+      s.querySelectorAll("p[data-i]").forEach(x=>{const n=x.textContent.length,v=x.classList.contains("rdverse"),t=x.classList.contains("rdnote")?.78:1,per=Math.max(1,Math.floor((v?W-2*em:W)/(em*t*1.03)));h+=Math.ceil((n+(v?0:2))/per)*em*t*p.lh+em*(v?.35:.9)});s._e={w:W,em,lh:p.lh,h}}
+    if(s.classList.contains("far"))s.style.height=Math.round(s._e.h*k)+"px"}}
+function rdOpenSec(s){if(!s||!s.classList.contains("far"))return false;s.classList.remove("far");s.style.height="";return true}
+// 打開畫面附近的段；上面的段高度變了就把捲動位置補回來，正在看的字不會跳
+function rdNear(up){if(!rdCur||!rdCur.whole)return;const o=$("rdOver"),H=o.clientHeight,S=[...rdSecs()];
+  for(let k=0;k<6;k++){const ot=o.getBoundingClientRect().top,line=rdTopY()+12,R=S.map(s=>s.getBoundingClientRect()),need=S.filter((s,i)=>s.classList.contains("far")&&R[i].bottom>ot-H*(up||.6)&&R[i].top<ot+H*2.5);if(!need.length)return;
+    let c=S.findIndex((s,i)=>R[i].bottom>line);if(c<0)c=S.length-1;const a=S[c].classList.contains("far")&&R[c].top<line?S[c+1]||null:S[c],y=a&&a.getBoundingClientRect().top;
+    need.forEach(rdOpenSec);need.forEach(s=>{rdRate[0]+=s.offsetHeight;rdRate[1]+=s._e.h});
+    if(a){const d=a.getBoundingClientRect().top-y;if(Math.abs(d)>.5)o.scrollTop+=d}}}
+// 停下來時，把上面多打開幾段，往回捲才不用邊捲邊補
+function rdNearIdle(){clearTimeout(rdIdleT);rdIdleT=setTimeout(()=>{if(!$("rdOver").hidden)rdNear(3)},220)}
+// 字級、行距、字體或畫面寬度改變：重新估計，停在原來讀的地方
+function rdReflow(w){if(!rdCur||!rdCur.whole||!w)return;rdRate=[0,0];rdEst();rdJump(w.n,w.pos)}
 // 某一段在整篇裡的範圍（相對於捲動區）
-function rdSecBox(n){const o=$("rdOver"),h=$("rdS"+n);if(!h)return null;const i=rdCur.secs.indexOf(+n),nx=rdCur.secs[i+1];
-  const ot=o.getBoundingClientRect().top,top=h.getBoundingClientRect().top-ot+o.scrollTop;
-  const endEl=nx!=null?$("rdS"+nx):$("rdText").querySelector(".rdend");const bot=endEl?endEl.getBoundingClientRect().top-ot+o.scrollTop:o.scrollHeight;return{top,h:Math.max(1,bot-top)}}
+function rdSecBox(n){const o=$("rdOver"),s=rdSecEl(n);if(!s)return null;const ot=o.getBoundingClientRect().top,Y=e=>e.getBoundingClientRect().top-ot+o.scrollTop+(e.previousElementSibling?rdPref().size*3:0),nx=s.nextElementSibling;
+  const top=Y(s),bot=nx&&nx.classList.contains("rdsec")?Y(nx):s.getBoundingClientRect().bottom-ot+o.scrollTop;return{top,h:Math.max(1,bot-top)}}
 // 跳到第 n 段（pos：段內位置 0～1）
-function rdJump(n,pos,user){if(!rdCur||!rdCur.whole)return;if(!rdCur.secs.includes(+n))return;const o=$("rdOver"),r=rdSecBox(n);if(!r)return;
+function rdJump(n,pos,user){if(!rdCur||!rdCur.whole)return;if(!rdCur.secs.includes(+n))return;const o=$("rdOver");{let s=rdSecEl(n),h=0;for(;s&&s.classList.contains("rdsec")&&h<o.clientHeight*2;s=s.nextElementSibling){rdOpenSec(s);h+=s.offsetHeight}}const r=rdSecBox(n);if(!r)return;
   rdKeep=Date.now();if(user)$("rdSet").hidden=true;const ot=o.getBoundingClientRect().top;
-  o.scrollTop=Math.max(0,r.top+(pos||0)*r.h-(rdTopY()-ot)-8);rdCur.n=+n;rdWholeSec(true);rdProg()}
+  o.scrollTop=Math.max(0,r.top+(pos||0)*r.h-(rdTopY()-ot)-8);rdNear();rdCur.n=+n;rdWholeSec(true);rdProg();rdNearIdle()}
 // 現在讀到哪一段、段內百分之幾（看畫面最上面那一行）
 function rdSecPos(){const o=$("rdOver"),ot=o.getBoundingClientRect().top,line=o.scrollTop+Math.max(0,rdTopY()-ot)+12;let n=rdCur.secs[0];
   for(const s of rdCur.secs){const r=rdSecBox(s);if(r&&r.top<=line)n=s;else break}
@@ -84,9 +101,10 @@ function rdWholeSec(force){if(!rdCur||!rdCur.whole)return;const n=force?rdCur.n:
   const b=rdCur.b,i=rdCur.secs.indexOf(n);$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;$("rdTitle").dataset.n=n;
   $("rdChPrev").disabled=i<=0;$("rdChNext").disabled=i>=rdCur.secs.length-1}
 // ---- 閱讀畫面 ----
-function rdApply(){const p=rdPref(),o=$("rdOver");o.dataset.theme=p.theme;o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);o.dataset.font=p.font2||"kai";
+let rdLook="";
+function rdApply(){const p=rdPref(),o=$("rdOver"),look=[p.size,p.lh,p.font2].join(),was=rdCur&&rdCur.whole&&!o.hidden&&look!==rdLook?rdSecPos():null;rdLook=look;o.dataset.theme=p.theme;o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);o.dataset.font=p.font2||"kai";
   $("rdSizeV").textContent=p.size;{const br=p.bright||100;$("rdBright").value=br;$("rdBrightV").textContent=br+"%";$("rdDim").style.opacity=(100-br)/100}document.querySelectorAll("#rdThemes button").forEach(b=>b.classList.toggle("on",b.dataset.t===p.theme));
-  document.querySelectorAll("#rdFonts button").forEach(b=>b.classList.toggle("on",b.dataset.f===(p.font2||"kai")));document.querySelectorAll("#rdLh button").forEach(b=>b.classList.toggle("on",+b.dataset.l===p.lh))}
+  document.querySelectorAll("#rdFonts button").forEach(b=>b.classList.toggle("on",b.dataset.f===(p.font2||"kai")));document.querySelectorAll("#rdLh button").forEach(b=>b.classList.toggle("on",+b.dataset.l===p.lh));rdReflow(was)}
 async function openEp(id,n){
   const b0=rdIdx.books.find(x=>x.id===id),b={...b0,total:b0.total||Math.max(0,...b0.eps.map(e=>e[0]))};const o=$("rdOver"),tx=$("rdText");
   if(rdWhole(b))return openWhole(b,id,n);
@@ -137,7 +155,8 @@ function initRead(){
   const o=$("rdOver");
   ["pointerdown","touchstart","wheel"].forEach(t=>o.addEventListener(t,()=>{rdTouched=true},{passive:true,capture:true}));document.addEventListener("keydown",()=>{rdTouched=true},true);
   if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>requestAnimationFrame(rdReGoal));
-  o.addEventListener("scroll",()=>{const f=rdProg();if(!rdTouched)return;if(rdCur&&rdCur.whole)rdWholeSec();if(rdCur&&!rdRestoring&&$("rdFind").hidden){const pr=rdPref().prog||{},w=rdCur.whole?rdSecPos():{n:rdCur.n,pos:f};rdSet({prog:{...pr,[rdCur.id]:{n:w.n,pos:Math.round(w.pos*1000)/1000,ts:Date.now()}}})}if(rdBar&&!$("rdSet").hidden)return;if(Date.now()-rdKeep<900)return;if(rdBar){rdBar=false;o.classList.remove("rdui")}},{passive:true});
+  {let w=innerWidth,last=null;o.addEventListener("scroll",()=>{if(rdCur&&rdCur.whole&&innerWidth===w)last=rdSecPos()},{passive:true});window.addEventListener("resize",()=>{if(innerWidth===w)return;w=innerWidth;if(!o.hidden&&last&&rdCur&&rdCur.whole)rdReflow(last)})}
+  o.addEventListener("scroll",()=>{if(rdCur&&rdCur.whole){rdNear();rdNearIdle()}const f=rdProg();if(!rdTouched)return;if(rdCur&&rdCur.whole)rdWholeSec();if(rdCur&&!rdRestoring&&$("rdFind").hidden){const pr=rdPref().prog||{},w=rdCur.whole?rdSecPos():{n:rdCur.n,pos:f};rdSet({prog:{...pr,[rdCur.id]:{n:w.n,pos:Math.round(w.pos*1000)/1000,ts:Date.now()}}})}if(rdBar&&!$("rdSet").hidden)return;if(Date.now()-rdKeep<900)return;if(rdBar){rdBar=false;o.classList.remove("rdui")}},{passive:true});
   $("rdText").onclick=e=>{if(e.target.closest("button"))return;
     const mk=e.target.closest("mark.rdhl");if(mk&&$("rdText").classList.contains("showmk")){const s=window.getSelection();if(!s||s.isCollapsed){rdNoteOpen(mk.dataset.id);return}}
     {const s=window.getSelection();if(s&&!s.isCollapsed)return}rdBar=!rdBar;o.classList.toggle("rdui",rdBar);if(!rdBar)$("rdSet").hidden=true};
@@ -249,7 +268,7 @@ function rdNoteOpen(id){const m=rdMk&&rdMk.items.find(x=>x.id===id);if(!m)return
 function rdMkList(){const box=$("rdMkList");box.innerHTML="";const its=(rdMk&&rdMk.items)||[];
   if(!its.length){box.appendChild(mkEl("p","rdmkempty","還沒有重點。長按經文選一段字，按上方的「🖍 標重點」或「📝 寫筆記」。"));return}
   its.forEach(m=>{const r=mkEl("div","rdmk"),q=mkEl("button","rdmkq",m.t.length>70?m.t.slice(0,70)+"…":m.t);q.type="button";
-    q.onclick=()=>{$("rdMkSheet").hidden=true;rdShowMk(true);const el=$("rdText").querySelector(`mark[data-id="${m.id}"]`);if(el){const o=$("rdOver");rdKeep=Date.now();o.scrollTo({top:el.getBoundingClientRect().top+o.scrollTop-140,behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}clearTimeout(rdShowMk._t);rdShowMk._t=setTimeout(()=>{if($("rdMkSheet").hidden&&$("rdNoteBox").hidden)rdShowMk(false)},4000)};
+    q.onclick=()=>{$("rdMkSheet").hidden=true;rdShowMk(true);const el=$("rdText").querySelector(`mark[data-id="${m.id}"]`);if(el){const o=$("rdOver");rdKeep=Date.now();rdOpenSec(el.closest(".rdsec"));o.scrollTo({top:el.getBoundingClientRect().top+o.scrollTop-140,behavior:rdCur&&rdCur.whole?"instant":"smooth"});rdNear();el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}clearTimeout(rdShowMk._t);rdShowMk._t=setTimeout(()=>{if($("rdMkSheet").hidden&&$("rdNoteBox").hidden)rdShowMk(false)},4000)};
     r.appendChild(q);if((m.note||"").trim())r.appendChild(mkEl("p","rdmkn",m.note));
     const row=mkEl("div","rdmkbtns"),ed=mkEl("button","rdmke",(m.note||"").trim()?"✏️ 改筆記":"✏️ 加筆記");ed.type="button";ed.onclick=()=>rdNoteOpen(m.id);row.appendChild(ed);
     if((m.note||"").trim()){const dn=mkEl("button","rdmke rdmkdel","刪筆記");dn.type="button";dn.onclick=()=>{if(dn.dataset.armed){m.note="";m.ts=Date.now();rdPaint();rdMkSave();rdMkList();toast&&toast("筆記刪掉了，重點還在")}else{dn.dataset.armed=1;dn.textContent="再按一次刪筆記";setTimeout(()=>{if(dn.isConnected){delete dn.dataset.armed;dn.textContent="刪筆記"}},3000)}};row.appendChild(dn)}
@@ -271,15 +290,15 @@ function rdMkInit(){
 }
 
 // ===== 讀經：在這一集搜尋字詞 =====
-let rdFindQ0="",rdFindI=0,rdFindFrom=null;
+let rdFindQ0="",rdFindI=0,rdFindFrom=null,rdFindSec=null;   // rdFindSec：整本連續的書記「第幾段、段內哪裡」
 // 打開搜尋時記住原本讀到的位置（比例），搜尋跳走後可以按「回原處」回來
 const rdFrac=()=>{const o=$("rdOver"),h=o.scrollHeight-o.clientHeight;return h>0?o.scrollTop/h:0};
-const rdFindAway=()=>rdFindFrom!==null&&Math.abs(rdFrac()-rdFindFrom)>=0.002;
+const rdFindAway=()=>{if(rdFindFrom===null)return false;if(rdFindSec&&rdCur&&rdCur.whole){const w=rdSecPos(),r=rdSecBox(rdFindSec.n),y=r?r.top+rdFindSec.pos*r.h:0,q=rdSecBox(w.n);return!r||Math.abs(q.top+w.pos*q.h-y)>40}return Math.abs(rdFrac()-rdFindFrom)>=0.002};
 function rdFindBackShow(){const b=$("rdFindBack");if(b)b.hidden=!rdFindAway()||!$("rdFindAsk").hidden}
 // 按 ✕（或再按 🔍）時，如果已經跳離原本讀的地方，先問要不要回去，免得不小心按到就回不去
 function rdFindAskClose(){if(!rdFindAway())return rdFindClose();try{$("rdFindQ").blur()}catch(e){}$("rdFindAsk").hidden=false;rdFindBackShow()}
 function rdFindClose(){$("rdFind").hidden=true;$("rdFindAsk").hidden=true;rdFindQ0="";$("rdFindQ").value="";rdFindClear();$("rdFindN").textContent="";rdFindFrom=null;rdFindBackShow()}
-function rdFindGoBack(){if(rdFindFrom===null)return;const f=rdFindFrom,o=$("rdOver");rdFindClose();rdKeep=Date.now();o.scrollTop=f*(o.scrollHeight-o.clientHeight);rdProg();
+function rdFindGoBack(){if(rdFindFrom===null)return;const f=rdFindFrom,s=rdFindSec,o=$("rdOver");rdFindClose();rdKeep=Date.now();if(s&&rdCur&&rdCur.whole)rdJump(s.n,s.pos);else o.scrollTop=f*(o.scrollHeight-o.clientHeight);rdProg();
   if(rdCur){const pr=rdPref().prog||{},w=rdCur.whole?rdSecPos():{n:rdCur.n,pos:f};rdSet({prog:{...pr,[rdCur.id]:{n:w.n,pos:Math.round(w.pos*1000)/1000,ts:Date.now()}}})}rdHint("回到原本讀的地方")}
 const rdFindOn=()=>!$("rdFind").hidden&&rdFindQ0;
 function rdFindClear(){const tx=$("rdText");tx.querySelectorAll("mark.rdf").forEach(m=>{m.replaceWith(document.createTextNode(m.textContent))});tx.querySelectorAll("p[data-i]").forEach(p=>p.normalize())}
@@ -291,10 +310,10 @@ function rdFindRun(jump){rdFindClear();const q=rdFindQ0,tx=$("rdText");if(!q){$(
   if(!hits.length){$("rdFindN").textContent="找不到";return}
   if(rdFindI>=hits.length)rdFindI=0;if(rdFindI<0)rdFindI=hits.length-1;
   hits[rdFindI].classList.add("cur");$("rdFindN").textContent=`${rdFindI+1}/${hits.length}`;
-  if(jump){const o=$("rdOver"),el=hits[rdFindI];rdKeep=Date.now();o.scrollTop=el.getBoundingClientRect().top+o.scrollTop-o.clientHeight*0.35;rdFindBackShow()}}
+  if(jump){const o=$("rdOver"),el=hits[rdFindI];rdKeep=Date.now();rdOpenSec(el.closest(".rdsec"));o.scrollTop=el.getBoundingClientRect().top+o.scrollTop-o.clientHeight*0.35;rdNear();rdFindBackShow()}}
 function rdFindInit(){const box=$("rdFind"),q=$("rdFindQ");let t=null;
   $("rdFindBtn").onclick=()=>{$("rdSet").hidden=true;$("rdMkSheet").hidden=true;$("rdNoteBox").hidden=true;
-    if(box.hidden){rdFindFrom=rdFrac();box.hidden=false;rdFindBackShow();setTimeout(()=>q.focus(),50)}else rdFindAskClose()};
+    if(box.hidden){rdFindFrom=rdFrac();rdFindSec=rdCur&&rdCur.whole?rdSecPos():null;box.hidden=false;rdFindBackShow();setTimeout(()=>q.focus(),50)}else rdFindAskClose()};
   q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{rdFindQ0=q.value.trim();rdFindI=0;rdFindRun(true)},250)});
   q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(q.value.trim()!==rdFindQ0){rdFindQ0=q.value.trim();rdFindI=0}else rdFindI++;rdFindRun(true);q.blur()}});
   $("rdFindDn").onclick=()=>{$("rdFindAsk").hidden=true;rdFindI++;rdFindRun(true)};$("rdFindUp").onclick=()=>{$("rdFindAsk").hidden=true;rdFindI--;rdFindRun(true)};

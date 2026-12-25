@@ -196,7 +196,8 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rdvidalt{display:block;margin:8px 0;padding:10px 12px;border-radius:12px;background:#333;color:#fff;text-decoration:none;text-align:center}
 .rdvidtop{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-size:13px;padding:6px 10px}
 #rdVidAsk p{margin:8px 0;line-height:1.6;font-size:15px}
-.rdtext .rdhd.rdsech:not(:first-child){margin-top:3em}
+/* 長書：每段一個方框；.far 是離畫面還遠、先不排版的段 */
+.rdsec{display:flow-root;overflow-anchor:none}.rdsec+.rdsec{padding-top:3em}.rdsec.far{overflow:hidden}.rdsec.far>div{display:none}.rdover{overflow-anchor:none}
 .rdtext .rdend{text-align:center;text-indent:0;color:var(--rdmut);font-size:.8em;margin:2.5em 0 1em}
 /* ===== 閱讀畫面在這個網站的調整 ===== */
 .rdover,.rcover{--accent:#23566f;--onaccent:#f4f8f8}.rdover[data-theme=night],.rcover[data-theme=night]{--accent:#8fc1d6;--onaccent:#0e2029}
