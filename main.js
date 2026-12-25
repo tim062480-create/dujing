@@ -1,5 +1,5 @@
 // ---- 讀經：書架、今天、背誦、設定 ----
-const APP="讀經",SLOGAN="讓善知識伴你處世待人",UPDATED="2026-12-25",DATA_AT="2026-12-25",QA_AT="2026-12-25",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
+const APP="讀經",SLOGAN="讓善知識伴你處世待人",UPDATED="2026-12-26",DATA_AT="2026-12-25",QA_AT="2026-12-25",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
 const $=id=>document.getElementById(id);
 function mkEl(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
 function btn(cls,txt,fn){const b=mkEl("button",cls,txt);b.type="button";b.onclick=fn;return b}
@@ -50,7 +50,7 @@ async function rcReview(){const due=recDue().slice(0,20);if(!due.length)return;c
 
 // ---- 畫面 ----
 let view="today",bookId=null;
-const TABS=["today","shelf","recite","ask","set"];
+const TABS=["today","shelf","ting","ask","recite","set"];
 function go(h){if(h.startsWith("book/"))delete scr[h];if(location.hash==="#"+h)render();else location.hash=h}
 // 每一頁記得捲到哪裡：從書回到書架、切換分頁再回來，都停在原來的地方
 const scr={};let pageKey="";
@@ -67,17 +67,22 @@ let drawn="";
 const skyOn=()=>{if(document.readyState==="complete")$("sky").classList.add("on");else window.addEventListener("load",skyOn,{once:true})};
 function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),same=k===drawn;
   if(same&&view==="ask"&&m.querySelector(".qa")){QA.view(m);return}   // 問答頁不重畫，正在打的字才不會不見
+  if(same&&view==="ting"&&TG.on)return;TG.leave();   // 影片播放中不重畫；離開這一頁就停
   const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const v=view==="book"||view==="find"?"shelf":view==="new"?"today":view;
   document.body.dataset.v=view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  ({today:vToday,shelf:vShelf,book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,new:vNew,find:vFind})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
+  ({today:vToday,shelf:vShelf,ting:m=>TG.view(m,bookId),book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,new:vNew,find:vFind})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
   }   // 來源、統計時點和更新日期都在設定的「說明與來源」（使用者 2026-12-25 指定）
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
 const COVER={lfg:"#6b4b36",hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={lfg:"了凡四訓",hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
 // 有原書封面的用原書（covers/，由 src/封面裁切.py 產生），其他維持線裝書
 const HW="https://www.hwadzan.com/archives/",FLIP="https://book.hwadzan.org/books/",CIMG={hb:["《太上感應篇註講證案彙編》","https://www1.amtb.tw/pdf/HZ28-018-01.pdf"],qe1:["《冥報記／幽冥問答錄白話註解》合刊",HW+"100923"],qa1:["《學佛答問（一）》",FLIP+"gdtr/"],qa2:["《學佛答問（二）》",FLIP+"cvyf/"],qa3:["《學佛答問（三）》",FLIP+"zyyl/"],qa4:["《學佛答問（四）》",FLIP+"zhln/"],qa5:["《學佛答問（五）》",FLIP+"cysl/"]};
+// 講經的封面用影片畫面（covers/t_*.webp，由讀經專案 src/書封/講經照片.py 裁切，只裁不修）
+const TIMG={wls:[1,"qbKQX0sNe3s","淨空老法師"],gy:[157,"bHC9pp0N-QU","淨空老法師"],sx:[34,"l0LFf3jGM_k","淨空老法師"],lf:[19,"XP2HSRt-TIc","淨空老法師"],dzg:[14,"dQBQ2-GSdpg","蔡禮旭老師"]};
 const coverUrl=id=>`covers/${id}.webp?v=${id==="hb"?2:1}`;
-function cover(b,cls){if(CIMG[b.id]){const d=mkEl("span","cover pic"+(cls?" "+cls:"")),i=document.createElement("img");d.style.setProperty("--c",COVER[b.id]);d.setAttribute("aria-hidden","true");i.alt="";i.width=300;i.height=420;i.decoding="async";i.src=coverUrl(b.id);i.onerror=()=>d.replaceWith(plain(b,cls));d.append(i);return d}return plain(b,cls)}
+const talkUrl=id=>`covers/t_${id}.webp?v=1`;
+function talkCover(b,cls){const d=mkEl("span","cover talk"+(cls?" "+cls:"")),i=document.createElement("img");d.style.setProperty("--c",COVER[b.id]);d.setAttribute("aria-hidden","true");i.alt="";i.width=360;i.height=330;i.decoding="async";i.src=talkUrl(b.id);i.onerror=()=>d.replaceWith(plain(b,cls));d.append(i,mkEl("b","tkt",SLIP[b.id]),mkEl("small","tkw",TIMG[b.id][2]));return d}
+function cover(b,cls){if(TIMG[b.id])return talkCover(b,cls);if(CIMG[b.id]){const d=mkEl("span","cover pic"+(cls?" "+cls:"")),i=document.createElement("img");d.style.setProperty("--c",COVER[b.id]);d.setAttribute("aria-hidden","true");i.alt="";i.width=300;i.height=420;i.decoding="async";i.src=coverUrl(b.id);i.onerror=()=>d.replaceWith(plain(b,cls));d.append(i);return d}return plain(b,cls)}
 function plain(b,cls){const d=mkEl("span","cover"+(cls?" "+cls:""));d.style.setProperty("--c",COVER[b.id]||"#4d5a5e");d.setAttribute("aria-hidden","true");d.appendChild(mkEl("span","slip",(SLIP[b.id]||b.name).slice(0,7)));return d}
 // 接著背哪一段：最近一次背到的那段之後，第一個還沒背完的；後面都背完了就從頭找
 function nextSec(b){const m=rec[b.id]||{};let d=0,n=0;for(const k in m){const s=+k.split("_")[0];if(m[k][2]>d||(m[k][2]===d&&s>n)){d=m[k][2];n=s}}
@@ -141,8 +146,8 @@ function vShelf(m){const pr=rdPref().prog||{},all=rdIdx.books,kind=b=>b.kind||"t
 // ---- 沒有網路也能讀 ----  sw.js 把看過的存在這台裝置；網頁打開後先存好 5 部經文和讀音
 let swId=0;const swOn=()=>"serviceWorker" in navigator&&(location.protocol==="https:"||lsRaw("dj_sw")==="1");
 async function swSave(urls,cb){const r=await navigator.serviceWorker.ready,id=++swId+"_"+Date.now();return new Promise(ok=>{const f=e=>{const d=e.data||{};if(d.id!==id)return;if(cb)cb(d);if(d.done>=d.total){navigator.serviceWorker.removeEventListener("message",f);ok(d)}};navigator.serviceWorker.addEventListener("message",f);r.active.postMessage({save:urls,id})})}
-function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/")).concat(new URL("kaichang.webp?v=1",location.href).href);
-    const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=2`),BASE+"pinyin.json?v=3",...Object.keys(CIMG).map(coverUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
+function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/")).concat(new URL("kaichang.webp?v=1",location.href).href,new URL("liantang.webp?v=1",location.href).href,new URL("covers/jin.webp?v=1",location.href).href);
+    const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=2`),BASE+"pinyin.json?v=3",...Object.keys(CIMG).map(coverUrl),...Object.keys(TIMG).map(talkUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
   window.addEventListener("offline",()=>toast("沒有網路，看的是存在這台裝置的內容"))}
 // 書本頁：把整本存下來。經文原本會自動存好；講經一集一個檔案，要按了才下載
 const offUrls=b=>b.kind==="orig"?[`books/${b.id}.json?v=2`]:b.kind==="qa"?["books/qa.json?v=2","books/qa-more.json?v=1","books/qa-help.json?v=2"].concat(b.ep?["books/qa-talk.json?v=3"]:[]):b.eps.map(e=>`${BASE}${b.id}/${e[0]}.json?v=1`);
@@ -181,7 +186,7 @@ function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref(
   const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀第 ${p.n} ${u}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0]?b.eps[0][0]:1)));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}
   t.appendChild(bt);h.append(cover(b,"lg"),t);m.appendChild(h);
   const it=RD_INTRO[b.id]||b.intro;if(it){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,b.kind==="qa"?"關於這本書":"關於這部經"));it.forEach(x=>d.appendChild(mkEl("p",null,x)));m.appendChild(d)}
-  {const v=rdVidLink(b.id,"vlink","看講經影片（YouTube 播放清單）");if(v)m.appendChild(v)}
+  if(TG.has(b.id))m.appendChild(btn("vlink act","到「聽經」看講經影片 ›",()=>go("ting/"+b.id)))
   {const o=offRow(b);if(o)m.appendChild(o)}
   if(b.kind==="my"){const x=my.find(y=>y.id===b.id),r=mkEl("div","bt");const dl=btn("del","刪除",()=>{if(dl.dataset.a){myDel(b.id);toast("已刪除");go("shelf")}else{dl.dataset.a=1;dl.textContent="再按一次刪除（背誦進度也會刪掉）"}});r.appendChild(dl);if(x)m.appendChild(r)}
   m.appendChild(mkEl("h2",null,"目錄"));
@@ -211,7 +216,7 @@ function setSec(m,t){const s=mkEl("section","sset"),c=mkEl("div","scard");s.appe
 function srcAbout(o){const d=mkEl("details","intro sabout"),lk=(t,u)=>{const a=mkEl("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";return a},P=(...x)=>{const p=mkEl("p");p.append(...x);d.append(p)};d.id="srcAbout";d.append(mkEl("summary",null,"經文、講經和封面的來源"));
   P("經文來源：",lk("淨空老法師專集網 amtb.tw","https://www.amtb.tw/"),"、",lk("book.bfnn.org","https://book.bfnn.org/"),"、",lk("華藏淨宗弘化網","https://www.hwadzan.com/"));
   const B=rdIdx.books.filter(b=>b.kind!=="my"),q=B.filter(b=>b.kind==="qa").length;P(`收錄經文與講經 ${B.length-q} 部，統計到 ${DATA_AT}${q?`；學佛問答 ${q} 部，統計到 ${QA_AT}`:""}。頁面更新：${UPDATED}`);
-  B.forEach(b=>{const u=RD_SRC[b.id],c=CIMG[b.id];P(mkEl("b",null,`《${b.name}》`),`${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}。`,...(u?["和原檔逐字核對過。",lk("對照原檔",u),"。"]:rdEpSrc(b,1)?["講座每集的逐字稿，",lk("打開第 1 集的原檔",rdEpSrc(b,1)),"，每集最下面也有連結。"]:[]),...(c?["封面：",lk(c[0],c[1]),c[1].includes("amtb")?"，淨空老法師專集網。":"，華藏淨宗弘化網。"]:[]))});o.append(d)}
+  B.forEach(b=>{const u=RD_SRC[b.id],c=CIMG[b.id];P(mkEl("b",null,`《${b.name}》`),`${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}。`,...(u?["和原檔逐字核對過。",lk("對照原檔",u),"。"]:rdEpSrc(b,1)?["講座每集的逐字稿，",lk("打開第 1 集的原檔",rdEpSrc(b,1)),"，每集最下面也有連結。"]:[]),...(c?["封面：",lk(c[0],c[1]),c[1].includes("amtb")?"，淨空老法師專集網。":"，華藏淨宗弘化網。"]:TIMG[b.id]?["封面：",lk(`YouTube 講經影片第 ${TIMG[b.id][0]} 集的畫面`,"https://www.youtube.com/watch?v="+TIMG[b.id][1]),"，只裁切。"]:["封面：織錦圖案由 ChatGPT 生成。"]))});o.append(d)}
 function vSet(m){m.appendChild(mkEl("h1","pt spt","設定"));const p=rdPref();
   const a=setSec(m,"帳號"),av=mkEl("span","sav");av.setAttribute("aria-hidden","true");
   if(signed){const n=user.displayName||user.email||"";av.textContent=[...n][0]||"";const r=setRow(n,"進度、重點和提問紀錄會存到你的帳號，和家庭記帳本用同一個。");r.classList.add("sme");r.prepend(av);a.append(r,Object.assign(setRow("登出",null,null,"button"),{type:"button",id:"logout",onclick:()=>{QA.reset();lsPut("dj_uid","guest");fbAuth.signOut()}}))}
@@ -225,7 +230,7 @@ function vSet(m){m.appendChild(mkEl("h1","pt spt","設定"));const p=rdPref();
   const o=setSec(m,"說明與來源"),go=(t,sub,h,ic,id)=>{const l=setRow(t,sub,mkEl("span","sgo"),"a",ic);l.href=h;if(id)l.id=id;o.append(l)};
   o.append(setRow("本站聲明",HELLO,null,null,"info"));const fbk=setRow("提出建議","寫信給我們，或回報錯字。",mkEl("span","sgo"),"button","mail");fbk.type="button";fbk.onclick=()=>window.fb&&fb.open&&fb.open(false);o.append(fbk);
   srcAbout(o);QA.about(o);[["srcAbout","book"],["privacy","hand"],["qaAbout","ask"]].forEach(([id,ic])=>o.querySelector(`#${id}>summary`).prepend(setIc(ic)));
-  go("經文驗證報告","怎麼轉成文字、做過哪些核對。","reports/","seal","proof");go("家庭記帳本","同一個帳號的另一個網站。","/family-ledger/","home")}
+  go("經文驗證報告","怎麼轉成文字、做過哪些核對。","reports/","seal","proof");go("開發過程與對話紀錄","從第一天到現在，怎麼和 AI 一起做出來的。","reports/devlog.html","list","devlog");go("家庭記帳本","同一個帳號的另一個網站。","/family-ledger/","home")}
 
 // ---- 登入與同步 ----
 async function login(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
@@ -266,7 +271,7 @@ if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEa
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
   try{const[a,q]=await Promise.all([fetch("books/index.json?v=3").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
-  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy(),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
+  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||TG.on,asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(()=>{skyOn();swInit()});
   if(navigator.serviceWorker&&navigator.serviceWorker.controller)skyOn()
   try{await fbGot;firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}
