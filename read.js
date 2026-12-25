@@ -1,6 +1,6 @@
 // ---- 閱讀畫面（由家庭記帳本的 read.js 移過來；書架和書本頁在 main.js）----
 // 經文文字在 books/（由下載的 PDF 轉出，只調整換行，不改任何字）；閱讀進度與版面設定存在 prefs/ui.read
-let rdBackTo="";   // 從原文點「法師講解」打開講記：關掉講記時回到這本原文
+let rdBackTo=null,rdAt=null;   // 從原文點「法師講解」打開講記：記下當時停在哪裡 {id,n,pos,peek}，關掉講記時回到那裡（不是上次存的進度，從搜尋打開時兩者不同）
 let rdPeek="";   // 從搜尋結果打開的書：先不記讀到哪裡
 let rdCur=null,rdBar=true,rdSaveT=null,rdRestoring=false;
 // 每本書的講經影片（YouTube 播放清單）
@@ -48,14 +48,14 @@ const RD_INTRO={
 const RD_SRC={lfg:"https://www.amtb.tw/pdf/19-16g_word.pdf",hb:"https://www1.amtb.tw/pdf/HZ28-018-01.pdf",wlsg:"https://www.amtb.tw/pdf/02wlsg_word.pdf",sxg:"https://www.amtb.tw/pdf/19-14g_word.pdf",tsg:"https://book.bfnn.org/books/0477.htm",qa1:"https://book.hwadzan.org/books/gdtr/",qa2:"https://book.hwadzan.org/books/cvyf/",qa3:"https://book.hwadzan.org/books/zyyl/",qa4:"https://book.hwadzan.org/books/zhln/",qa5:"https://book.hwadzan.org/books/cysl/",qe1:"https://book.hwadzan.org/books/cfxy/",qe2:"https://www.amtb.tw/pdf/eb59-20-01.pdf",qe3:"https://www.amtb.tw/pdf/21-236jiangji.pdf"};
 const rdEpSrc=(b,n)=>/^\d\d-\d{3}$/.test(b.code||"")?`https://ft.amtb.tw/ft.php?sn=${b.code}-${String(n).padStart(4,"0")}&docstype=pdf`:"";
 // 經文原本對照講記：talk 是 [集, 從第幾段, 到第幾段, 引文起字, 迄字]（由 make_lfg.py 產生）；點了打開那一集，停在法師引這句原文的地方
-function rdTalkLine(tid,talk){const p=mkEl("p","rdtalk","法師講解：");talk.forEach(([ep,a,z,s,e])=>{const x=mkEl("button",null,`第 ${ep} 集`);x.type="button";x.onclick=ev=>{ev.stopPropagation();rdFlush();rdBackTo=rdCur.id;openHit(tid,ep,a,s||0,e||0)};p.appendChild(x)});return p}
+function rdTalkLine(tid,talk){const p=mkEl("p","rdtalk","法師講解：");talk.forEach(([ep,a,z,s,e])=>{const x=mkEl("button",null,`第 ${ep} 集`);x.type="button";x.onclick=ev=>{ev.stopPropagation();rdFlush();rdBackTo={id:rdCur.id,...rdSecPos(),peek:rdPeek===rdCur.id};rdTidy();openHit(tid,ep,a,s||0,e||0)};p.appendChild(x)});return p}
 function rdSrcLine(t,u){const p=mkEl("p","rdsrc",t);if(u){const a=mkEl("a",null,"對照原檔");a.href=u;a.target="_blank";a.rel="noopener";p.append("　",a)}return p}
 // ---- 經文原本：整本書連成一篇，從頭一路往下讀；目錄點一段就跳到那裡 ----
 const rdWhole=b=>!!b&&(b.kind==="orig"||b.kind==="my"||b.kind==="qa"&&!b.ep);
 const rdWholeCache={};let rdOpenTok=0;
 function rdChLabel(b){$("rdRecite").hidden=!canRc(b);$("rdCtl").classList.toggle("four",!canRc(b));const u=rdU(b);$("rdChPrev").querySelector("small").textContent="上一"+u;$("rdChNext").querySelector("small").textContent="下一"+u}
 async function openWhole(b,id,n){
-  const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok;
+  const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok,at=rdAt;rdAt=null;
   if(rdCur&&rdCur.whole&&rdCur.id===id&&!o.hidden){rdJump(n,0,true);return}   // 已經打開這本：直接跳過去
   if(o.hidden)ovPush(closeEp);o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;rdChLabel(b);
   rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
@@ -73,7 +73,7 @@ async function openWhole(b,id,n){
   tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));
   rdCur={id,n,b,whole:true,offs,secs,j:flat};rdRate=[0,0];rdEst();
   rdMk={key:`${id}_all`,j:flat,items:rdMkLocalWhole(id,offs)};rdPaint();rdMkLoad(rdMk.key);
-  const pr=rdPref().prog||{},last=pr[id],pos=last&&last.n===n?last.pos||0:0;
+  const pr=rdPref().prog||{},last=at&&at.id===id?at:pr[id],pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
   rdTouched=false;rdGoal=()=>rdJump(n,pos);requestAnimationFrame(()=>{rdJump(n,pos);setTimeout(()=>{rdJump(n,pos);rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
   if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
@@ -162,7 +162,11 @@ let rdScrollY=0;
 function rdLockBody(on){const b=document.body;
   if(on){if(b.classList.contains("rdlock"))return;rdScrollY=window.scrollY||0;b.classList.add("rdlock");b.style.top=(-rdScrollY)+"px"}
   else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";window.scrollTo(0,rdScrollY)}}
-function closeEp(){rdPeek="";if(rdBackTo){const id=rdBackTo,p=(rdPref().prog||{})[id];rdBackTo="";if(!(rdCur&&rdCur.id===id)&&bookOf(id)){rdFlush();if(!ov.includes(closeEp))ovPush(closeEp);openEp(id,p?p.n:1);return}}ovDone(closeEp);rdFocusExit();rdVidClose();$("rdVidAsk").hidden=true;rdFlush();$("rdOver").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox","rdFind"].forEach(k=>$(k).hidden=true);rdFindQ0="";rdFindFrom=null;rdShowMk(false);rdMk=null;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
+// 換書或離開前，把影片、搜尋列、筆記視窗收掉
+function rdTidy(){rdVidClose();$("rdVidAsk").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox"].forEach(k=>$(k).hidden=true);rdFindClose();rdShowMk(false);rdMk=null}
+function closeEp(){rdPeek="";const t=rdBackTo;rdBackTo=null;
+  if(t&&!(rdCur&&rdCur.id===t.id)&&bookOf(t.id)){rdFlush();rdTidy();if(!ov.includes(closeEp))ovPush(closeEp);if(t.peek)rdPeek=t.id;rdAt=t;openEp(t.id,t.n);return}
+  ovDone(closeEp);rdFocusExit();rdFlush();rdTidy();$("rdOver").hidden=true;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
 let rdKeep=0;
 // 使用者自己碰過畫面沒有。還沒碰之前的捲動（字型晚到、版面重排）不算，字型載好後再回到原本的位置
 let rdTouched=false,rdGoal=null;
