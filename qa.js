@@ -75,8 +75,8 @@ const QA=(()=>{
   // 其他答問書：先照「回答的人」篩掉，再找；門檻和逐字稿組一樣，最多 5 則
   const other=q=>{EM=EM||engine(M);const ok=x=>allow(x.id);return EM.cover(q,ok)>=MINX?EM.search(q,5,ok).map(x=>x.id):[]};
   // 每一題一個方框，結果只放進自己的方框；清空、換人之後才回來的結果不處理
-  async function ask(q){if(go.disabled)return;log.querySelector(".qstart")?.remove();const g=++gen,dead=()=>g!==gen,uid=signed?myId:"",box=el("div","qitem"),m=el("p","qme",q),w=el("p","qnote qwait","正在找…");w.setAttribute("role","status");box.append(m,w);log.append(box);ta.value="";go.disabled=true;let tick;
-    const back=()=>{ta.value=ta.value||q},showHelp=l=>{box.querySelectorAll(".qhelp").forEach(x=>x.remove());if(l.length)m.after(helpBox(l))};
+  async function ask(q){if(go.disabled)return;log.querySelector(".qstart")?.remove();const g=++gen,dead=()=>g!==gen,uid=signed?myId:"",box=el("div","qitem"),m=el("p","qme",q),w=el("p","qnote qwait","正在找…");w.setAttribute("role","status");box.append(m,w);log.append(box);ta.value="";grow();go.disabled=true;m.scrollIntoView({block:"start"});let tick;
+    const back=()=>{ta.value=ta.value||q;grow()},showHelp=l=>{box.querySelectorAll(".qhelp").forEach(x=>x.remove());if(l.length)m.after(helpBox(l))};
     try{const full=await ready();if(dead())return;if(!full)w.before(el("p","qnote","現場逐字稿這次沒有讀到，先只找書上的。"));const han=(q.match(/[\u3400-\u9fff]/g)||[]).length;let hs=helpOf(H,q),r=null,off=false;showHelp(hs);
       if(q.length<2)r={unclear:true};
       else if(ai){const ac=cur=new AbortController,t0=Date.now(),tx=el("span","","正在資料庫裡尋找…"),no=but("","取消",()=>{ac.cancelled=true;ac.abort()});w.textContent="";w.append(tx,no);tick=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);if(s>4)tx.textContent=`正在資料庫裡尋找…（${s} 秒，通常要 10 到 30 秒）`;if(s>120)ac.abort()},1000);
@@ -87,13 +87,15 @@ const QA=(()=>{
       show(r,q,w,false,box);if(uid===(signed?myId:""))record(q,seen(r))}
     catch(e){if(dead())return;w.className="qerr";w.textContent="讀不到問答資料，請檢查網路後再試一次。";back()}
     finally{clearInterval(tick);if(!dead()){cur=null;go.disabled=false;if(m.isConnected)m.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}}}
+  // 輸入框跟著字數長高（iPhone 不支援 CSS 的自動長高）
+  const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(140,ta.scrollHeight+2)+"px";if(!ta.value)ta.scrollTop=0};
   // 清空；登出或換帳號時也會用
-  function reset(){gen++;if(cur)cur.abort();cur=null;hist=[];document.querySelectorAll(".qhist").forEach(h=>h.close());if(!root)return;go.disabled=false;ta.value="";log.textContent="";log.append(start())}
+  function reset(){gen++;if(cur)cur.abort();cur=null;hist=[];document.querySelectorAll(".qhist").forEach(h=>h.close());if(!root)return;go.disabled=false;ta.value="";grow();log.textContent="";log.append(start())}
   // ===== 紀錄 =====  登入才存，只存問題和編號；原文打開時再取
   const col=()=>DB.collection(`users/${myId}/qa`);
   function record(q,r){if(signed&&DB)col().add({q,at:Date.now(),...r}).catch(()=>toast("這一題沒有存進紀錄，請檢查網路"))}
   function renderAcct(){acct.textContent="";if(signed)acct.append(but("qlink","提問紀錄",openHist))}
-  async function openHist(){const h=el("dialog","qhist");h.setAttribute("aria-label","我的提問紀錄");h.onclose=()=>h.remove();const box=el("div");h.append(el("h2","","我的提問紀錄"),el("p","sub","只有你登入後看得到。點一題可以再看一次當時找到的原文。"),box,but("qclose","關閉",()=>h.close()));document.body.append(h);h.showModal();
+  async function openHist(){const h=el("dialog","qhist");h.setAttribute("aria-label","我的提問紀錄");h.onclose=()=>h.remove();const box=el("div"),tp=el("div","qhtop"),cx=but("qhx","✕",()=>h.close());cx.setAttribute("aria-label","關閉");tp.append(el("h2","","我的提問紀錄"),cx);h.onclick=e=>{if(e.target===h){const r=h.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)h.close()}};h.append(tp,el("p","sub","只有你登入後看得到。點一題可以再看一次當時找到的原文。"),box,but("qclose","關閉",()=>h.close()));document.body.append(h);h.showModal();
     let L;try{L=(await col().get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at)}catch(e){box.append(el("p","qerr","讀不到紀錄，請檢查網路後再試一次。"));return}
     const none=()=>{if(!box.querySelector(".qhr"))box.append(el("p","qnone","還沒有紀錄。登入後問的問題會出現在這裡。"))};if(!L.length)none();
     L.forEach(r=>{const w=el("div","qhr"),b=but("","",()=>{h.close();replay(r)}),rm=but("del","刪除",async()=>{if(!rm.dataset.a){rm.dataset.a=1;rm.textContent="確定刪除";return}try{await col().doc(r.id).delete();w.remove();none()}catch(e){rm.textContent="沒刪成功"}});b.append(el("b","",r.q),el("small","",new Date(r.at).toLocaleString("zh-TW",{dateStyle:"medium",timeStyle:"short"})));w.append(b,rm);box.append(w)})}
@@ -127,7 +129,7 @@ const QA=(()=>{
   async function episode(n){if(!await loadTalk())throw 0;const l=EP.get(n).map(i=>BY.get(i)),pre=K.pre[`21-090-${String(n).padStart(4,"0")}`]||[],o={p:[...pre],cls:pre.map(()=>null),date:l[0].date,place:(K.eps[`21-090-${String(n).padStart(4,"0")}`]||{}).place||"",code:`21-090 第 ${n} 集`};l.forEach(x=>{x.q.forEach(p=>{o.p.push(p);o.cls.push("rdq")});x.a.forEach(p=>{o.p.push(p);o.cls.push(null)})});return o}
   function start(){const s=el("section","qstart"),g=el("div","qeg");["念佛時妄念很多，怎麼辦？","家人不信佛，要怎麼勸？","可以在家裡供佛像嗎？"].forEach(q=>g.append(but("",q,()=>ask(q))));s.append(g);return s}
   function build(){root=el("div","qa");log=el("div","qlog");acct=el("div","qacct");const lim=el("p","qnote qlim","一次最多 500 字，後面的字沒有收進來。");lim.hidden=true;lim.setAttribute("role","status");const f=el("form","qform");ta=el("textarea");ta.id="qaQ";ta.rows=1;ta.maxLength=500;ta.required=true;ta.placeholder="輸入你的問題";ta.setAttribute("aria-label","你的問題");go=el("button","main","送出");go.id="qaGo";f.append(ta,go);
-    f.onsubmit=e=>{e.preventDefault();const q=ta.value.trim();if(!q){ta.value="";ta.reportValidity()}else ask(q)};ta.oninput=()=>{lim.hidden=ta.value.length<500};ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();f.requestSubmit()}};
+    f.onsubmit=e=>{e.preventDefault();const q=ta.value.trim();if(!q){ta.value="";ta.reportValidity()}else ask(q)};ta.oninput=()=>{lim.hidden=ta.value.length<500;grow()};ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();f.requestSubmit()}};
     const hd=el("div","qhead"),br=el("details","qbr");const hb=el("div","qhb");hd.append(el("h1","pt","學佛答問"),hb);hb.append(acct,but("qnew","清空",()=>{if(!log.querySelector(".qme")||confirm("要清空目前的問題和回答嗎？"))reset()}));
     br.append(el("summary","","照目錄看"));br.ontoggle=async()=>{if(!br.open||br.dataset.ok)return;br.dataset.ok=1;br.querySelectorAll(":scope>div").forEach(x=>x.remove());const b=el("div");br.append(b);try{await ready();browse(b)}catch(e){b.textContent="讀不到問答資料，請檢查網路，再打開一次。";delete br.dataset.ok}};
     log.append(start());
