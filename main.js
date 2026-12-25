@@ -241,6 +241,15 @@ async function onUser(u){
   }catch(e){toast("雲端資料暫時讀不到，先用這支手機裡的")}
   render()}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")Object.keys(recT).forEach(recPush)});
+// iPhone 從主畫面打開時，鍵盤收起後系統有時把「固定在底部」算高一個狀態列（WebKit 的錯，網頁攔不住），分頁列就浮起來、底下露出內容。
+// 只在量得出來時往下補：看得見的範圍比版面低（offsetTop），或可用高度少了兩個狀態列（直放平常只差一個，44 到 62 點）。其他時候是 0。
+// 捲到底回彈時 offsetTop 也會短暫改變，所以手指離開、數值穩定 0.3 秒才補；恢復正常就立刻歸零
+let dkV="",dkAt=0,dkT=0,dkTouch=false;
+function dock(){const v=window.visualViewport,r=document.documentElement.style,ok=navigator.standalone===true&&innerHeight>innerWidth&&v.scale<1.02,low=screen.height-innerHeight;if(ok&&innerHeight-v.height>100)return;   // 鍵盤打開時不動
+  const top=ok&&v.offsetTop>=8&&v.offsetTop<=130?Math.round(v.offsetTop):0,b=top||(ok&&screen.height/screen.width>2&&low>=72&&low<=130?Math.round(low/2):0),k=b+"/"+top,now=performance.now();
+  if(k!==dkV){dkV=k;dkAt=now}if(b&&(dkTouch||now-dkAt<300)){clearTimeout(dkT);dkT=setTimeout(dock,310);return}
+  [["--dock",b],["--dockt",top]].forEach(([n,x])=>{if((r.getPropertyValue(n)||"0px")!==x+"px")r.setProperty(n,x+"px")})}
+if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEach(e=>visualViewport.addEventListener(e,dock));["resize","pageshow"].forEach(e=>window.addEventListener(e,dock));["touchstart","touchend","touchcancel"].forEach(e=>window.addEventListener(e,x=>{dkTouch=x.touches.length>0;if(!dkTouch)dock()},{passive:true}));window.addEventListener("focusout",()=>[100,500,1200].forEach(t=>setTimeout(dock,t)));dock()}
 (async()=>{
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
   try{const[a,q]=await Promise.all([fetch("books/index.json?v=2").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
