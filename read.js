@@ -309,13 +309,13 @@ function rdHint(t){let h=$("rdHint");if(!h){h=mkEl("div","rdhint");h.id="rdHint"
 function rdNoteOpen(id){const m=rdMk&&rdMk.items.find(x=>x.id===id);if(!m)return;rdEditId=id;
   rdFromList=!$("rdMkSheet").hidden||$("rdText").classList.contains("showmk");$("rdNoteQ").textContent=m.t.length>160?m.t.slice(0,160)+"…":m.t;$("rdNoteT").value=m.note||"";$("rdMkSheet").hidden=true;$("rdNoteBox").hidden=false}
 function rdMkList(){const box=$("rdMkList");box.innerHTML="";const its=(rdMk&&rdMk.items)||[];
-  if(!its.length){box.appendChild(mkEl("p","rdmkempty","還沒有重點。長按經文選一段字，按上方的「🖍 標重點」或「📝 寫筆記」。"));return}
+  if(!its.length){box.appendChild(mkEl("p","rdmkempty","還沒有重點。長按經文選一段字，按上方的「標重點」或「寫筆記」。"));return}
   its.forEach(m=>{const r=mkEl("div","rdmk"),q=mkEl("button","rdmkq",m.t.length>70?m.t.slice(0,70)+"…":m.t);q.type="button";
     q.onclick=()=>{$("rdMkSheet").hidden=true;rdShowMk(true);const el=$("rdText").querySelector(`mark[data-id="${m.id}"]`);if(el){const o=$("rdOver");rdKeep=Date.now();rdOpenSec(el.closest(".rdsec"));o.scrollTo({top:el.getBoundingClientRect().top+o.scrollTop-140,behavior:rdCur&&rdCur.whole?"instant":"smooth"});rdNear();el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}clearTimeout(rdShowMk._t);rdShowMk._t=setTimeout(()=>{if($("rdMkSheet").hidden&&$("rdNoteBox").hidden)rdShowMk(false)},4000)};
     r.appendChild(q);if((m.note||"").trim())r.appendChild(mkEl("p","rdmkn",m.note));
-    const row=mkEl("div","rdmkbtns"),ed=mkEl("button","rdmke",(m.note||"").trim()?"✏️ 改筆記":"✏️ 加筆記");ed.type="button";ed.onclick=()=>rdNoteOpen(m.id);row.appendChild(ed);
+    const row=mkEl("div","rdmkbtns"),ed=mkEl("button","rdmke",(m.note||"").trim()?"改筆記":"加筆記");ed.type="button";ed.onclick=()=>rdNoteOpen(m.id);row.appendChild(ed);
     if((m.note||"").trim()){const dn=mkEl("button","rdmke rdmkdel","刪筆記");dn.type="button";dn.onclick=()=>{if(dn.dataset.armed){m.note="";m.ts=Date.now();rdPaint();rdMkSave();rdMkList();toast&&toast("筆記刪掉了，重點還在")}else{dn.dataset.armed=1;dn.textContent="再按一次刪筆記";setTimeout(()=>{if(dn.isConnected){delete dn.dataset.armed;dn.textContent="刪筆記"}},3000)}};row.appendChild(dn)}
-    const dl=mkEl("button","rdmke rdmkdel","🗑 刪除重點");dl.type="button";dl.onclick=()=>{if(dl.dataset.armed){rdMk.items=rdMk.items.filter(x=>x.id!==m.id);rdPaint();rdMkSave();rdMkList();toast&&toast("已刪除這個重點")}else{dl.dataset.armed=1;dl.textContent="再按一次刪除";setTimeout(()=>{if(dl.isConnected){delete dl.dataset.armed;dl.textContent="🗑 刪除重點"}},3000)}};row.appendChild(dl);
+    const dl=mkEl("button","rdmke rdmkdel","刪除重點");dl.type="button";dl.onclick=()=>{if(dl.dataset.armed){rdMk.items=rdMk.items.filter(x=>x.id!==m.id);rdPaint();rdMkSave();rdMkList();toast&&toast("已刪除這個重點")}else{dl.dataset.armed=1;dl.textContent="再按一次刪除";setTimeout(()=>{if(dl.isConnected){delete dl.dataset.armed;dl.textContent="刪除重點"}},3000)}};row.appendChild(dl);
     r.appendChild(row);box.appendChild(r)})}
 // 從清單點進筆記的，存完回到清單；從選字直接寫筆記的，存完就收起來
 let rdFromList=false;
@@ -328,7 +328,7 @@ function rdMkInit(){
   act($("rdHl"),()=>rdAddMark(false));act($("rdHlNote"),()=>rdAddMark(true));
   $("rdMkBtn").onclick=()=>{$("rdSet").hidden=true;$("rdNoteBox").hidden=true;const sh=$("rdMkSheet");if(sh.hidden){rdMkList();sh.hidden=false;rdShowMk(true)}else{sh.hidden=true;rdShowMk(false)}};
   $("rdMkClose").onclick=()=>{$("rdMkSheet").hidden=true;rdShowMk(false)};$("rdNoteClose").onclick=()=>{$("rdNoteBox").hidden=true;rdBackToList()};
-  $("rdNoteSave").onclick=()=>{const m=rdMk&&rdMk.items.find(x=>x.id===rdEditId);if(m){m.note=$("rdNoteT").value.trim();m.ts=Date.now();rdPaint();rdMkSave();toast&&toast("筆記存好了 📝")}$("rdNoteBox").hidden=true;rdBackToList()};
+  $("rdNoteSave").onclick=()=>{const m=rdMk&&rdMk.items.find(x=>x.id===rdEditId);if(m){m.note=$("rdNoteT").value.trim();m.ts=Date.now();rdPaint();rdMkSave();toast&&toast("筆記存好了")}$("rdNoteBox").hidden=true;rdBackToList()};
   $("rdNoteDel").onclick=()=>{if(!rdMk)return;rdMk.items=rdMk.items.filter(x=>x.id!==rdEditId);rdPaint();rdMkSave();$("rdNoteBox").hidden=true;rdBackToList();toast&&toast("已刪除這個重點")};
 }
 

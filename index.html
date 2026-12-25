@@ -22,7 +22,7 @@
 function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);return l}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <div id="kaichang" aria-hidden="true" hidden><div class="kcpic"><i class="kcsun"></i></div><i class="kcdark"></i><i class="kcfog"></i><i class="kcfog kcfog2"></i><p><b>覺</b><b>光</b><b>常</b><b>照</b></p></div>
@@ -52,7 +52,7 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
   <article id="rdText" class="rdtext"></article>
   <div class="rdresume" id="rdResume" hidden></div>
   <div class="rddim" id="rdDim"></div>
-  <div class="rdselbar" id="rdSelBar" hidden><button type="button" id="rdHl">🖍 標重點</button><button type="button" id="rdHlNote">📝 寫筆記</button></div>
+  <div class="rdselbar" id="rdSelBar" hidden><button type="button" id="rdHl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12 7l5 5"/></svg>標重點</button><button type="button" id="rdHlNote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l4 4v12H6z"/><path d="M9.5 11h6M9.5 14.5h6"/></svg>寫筆記</button></div>
   <div class="rdfind" id="rdFind" hidden><input id="rdFindQ" type="search" enterkeyhint="search" placeholder="在這一集搜尋…" autocomplete="off"><span id="rdFindN"></span>
     <button type="button" id="rdFindUp" aria-label="上一個">▲</button><button type="button" id="rdFindDn" aria-label="下一個">▼</button><button type="button" id="rdFindX" aria-label="關閉">✕</button>
     <button type="button" id="rdFindBack" class="rdfback" hidden>回原處</button>
@@ -68,11 +68,11 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
       <div class="lsrow"><button type="button" id="lsGo" title="跳到正在念的地方"><small>正在念</small><b id="lsName"></b></button><span id="lsTime"></span></div>
       <div class="lsrow lsb"><button type="button" id="lsBack" aria-label="退回 15 秒">−15 秒</button><button type="button" id="lsPlay" aria-label="播放">▶</button><button type="button" id="lsFwd" aria-label="前進 15 秒">＋15 秒</button><button type="button" id="lsRate" aria-label="播放速度">1 倍</button></div></div>
     <div class="rdctl" id="rdCtl">
-      <button type="button" id="rdChPrev"><b>‹‹</b><small>上一集</small></button>
-      <button type="button" id="rdMkBtn"><b>🖍<i id="rdMkN" hidden></i></b><small>重點</small></button>
-      <button type="button" id="rdRecite"><b>🎤</b><small>背這段</small></button>
-      <button type="button" id="rdFindBtn"><b>🔍</b><small>搜尋</small></button>
-      <button type="button" id="rdChNext"><b>››</b><small>下一集</small></button>
+      <button type="button" id="rdChPrev"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l-6 6 6 6M18.5 6l-6 6 6 6"/></svg></b><small>上一集</small></button>
+      <button type="button" id="rdMkBtn"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg><i id="rdMkN" hidden></i></b><small>重點</small></button>
+      <button type="button" id="rdRecite"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></b><small>背這段</small></button>
+      <button type="button" id="rdFindBtn"><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></svg></b><small>搜尋</small></button>
+      <button type="button" id="rdChNext"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l6 6-6 6M5.5 6l6 6-6 6"/></svg></b><small>下一集</small></button>
     </div></div>
 </div>
 <div id="rcOver" class="rcover" hidden>
@@ -90,11 +90,11 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <div id="toast" role="status" hidden></div>
 <script src="/family-ledger/config.js"></script>
 <script src="recite.js?v=10"></script>
-<script src="read.js?v=13"></script>
+<script src="read.js?v=14"></script>
 <script src="video.js?v=1"></script>
 <script src="listen.js?v=1"></script>
 <script src="feedback.js?v=1"></script>
 <script src="qa.js?v=14"></script>
-<script src="main.js?v=18"></script>
+<script src="main.js?v=19"></script>
 </body>
 </html>
