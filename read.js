@@ -4,7 +4,8 @@ let rdBackTo=null,rdAt=null;   // 從原文點「法師講解」打開講記：�
 let rdPeek="";   // 從搜尋結果打開的書：先不記讀到哪裡
 let rdCur=null,rdBar=true,rdSaveT=null,rdRestoring=false;
 // 以「段」為單位、每段有標題的書（例如彙編）；□ 是電子版缺字，用原書字形圖片顯示（不改文字）
-const rdU=b=>(b&&b.unit)||"集";
+const rdU=b=>(b&&b.unit)||"集",rdNo=(n,b)=>n===0?"書前題辭":`第 ${n} ${rdU(b)}`;   // 彙編開頭的題辭是第 0 段，其他段的編號不變
+
 const RD_GLYPH={hb:{7:"glyph/g1.png",127:"glyph/g2.png"}};
 const RD_VOL=["書前","卷一","卷二","卷三","卷四","書末"];
 function rdGlyph(p,bid){bid=bid||(rdCur&&rdCur.id);const gn=+(p.dataset.n||(rdCur&&rdCur.n));const src=RD_GLYPH[bid]&&RD_GLYPH[bid][gn];if(!src||!p.textContent.includes("□"))return;
@@ -31,7 +32,7 @@ const RD_INTRO={
   sxg:["《佛說十善業道經》，唐朝實叉難陀譯。佛在龍宮為龍王說：一切都由心造，修十善業（不殺生、不偷盜、不邪行、不妄語、不兩舌、不惡口、不綺語、不貪、不瞋、不邪見）就能斷一切惡道之苦，是人天乃至成佛的根本。",
        "依 amtb 電子版分成三段：書前的雍正皇帝上諭、經文，以及書後附的蕅益大師《十善業道經節要》（附說十惡果報）。"],
   hb:["全名《太上感應篇註講證案彙編》。把古今各家對《太上感應篇》的註解、講述和靈驗故事（證案）彙集起來，逐句編排成書；編者沒有留下名字。印光大師稱讚它是「雅俗同觀之最上善本」。",
-      "這裡依《感應篇》經文分成 134 段：書前的序文和本文 6 段、卷一前言，接著每一句經文一段（經文＋註解＋故事），最後是書末的跋、書後和頌。只放原文，不含個人筆記。"],
+      "最前面是原書的題辭兩頁（印光大師的話、雪叟題字）。接著依《感應篇》經文分成 134 段：書前的序文和本文 6 段、卷一前言，接著每一句經文一段（經文＋註解＋故事），最後是書末的跋、書後和頌。只放原文，不含個人筆記。"],
   dzg:["《弟子規》是清朝李毓秀依《論語》「弟子入則孝，出則弟」編成的三字一句生活規範，講孝順父母、友愛兄弟、待人接物和讀書做事的基本道理。",
        "這套是蔡禮旭老師 2005 年在台南「幸福人生講座」的課程。從「人生最難的不是奮鬥，而是抉擇」談起，提醒家長教孩子不能只看分數，做人做事的態度、孝心與責任心，才是一生幸福的根本；也舉企業找不到人才的例子，說明誠實、謙虛、有責任感的人才真正受用。講課輕鬆、常和台下互動，很適合入門。"],
   sx:["《十善業道經》講的是「十善」：身不殺生、不偷盜、不邪淫；口不妄語、不兩舌、不惡口、不綺語；意不貪、不瞋、不痴，是學佛做人的根本。",
@@ -55,16 +56,17 @@ async function openWhole(b,id,n){
   const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok,at=rdAt;rdAt=null;
   if(rdCur&&rdCur.whole&&rdCur.id===id&&!o.hidden){rdJump(n,0,true);return}   // 已經打開這本：直接跳過去
   if(o.hidden)ovPush(closeEp);o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;rdChLabel(b);
-  rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  rdCur=null;$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let js=rdWholeCache[id];
   if(!js){try{js=await bookData(id)}catch(e){if(tok===rdOpenTok){tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這本書，請檢查網路後再試一次。"))}return}}
   if(tok!==rdOpenTok||o.hidden)return;
   tx.innerHTML="";const flat={p:[],cls:[]},offs={},secs=[];
-  js.forEach((j,k)=>{const sn=j.n||b.eps[k][0];offs[sn]=flat.p.length;secs.push(sn);
+  js.forEach((j,k)=>{const sn=j.n??b.eps[k][0];offs[sn]=flat.p.length;secs.push(sn);
     const sec=mkEl("section","rdsec far"),box=mkEl("div"),h=mkEl("header","rdhd tl rdsech");sec.append(box);h.id="rdS"+sn;h.dataset.n=sn;
-    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.sub||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
+    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t&&sn?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.sub||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
     j.p.forEach((s,i)=>{const g=flat.p.length;flat.p.push(s);flat.cls.push((j.cls&&j.cls[i])||null);
       const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)});
+    if(j.img){const[src,w,hh,alt]=j.img,f=mkEl("figure","rdimg"),im=mkEl("img");im.src=`${BASE}${id}/${src}?v=1`;im.width=w;im.height=hh;im.alt=alt;f.append(im,mkEl("figcaption",null,alt));box.appendChild(f)}   // 原書是圖片的頁，直接放原圖
     if(b.talkOf&&j.talk&&j.talk.length)box.appendChild(rdTalkLine(b.talkOf,j.talk))});
   const end=mkEl("p","rdend","— 全書完 —");tx.appendChild(end);
   tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));if(b.kind==="orig")LS.srcLine(id,tx);
@@ -118,7 +120,7 @@ function rdSecPos(){const o=$("rdOver"),ot=o.getBoundingClientRect().top,line=o.
   for(const s of rdCur.secs){const r=rdSecBox(s);if(r&&r.top<=line)n=s;else break}
   const r=rdSecBox(n);return{n,pos:r?Math.max(0,Math.min(1,(line-r.top)/r.h)):0}}
 function rdWholeSec(force){if(!rdCur||!rdCur.whole)return;const n=force?rdCur.n:rdSecPos().n;if(!force&&n===rdCur.n&&$("rdTitle").dataset.n==n)return;rdCur.n=n;
-  const b=rdCur.b,i=rdCur.secs.indexOf(n);$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;$("rdTitle").dataset.n=n;
+  const b=rdCur.b,i=rdCur.secs.indexOf(n);$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;$("rdTitle").dataset.n=n;
   $("rdChPrev").disabled=i<=0;$("rdChNext").disabled=i>=rdCur.secs.length-1}
 // ---- 閱讀畫面 ----
 // 明體選了才下載（iPhone 沒有內建）；黑體用每台裝置自己的，不用下載
@@ -133,7 +135,7 @@ async function openEp(id,n){
   if(rdWhole(b))return openWhole(b,id,n);
   const tok=++rdOpenTok;rdChLabel(b);if(o.hidden)ovPush(closeEp);
   o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;
-  rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  rdCur=null;$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let j;try{if(b.kind==="qa")j=await QA.episode(n);else{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}}catch(e){if(tok!==rdOpenTok||o.hidden)return;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
   if(tok!==rdOpenTok||o.hidden)return;   // 等資料時已經關掉或改開別本
   rdCur={id,n,b};tx.innerHTML="";setTimeout(LS.update,0);
@@ -254,7 +256,7 @@ async function rdMkGuest(uid){let ks=[];try{ks=Object.keys(localStorage).filter(
     try{const d=DB.doc(`users/${uid}/readmarks/${k}`),sn=await d.get(),all=rdMkUnion(sn.exists?sn.data().items||[]:lsGet(`fl_rdm_${uid}_${k}`,[]),its);await d.set({items:all,ts:Date.now()});lsPut(`fl_rdm_${uid}_${k}`,JSON.stringify(all));lsPut(g,null)}catch(e){}}}
 // 經文補過字的書：以前標的重點，段號和字數是舊的。用已知的差距 [段, 字] 試著對回來，和當時記下的字完全相同才移；對不上的不動、不刪
 // 彙編 2026-12-25 補了書第 605 頁：第 131 段開頭多 244 字，原本單獨一段的「待補」拿掉，所以後面的段號少 1
-const RD_MOVED={hb_all:[[-1,0],[-1,244]]};
+const RD_MOVED={hb_all:[[2,0],[1,0],[1,244]]};   // 2026-12-26 最前面多了題辭 2 段；12-25 第 605 頁補字、少一個「待補」段
 function rdMkFit(){const mv=RD_MOVED[rdMk.key];if(mv)(rdMk.items||[]).forEach(m=>{if(!m.t||rdText(m)===m.t)return;
   for(const[d,k]of mv){const x={p:m.p+d,s:m.s+k,pe:m.pe+d,e:m.e+(m.pe===m.p?k:0)};if(rdText(x)===m.t){Object.assign(m,x);return}}})}
 // 把重點畫進段落（不改經文，只是包上 <mark>）

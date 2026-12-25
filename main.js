@@ -1,5 +1,5 @@
 // ---- 讀經：書架、今天、背誦、設定 ----
-const APP="讀經",SLOGAN="讓善知識伴你處世待人",UPDATED="2026-12-26",DATA_AT="2026-12-25",QA_AT="2026-12-25",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
+const APP="讀經",SLOGAN="讓善知識伴你處世待人",UPDATED="2026-12-26",DATA_AT="2026-12-26",QA_AT="2026-12-25",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
 const $=id=>document.getElementById(id);
 function mkEl(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
 function btn(cls,txt,fn){const b=mkEl("button",cls,txt);b.type="button";b.onclick=fn;return b}
@@ -25,7 +25,7 @@ function bookGot(b){let got=0,all=0;const m=rec[b.id]||{};b.eps.forEach(e=>{cons
 // ---- 書 ----
 const bookOf=id=>rdIdx&&rdIdx.books.find(b=>b.id===id);
 const canRc=b=>!!b&&(b.kind==="orig"||b.kind==="my");
-async function bookData(id){if(rdWholeCache[id])return rdWholeCache[id];{const b=bookOf(id);if(b&&b.kind==="qa")return rdWholeCache[id]=await QA.shelfBook(b)}const r=await fetch(`books/${id}.json?v=2`);if(!r.ok)throw 0;return rdWholeCache[id]=await r.json()}
+async function bookData(id){if(rdWholeCache[id])return rdWholeCache[id];{const b=bookOf(id);if(b&&b.kind==="qa")return rdWholeCache[id]=await QA.shelfBook(b)}const r=await fetch(`books/${id}.json?v=3`);if(!r.ok)throw 0;return rdWholeCache[id]=await r.json()}
 const isScr=j=>j.vol>=1&&j.vol<=4&&!/前言$/.test(j.t);
 // 自己加的文字：2026-12-25 起不再提供新增和修改；以前加過的還可以讀、背、刪除
 let my=[];
@@ -100,7 +100,7 @@ function vToday(m){const rd=readList(),rc=lastRc(),readFirst=rd.length&&tsDay((r
   if(readFirst){tdRead(m,rd,true);tdRecite(m,false)}else{tdRecite(m,true);if(rd.length)tdRead(m,rd,false)}
   tdNew(m);
   const b=rcBook(),g=bookGot(b);if(g.got||!readFirst&&g.all){const s=mkEl("section","panel");s.append(mkEl("h2",null,b.name),mkEl("p","sub",`一圈是一段，背熟就畫紅。已經記住 ${g.got}／${g.all} 句`),dots(b));m.appendChild(s)}}
-const at=(b,p)=>`第 ${p.n} ${rdU(b)}${p.pos>0.01?`，這${rdU(b)}讀到 ${Math.round(p.pos*100)}%`:""}`;
+const at=(b,p)=>`${rdNo(p.n,b)}${p.pos>0.01?`，這${rdU(b)}讀到 ${Math.round(p.pos*100)}%`:""}`;
 function tdRead(m,ids,big){const pr=rdPref().prog,b=bookOf(ids[0]),p=pr[b.id];
   if(!big){const l=mkEl("section","rows");l.appendChild(row("",`接著讀 ${b.name}`,at(b,p),"打開",()=>openEp(b.id,p.n)));m.appendChild(l);return}
   const s=mkEl("section","now"),t=mkEl("div","nowt"),e=b.eps.findIndex(x=>x[0]===p.n),W=b.eps.map(x=>+x[2]||1),tot=W.reduce((a,x)=>a+x,0),pct=e<0?0:Math.min(100,Math.round((W.slice(0,e).reduce((a,x)=>a+x,0)+W[e]*(p.pos||0))/tot*100)),c=cover(b,"lg");
@@ -137,20 +137,20 @@ function dots(b){const d=mkEl("div","dots");d.setAttribute("role","img");const c
 const CATS=[["orig","經文","可以讀，也可以背"],["talk","講經","法師、老師的講記"],["qa","問答","一問一答的書，也可以在下面的「問答」裡搜尋"],["my","我的","以前自己加的文字"]];
 function vShelf(m){const pr=rdPref().prog||{},all=rdIdx.books,kind=b=>b.kind||"talk";m.appendChild(mkEl("h1","pt","書架"));{const x=btn("fgo","",()=>go("find"));x.id="fGo";x.append(mkEl("span",null,"搜尋經文，例如：禍福無門"),mkEl("span","act","搜尋"));m.appendChild(x)}
   const last=Object.keys(pr).filter(bookOf).sort((x,y)=>(pr[y].ts||0)-(pr[x].ts||0))[0];
-  if(last){const b=bookOf(last),l=mkEl("section","rows");l.appendChild(row("",`接著讀 ${b.name}`,`第 ${pr[last].n} ${rdU(b)}`,"打開",()=>openEp(last,pr[last].n)));m.appendChild(l)}
+  if(last){const b=bookOf(last),l=mkEl("section","rows");l.appendChild(row("",`接著讀 ${b.name}`,rdNo(pr[last].n,b),"打開",()=>openEp(last,pr[last].n)));m.appendChild(l)}
   const cs=CATS.filter(c=>all.some(b=>kind(b)===c[0])),bar=mkEl("div","cats"),box=mkEl("section");bar.setAttribute("role","group");bar.setAttribute("aria-label","書的分類");
   let cur=lsRaw("dj_shelf");if(!cs.some(c=>c[0]===cur))cur=cs[0][0];
   const draw=()=>{const c=cs.find(x=>x[0]===cur);bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===cur)));box.textContent="";box.appendChild(mkEl("p","sub",c[2]));const g=mkEl("div","shelf");
-    all.filter(b=>kind(b)===cur).forEach(b=>{const p=pr[b.id],u=rdU(b),a=btn("bk","",()=>go("book/"+b.id));a.dataset.id=b.id;const gt=canRc(b)?bookGot(b).got:0;a.append(cover(b),mkEl("b",null,b.name),mkEl("small",null,gt?`記住 ${gt} 句`:p?`讀到第 ${p.n} ${u}`:`${b.total} ${u}`));g.appendChild(a)});box.appendChild(g)};
+    all.filter(b=>kind(b)===cur).forEach(b=>{const p=pr[b.id],u=rdU(b),a=btn("bk","",()=>go("book/"+b.id));a.dataset.id=b.id;const gt=canRc(b)?bookGot(b).got:0;a.append(cover(b),mkEl("b",null,b.name),mkEl("small",null,gt?`記住 ${gt} 句`:p?`讀到${rdNo(p.n,b)}`:`${b.total} ${u}`));g.appendChild(a)});box.appendChild(g)};
   cs.forEach(([k,t])=>{const x=btn("",t,()=>{cur=k;lsPut("dj_shelf",k);draw()});x.dataset.k=k;bar.appendChild(x)});m.append(bar,box);draw()}
 // ---- 沒有網路也能讀 ----  sw.js 把看過的存在這台裝置；網頁打開後先存好 5 部經文和讀音
 let swId=0;const swOn=()=>"serviceWorker" in navigator&&(location.protocol==="https:"||lsRaw("dj_sw")==="1");
 async function swSave(urls,cb){const r=await navigator.serviceWorker.ready,id=++swId+"_"+Date.now();return new Promise(ok=>{const f=e=>{const d=e.data||{};if(d.id!==id)return;if(cb)cb(d);if(d.done>=d.total){navigator.serviceWorker.removeEventListener("message",f);ok(d)}};navigator.serviceWorker.addEventListener("message",f);r.active.postMessage({save:urls,id})})}
 function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/")).concat(new URL("kaichang.webp?v=1",location.href).href,new URL("liantang.webp?v=1",location.href).href,new URL("covers/jin.webp?v=1",location.href).href);
-    const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=2`),BASE+"pinyin.json?v=3",...Object.keys(CIMG).map(coverUrl),...Object.keys(TIMG).map(talkUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
+    const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=3`),BASE+"hb/glyph/xuesou.webp?v=1",BASE+"pinyin.json?v=3",...Object.keys(CIMG).map(coverUrl),...Object.keys(TIMG).map(talkUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
   window.addEventListener("offline",()=>toast("沒有網路，看的是存在這台裝置的內容"))}
 // 書本頁：把整本存下來。經文原本會自動存好；講經一集一個檔案，要按了才下載
-const offUrls=b=>b.kind==="orig"?[`books/${b.id}.json?v=2`]:b.kind==="qa"?["books/qa.json?v=2","books/qa-more.json?v=1","books/qa-help.json?v=2"].concat(b.ep?["books/qa-talk.json?v=3"]:[]):b.eps.map(e=>`${BASE}${b.id}/${e[0]}.json?v=1`);
+const offUrls=b=>b.kind==="orig"?[`books/${b.id}.json?v=3`].concat(b.id==="hb"?[BASE+"hb/glyph/xuesou.webp?v=1"]:[]):b.kind==="qa"?["books/qa.json?v=2","books/qa-more.json?v=1","books/qa-help.json?v=2"].concat(b.ep?["books/qa-talk.json?v=3"]:[]):b.eps.map(e=>`${BASE}${b.id}/${e[0]}.json?v=1`);
 function offRow(b){if(!swOn()||b.kind==="my")return null;const k="dj_off_"+b.id,yes=lsRaw(k)||b.kind==="orig"&&lsRaw("dj_off"),mb=b.kind==="talk"||!b.kind?b.eps.reduce((a,e)=>a+(+e[2]||0),0)*2.9/1e6:4;
   if(yes)return mkEl("p","sub off","已存在這台裝置，沒有網路也能讀。");
   const w=mkEl("div","off"),t=mkEl("p","sub",""),x=btn("vlink",`存到這台裝置，沒有網路也能讀（約 ${mb<1?mb.toFixed(1):Math.round(mb)} MB）`,async()=>{x.disabled=true;t.textContent="下載中…";const d=await swSave(offUrls(b),d=>{t.textContent=`下載中… ${Math.round(d.done/d.total*100)}%`});if(d.fail){t.textContent=`有 ${d.fail} 個檔案沒存到，請檢查網路後再按一次。`;x.disabled=false}else{lsPut(k,"1");x.hidden=true;t.textContent="存好了，沒有網路也能讀。"}});
@@ -172,7 +172,7 @@ function vFind(m){m.append(btn("back","‹ 書架",()=>go("shelf")),mkEl("h1","p
     for(const b of rdIdx.books.filter(b=>b.kind===fs)){let L;try{L=await fBook(b)}catch(e){miss++;continue}if(tok!==fTok)return;
       const H=[];L.forEach(r=>{const k=r.x.indexOf(q);if(k>=0)H.push([r,k])});if(!H.length)continue;all+=H.length;
       const s=mkEl("div","fbook");s.append(mkEl("h2",null,`${b.name}　${H.length} 處`));let at=0;const more=btn("swap","",()=>add());
-      const add=()=>{H.slice(at,at+(at?30:5)).forEach(([r,k])=>{const[a,z]=fPos(r.t,k,k+q.length),x=btn("fhit","",()=>openHit(b.id,r.n,r.i,a,z)),p=mkEl("span","fp"),l=Math.max(0,a-18);p.append((l?"…":"")+r.t.slice(l,a),mkEl("mark",null,r.t.slice(a,z)),r.t.slice(z,z+40)+(z+40<r.t.length?"…":""));x.append(p,mkEl("small",null,`第 ${r.n} ${rdU(b)}${r.h?`　${r.h}`:""}`));s.insertBefore(x,more)});at+=at?30:5;more.textContent=`再看 ${Math.min(30,H.length-at)} 處`;more.hidden=at>=H.length};s.append(more);add();out.append(s)}
+      const add=()=>{H.slice(at,at+(at?30:5)).forEach(([r,k])=>{const[a,z]=fPos(r.t,k,k+q.length),x=btn("fhit","",()=>openHit(b.id,r.n,r.i,a,z)),p=mkEl("span","fp"),l=Math.max(0,a-18);p.append((l?"…":"")+r.t.slice(l,a),mkEl("mark",null,r.t.slice(a,z)),r.t.slice(z,z+40)+(z+40<r.t.length?"…":""));x.append(p,mkEl("small",null,`${rdNo(r.n,b)}${r.h&&r.n?`　${r.h}`:""}`));s.insertBefore(x,more)});at+=at?30:5;more.textContent=`再看 ${Math.min(30,H.length-at)} 處`;more.hidden=at>=H.length};s.append(more);add();out.append(s)}
     if(tok!==fTok)return;w.textContent=(all?`「${fq}」找到 ${all} 處`:`${FS[fs][1]}裡找不到「${fq}」。可以少打幾個字，或換個字再試。`)+(miss?`　有 ${miss} 本沒有讀到，請檢查網路。`:"")};
   Object.entries(FS).forEach(([k,[t]])=>{const x=btn("",t,()=>{fs=k;run()});x.dataset.k=k;bar.append(x)});
   f.onsubmit=e=>{e.preventDefault();fq=i.value.trim();i.blur();run()};m.append(f,bar,out);run()}
@@ -182,7 +182,7 @@ async function openHit(id,n,i,a,z){const had=(rdPref().prog||{})[id];rdPeek=had?
 function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref().prog||{})[b.id],u=rdU(b),rcOk=canRc(b);
   m.appendChild(btn("back","‹ 書架",()=>go("shelf")));
   const h=mkEl("section","bookhd"),t=mkEl("div");t.append(mkEl("h1",null,b.name),mkEl("p","sub",b.kind==="my"?"自己加的文字":`${b.role||"主講"}：${b.author}。共 ${b.total} ${u}`));
-  const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀第 ${p.n} ${u}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0]?b.eps[0][0]:1)));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}
+  const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀${rdNo(p.n,b)}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0]?b.eps[0][0]:1)));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}
   t.appendChild(bt);h.append(cover(b,"lg"),t);m.appendChild(h);
   const it=RD_INTRO[b.id]||b.intro;if(it){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,b.kind==="qa"?"關於這本書":"關於這部經"));it.forEach(x=>d.appendChild(mkEl("p",null,x)));m.appendChild(d)}
   if(TG.has(b.id))m.appendChild(btn("vlink act","到「聽經」看講經影片 ›",()=>go("ting/"+b.id)))
@@ -197,7 +197,7 @@ function toc(m,b,fn,cur,rcOnly){
   const vs=[...new Set(b.eps.map(e=>e[3]||0))];
   vs.forEach(v=>{const es=b.eps.filter(e=>(e[3]||0)===v&&(!rcOnly||e[4]));if(!es.length)return;let box=m;
     if(vs.length>1){box=mkEl("details","vol");box.open=es.some(e=>e[0]===cur)||(!cur&&v===(rcOnly?1:vs[0]));const got=es.filter(e=>secSt(b,e)==="all").length;box.appendChild(mkEl("summary",null,((b.vols||RD_VOL)[v]||`第 ${v} 卷`)+(got?`　記住 ${got}／${es.length} 段`:"")));m.appendChild(box)}
-    const ol=mkEl("div","toc");es.forEach(e=>{const s=secSt(b,e),r=btn("trow"+(e[0]===cur?" on":""),"",()=>fn(e));r.dataset.n=e[0];const d=mkEl("i","dot "+s);if(DOT[s])d.title=DOT[s];r.append(d,mkEl("span","t",e[1]),mkEl("small",null,String(e[0])));if(DOT[s])r.setAttribute("aria-label",`第 ${e[0]} 段，${e[1]}，${DOT[s]}`);ol.appendChild(r)});box.appendChild(ol)})}
+    const ol=mkEl("div","toc");es.forEach(e=>{const s=secSt(b,e),r=btn("trow"+(e[0]===cur?" on":""),"",()=>fn(e));r.dataset.n=e[0];const d=mkEl("i","dot "+s);if(DOT[s])d.title=DOT[s];r.append(d,mkEl("span","t",e[1]),mkEl("small",null,e[0]?String(e[0]):""));if(DOT[s])r.setAttribute("aria-label",`第 ${e[0]} 段，${e[1]}，${DOT[s]}`);ol.appendChild(r)});box.appendChild(ol)})}
 function vRecite(m){const b=rcBook(),g=bookGot(b),e=nextSec(b),due=recDue();
   m.appendChild(mkEl("h1","pt","背誦"));
   const s=mkEl("label","pickb");s.append(mkEl("span",null,"現在背的書"));const se=document.createElement("select");se.id="rcBookSel";rdIdx.books.filter(canRc).forEach(x=>{const o=mkEl("option",null,x.name);o.value=x.id;o.selected=x.id===b.id;se.appendChild(o)});se.onchange=()=>{rdSet({rcBook:se.value});render()};s.appendChild(se);m.appendChild(s);
@@ -268,7 +268,7 @@ function dock(){const v=window.visualViewport,r=document.documentElement.style,o
 if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEach(e=>visualViewport.addEventListener(e,dock));["resize","pageshow"].forEach(e=>window.addEventListener(e,dock));["touchstart","touchend","touchcancel"].forEach(e=>window.addEventListener(e,x=>{dkTouch=x.touches.length>0;if(!dkTouch)dock()},{passive:true}));window.addEventListener("focusout",()=>[100,500,1200].forEach(t=>setTimeout(dock,t)));dock()}
 (async()=>{
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
-  try{const[a,q]=await Promise.all([fetch("books/index.json?v=3").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
+  try{const[a,q]=await Promise.all([fetch("books/index.json?v=4").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
   window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||TG.on,asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(()=>{skyOn();swInit()});
