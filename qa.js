@@ -31,7 +31,7 @@ const QA=(()=>{
   let API="",D=null,M=null,EM=null,K=null,L=null,EP=null,BY=null,EN=null,EX=null,H={},ai=false,loading=null,loadingK=null,root=null,log,ta,go,acct,ln,hist=[],gen=0,cur=null;   // gen：每清空或換人就加一，還沒回來的舊請求就作廢
   // 顯示方式和回答的人：在設定裡選，記在這台裝置，登入後跟著帳號
   const VIEWS={both:["書為主","先顯示書，現場逐字稿可以點開。"],book:["只看書","只找、只顯示書上的問答。"],talk:["現場答問為主","先顯示現場逐字稿，書上的版本可以點開。"]};let view="both";
-  const JK="淨空老法師",WHO={jk:["只看淨空老和尚回答的","其他人回答的不會出現在「問答」的搜尋和目錄裡，書架上仍可閱讀。"],all:["其他人回答的也看","每則都會寫明是誰回答的。"]};let who="jk";
+  const JK="淨空老法師",WHO={jk:["只看淨空老和尚","其他人回答的不會出現在「問答」的搜尋和目錄裡，書架上仍可閱讀。"],all:["其他人回答的也看","每則都會寫明是誰回答的。"]};let who="jk";
   const allow=i=>who==="all"||BY.get(i).by===JK;
   // 讀目前的選擇；有改變就重畫已經列出的結果和目錄
   function sync(){const p=rdPref(),v=VIEWS[p.qaView]?p.qaView:"both",w=WHO[p.qaWho]?p.qaWho:"jk";if(v===view&&w===who)return;view=v;who=w;const go=()=>{if(log)log.querySelectorAll(".qgrp").forEach(g=>g.draw());if(redraw)redraw()};if(view!=="book"&&!K&&root)loadTalk().then(go);else go()}
@@ -110,19 +110,21 @@ const QA=(()=>{
       const m=new Map();D.filter(x=>x.book===s.value&&!(view==="talk"&&L&&L.talks(x.id).length)).forEach(x=>m.set(x.section,(m.get(x.section)||[]).concat([x.id])));if(!m.size)out.append(el("p","qnote","這一冊的問答都有現場逐字稿，請選「現場答問」。"));m.forEach((ids,n)=>vol(n,"則",ids))};
     redraw=()=>{const v=s.value,o=[...new Set(D.map(x=>x.book))].map(b=>[b,view==="talk"&&L?`${b}　沒有現場逐字稿的`:b]);if(L&&view!=="book")o[view==="talk"?"unshift":"push"](["talk",view==="talk"?"現場答問逐字稿":"現場答問　書上沒有的"]);bk.forEach((ids,b)=>{if(allow(ids[0]))o.push([b,BY.get(ids[0]).by===JK?b:`${b}　${BY.get(ids[0]).by}回答`])});s.textContent="";o.forEach(([k,t])=>{const e=el("option","",t);e.value=k;s.append(e)});if(o.some(x=>x[0]===v))s.value=v;draw()};s.onchange=draw;redraw();box.append(l,out)}
   // ===== 設定頁的「問答」=====
-  function choice(id,name,O,key,cur){const l=el("label",""),s=el("select"),t=el("span","sub",O[cur][1]);s.id=id;Object.entries(O).forEach(([k,[n]])=>{const o=el("option","",n);o.value=k;s.append(o)});s.value=cur;l.append(el("span","",name),s,t);s.onchange=()=>{t.textContent=O[s.value][1];rdSet({[key]:s.value});sync()};return l}
+  function choice(row,id,name,O,key,cur){const s=el("select");s.id=id;s.setAttribute("aria-label",name);Object.entries(O).forEach(([k,[n]])=>{const o=el("option","",n);o.value=k;s.append(o)});s.value=cur;const l=row(name,O[cur][1],s,"label"),t=l.querySelector("small");s.onchange=()=>{t.textContent=O[s.value][1];rdSet({[key]:s.value});sync()};return l}
   const link=(t,u)=>{const a=el("a","",t);a.href=u;a.target="_blank";a.rel="noopener";return a};
-  function settings(m){sync();const s=el("section","qset"),f=el("div","form"),d=el("details","intro"),P=(...x)=>{const p=el("p");p.append(...x);d.append(p)};s.append(el("h2","","問答"));f.append(choice("qaView","顯示方式",VIEWS,"qaView",view),choice("qaWho","回答的人",WHO,"qaWho",who));s.append(f);if(signed)s.append(but("","我的提問紀錄",openHist));
-    d.id="qaAbout";d.append(el("summary","","問答的說明與資料來源"));
+  function settings(s,row){sync();s.append(choice(row,"qaView","顯示方式",VIEWS,"qaView",view),choice(row,"qaWho","回答的人",WHO,"qaWho",who));if(signed)s.append(row("我的提問紀錄","只存問題和問答編號。",but("","打開",openHist)))}
+  function about(m){const box=(id,t)=>{const d=el("details","intro sabout");d.id=id;d.append(el("summary","",t));m.append(d);return(...x)=>{const p=el("p");p.append(...x);d.append(p)}};let P=box("privacy","隱私：問題和聲音怎麼處理");
+    P("你的問題會送到這個網站的後端，再交給 AI（Claude）挑選相近的問答；接著問的時候，會一起送出最近 4 題。請不要寫姓名、電話等個人資料。AI 只挑編號，畫面上的文字都從資料裡照原文取出，後端不記錄問題內容。每小時和每天的題數有上限；用完時不會再交給 AI，改在你的裝置上比對字詞。");
+    P("背誦的聲音由手機或瀏覽器的語音辨識（Apple 或 Google）處理，這個網站不錄音、不儲存聲音。");
+    P=box("qaAbout","問答怎麼找、資料從哪裡來");
     P("寫下問題，程式會找出相近的問答，照原文顯示，不改寫，也不自己回答；找不到相近的就不回答。");
     P("不登入也能用；登入後會保留提問紀錄，只存問題和問答編號。");
-    P("你的問題會送到這個網站的後端，再交給 AI（Claude）挑選相近的問答；接著問的時候，會一起送出最近 4 題。請不要寫姓名、電話等個人資料。AI 只挑編號，畫面上的文字都從資料裡照原文取出，後端不記錄問題內容。每小時和每天的題數有上限；用完時不會再交給 AI，改在你的裝置上比對字詞。");
     P("《學佛答問》第一至五冊：淨空老法師回答，1154 則。來源：",link("華藏淨宗弘化網","https://www.hwadzan.com/archives/35451"),"、",link("淨空老法師專集網","https://www.amtb.tw/"),"，兩站文字不同時以華藏版為主。書中註明：文字由華藏講記組整理，尚未經淨空法師鑑定。抓取日期 2026-12-24。");
     P("現場逐字稿：",link("淨空老法師專集網","https://www.amtb.tw/"),"「學佛答問」講座 21-090，2000 年 6 月到 2001 年 8 月，共 89 集；其中 2 題換用、4 題補入短片版 29-522 的文字稿，合計 1382 題。抓取日期 2026-12-25。");
     P("淨空教授關於「童蒙養正」答問節錄：淨空老法師回答，2004-06-06，6 則。來源：",link("淨空老法師專集網","https://www.amtb.tw/pdf/21-236jiangji.pdf"),"。抓取日期 2026-12-25。");
     P("《幽冥問答錄白話註解》：黎澍口述，林黝襄手錄，王敏白話譯，81 則。來源：",link("華藏淨宗弘化網","https://book.hwadzan.org/books/cfxy/"),"。抓取日期 2026-12-25。");
     P("《幻住答問》：宏琳法師回答，願海居士問，2012 年春，97 則。來源：",link("淨空老法師專集網","https://www.amtb.tw/pdf/eb59-20-01.pdf"),"。抓取日期 2026-12-25。");
-    P("問答更新：2026-12-25。試做版。");s.append(d);m.append(s)}
+    P("問答更新：2026-12-25。試做版。");}
   // ===== 書架：學佛問答的書 =====  文字和「問答」用同一份資料
   async function shelfBook(b){await load();const n=b.id.slice(-1),L0=b.id.startsWith("qe")?M.filter(x=>x.id.startsWith(`E${n}-`)):D.filter(x=>x.id.startsWith(`B${n}-`));
     const js=L0.map((x,i)=>({n:i+1,vol:Math.max(0,b.vols.indexOf(x.section)),p:x.q.concat(x.a),cls:x.q.map(()=>"rdq").concat(x.a.map((_,k)=>k===x.aq?"rdq rdyi":(x.note||[]).includes(k)?"rdnt":null))}));b.eps=js.map((x,i)=>[x.n,short(L0[i]),x.p.join("").length,x.vol,0]);return js}
@@ -134,6 +136,6 @@ const QA=(()=>{
     br.append(el("summary","","照目錄看"));br.ontoggle=async()=>{if(!br.open||br.dataset.ok)return;br.dataset.ok=1;br.querySelectorAll(":scope>div").forEach(x=>x.remove());const b=el("div");br.append(b);try{await ready();browse(b)}catch(e){b.textContent="讀不到問答資料，請檢查網路，再打開一次。";delete br.dataset.ok}};
     log.append(start());
     ln=el("p","sub qline","輸入問題，找出相近的問答，照原文顯示。");root.append(hd,ln,log,lim,f,br);tellAi();if(view!=="book")loadTalk();load().catch(()=>{})}
-  return{engine,helpOf,view(m){sync();if(!root)build();renderAcct();if(root.parentNode!==m)m.append(root)},reset,settings,shelfBook,episode,busy:()=>!!(go&&go.disabled)||!!document.querySelector(".qhist")}
+  return{engine,helpOf,view(m){sync();if(!root)build();renderAcct();if(root.parentNode!==m)m.append(root)},reset,settings,about,shelfBook,episode,busy:()=>!!(go&&go.disabled)||!!document.querySelector(".qhist")}
 })();
 if(typeof module!=="undefined")module.exports=QA;

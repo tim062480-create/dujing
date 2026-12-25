@@ -22,7 +22,7 @@ const LIST=[["scripture-v1",`${S}/v1/經文驗證報告.md`,"經文驗證 v1"],[
 const AT={"scripture-v1":"2026-12-01","scripture-v2":"2026-12-01","scripture-v3":"2026-12-01","scripture-v5":"2026-12-04","scripture-v6":"2026-12-07","qa-gemini":"2026-12-25","qa-test100":"2026-12-24","qa-test30":"2026-12-24","qa-batch1":"2026-12-25"};
 fs.mkdirSync(OUT,{recursive:true});
 for(const[n,f,t]of LIST){const s=fs.readFileSync(path.join(SRC,f),"utf8");fs.writeFileSync(path.join(OUT,n+".html"),page(t,`<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>\n`+(f.endsWith(".md")?md(s):`<pre>${esc(s)}</pre>`)+`\n<footer class="src"><p>原始報告：${esc(path.basename(f))}。這一頁只重新排版，內容沒有更動。</p><p>資料來源：${n[0]==="q"?"華藏淨宗弘化網、淨空老法師專集網 amtb.tw":"淨空老法師專集網 amtb.tw、book.bfnn.org"}。統計時點：${AT[n]}。頁面更新：2026-12-25。</p></footer>`))}
-fs.copyFileSync(path.join(SRC,Q,"v8/驗證報告.html"),path.join(OUT,"qa-books.html"));
+{const s=fs.readFileSync(path.join(SRC,Q,"v8/驗證報告.html"),"utf8");fs.writeFileSync(path.join(OUT,"qa-books.html"),s.includes('content="noindex"')?s:s.replace("<head>",'<head><meta name="robots" content="noindex">'))}
 for(const[a,b]of[["v3/第一段_指紋比對.csv","scripture-v3-files.csv"],["v2/新舊轉檔比對.csv","scripture-v2-changes.csv"]])fs.copyFileSync(path.join(SRC,S,a),path.join(OUT,b));
 fs.writeFileSync(path.join(OUT,"index.html"),page("經文來源與驗證報告",fs.readFileSync(path.join(__dirname,"reports-index.html"),"utf8")));
 console.log("完成",fs.readdirSync(OUT).length,"個檔案");

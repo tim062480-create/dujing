@@ -94,7 +94,7 @@ function vToday(m){const b=rcBook(),e=nextSec(b),due=recDue(),g=bookGot(b);
   if(last){const lb=bookOf(last),p=pr[last];l.appendChild(row("",`接著讀 ${lb.name}`,`第 ${p.n} ${rdU(lb)}${p.pos>0.01?`，讀到 ${Math.round(p.pos*100)}%`:""}`,"打開",()=>openEp(last,p.n)))}
   else l.appendChild(row("","還沒開始讀","到書架挑一本","去書架",()=>go("shelf")));
   m.appendChild(l);
-  if(g.all){const s=mkEl("section");s.append(mkEl("h2",null,b.name),mkEl("p","sub",`背熟一句畫一圈。已經記住 ${g.got}／${g.all} 句`),dots(b));m.appendChild(s)}}
+  if(g.all){const s=mkEl("section");s.append(mkEl("h2",null,b.name),mkEl("p","sub",`一圈是一段，背熟就畫紅。已經記住 ${g.got}／${g.all} 句`),dots(b));m.appendChild(s)}}
 function row(ic,t,sub,act,fn){const r=mkEl(fn?"button":"div","row");if(fn){r.type="button";r.onclick=fn}if(ic)r.appendChild(mkEl("i",ic));const x=mkEl("span","tx");x.append(mkEl("b",null,t));if(sub)x.append(mkEl("small",null,sub));r.append(x);if(act)r.append(mkEl("span","act",act));return r}
 const DOT={all:"都記住了",due:"該複習",some:"記住一部分",none:"還沒背"};
 function dots(b){const d=mkEl("div","dots");d.setAttribute("role","img");const c={};b.eps.forEach(e=>{const s=secSt(b,e);if(s==="na")return;c[s]=(c[s]||0)+1;d.appendChild(mkEl("i","dot "+s))});d.setAttribute("aria-label",Object.keys(DOT).filter(k=>c[k]).map(k=>`${DOT[k]} ${c[k]} 段`).join("、"));return d}
@@ -130,17 +130,26 @@ function vRecite(m){const b=rcBook(),g=bookGot(b),e=nextSec(b),due=recDue();
   const c=mkEl("section");c.append(mkEl("p","big",`記住 ${g.got}／${g.all} 句`),dots(b));const lg=mkEl("p","legend");Object.keys(DOT).forEach(k=>{const x=mkEl("span");x.append(mkEl("i","dot "+k),DOT[k]);lg.appendChild(x)});c.appendChild(lg);
   const bt=mkEl("div","bt");if(e)bt.appendChild(btn("main",g.got?`接著背第 ${e[0]} 段`:"從頭開始背",()=>rcSection(b.id,e[0])));if(due.length)bt.appendChild(btn("",`複習 ${due.length} 句`,rcReview));c.appendChild(bt);m.appendChild(c);
   m.appendChild(mkEl("h2",null,b.id==="hb"?"點一句經文開始背":"點一段開始背"));toc(m,b,x=>rcSection(b.id,x[0]),e&&e[0],true)}
+// 進站聲明：每台裝置只跳一次；設定的「說明與來源」一直看得到
+const HELLO="本網頁由個人製作，若有不周全之處，請諸位大德海涵，並歡迎提出建議。";
+function hello(){if(lsGet("dj_hello",0))return;const d=mkEl("dialog","fbd hello"),h=mkEl("h2",null,"歡迎使用"),bt=mkEl("div","bt");d.id="hello";h.id="helloT";d.setAttribute("aria-labelledby","helloT");
+  const ok=btn("main","開始使用",()=>d.close());ok.autofocus=true;bt.append(ok,btn("","提出建議",()=>{d.close();fb.open(false)}));d.append(h,mkEl("p",null,HELLO),bt);d.onclose=()=>{lsSet("dj_hello",1);d.remove()};document.body.append(d);d.showModal()}
+// 設定：一列一個項目，左邊名稱和一句說明，右邊操作。長的說明和來源都收在最下面的「說明與來源」
+function setRow(t,sub,ctl,tag){const r=mkEl(tag||"div","srow"),x=mkEl("span","st");x.append(mkEl("b",null,t));if(sub)x.append(mkEl("small",null,sub));r.append(x);if(ctl)r.append(ctl);return r}
+function setSec(m,t){const s=mkEl("section","sset");s.append(mkEl("h2",null,t));m.append(s);return s}
 function vSet(m){m.appendChild(mkEl("h1","pt","設定"));const p=rdPref();
-  const a=mkEl("section");a.appendChild(mkEl("h2",null,"帳號"));
-  if(signed){a.appendChild(mkEl("p",null,`已登入：${user.displayName||user.email||""}`));a.appendChild(mkEl("p","sub","進度、重點和問答紀錄會存到你的帳號，和家庭記帳本用同一個帳號。"));a.appendChild(btn("","登出",()=>{QA.reset();lsPut("dj_uid","guest");fbAuth.signOut()}))}
-  else{a.appendChild(mkEl("p","sub","不登入也可以用，資料只存在這支手機。用家庭記帳本的 Google 帳號登入，就會帶入之前的閱讀進度、重點和筆記。"));const b=btn("main","用 Google 登入",login);b.id="login";b.disabled=!fbAuth;a.append(b,Object.assign(mkEl("p","sub"),{id:"loginMsg"}))}m.appendChild(a);
-  const r=mkEl("section");r.appendChild(mkEl("h2",null,"背誦"));const c=mkEl("label","chk"),i=document.createElement("input");i.type="checkbox";i.checked=!!p.rcCue;i.onchange=()=>rdSet({rcCue:i.checked});c.append(i,"遮字時留下每句的第一個字");r.append(c,mkEl("p","sub","剛開始背的時候可以打開，背熟了再關掉。"));m.appendChild(r);
-  const f=mkEl("section");f.appendChild(mkEl("h2",null,"專注模式提醒"));f.appendChild(mkEl("p","sub","讀經超過這個時間，問你要不要打開手機的專注模式。iPhone 會執行同名的「捷徑」。"));
-  const g=mkEl("div","form"),l1=mkEl("label",null,"多久提醒"),s=document.createElement("select");[[0,"不提醒"],[5,"5 分鐘"],[10,"10 分鐘"],[15,"15 分鐘"],[20,"20 分鐘"],[30,"30 分鐘"]].forEach(([v,t])=>{const o=mkEl("option",null,t);o.value=v;o.selected=+(p.focusMin||0)===v;s.appendChild(o)});s.onchange=()=>rdSet({focusMin:+s.value});l1.appendChild(s);g.appendChild(l1);
-  [["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=p[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.appendChild(x);g.appendChild(l)});f.appendChild(g);m.appendChild(f);
-  QA.settings(m);
-  const pf=mkEl("section");pf.append(mkEl("h2",null,"經文來源與驗證報告"),mkEl("p","sub","經本從哪裡來、怎麼轉成文字、做過哪些核對，還有完整的驗證報告。"));const pa=mkEl("a","vlink","看來源與驗證報告");pa.id="proof";pa.href="reports/";pf.appendChild(pa);m.appendChild(pf);
-  const o=mkEl("section");o.appendChild(mkEl("h2",null,"其他"));const la=mkEl("a","vlink","打開家庭記帳本");la.href="/family-ledger/";o.append(mkEl("p","sub","背誦的聲音由手機或瀏覽器的語音辨識（Apple 或 Google）處理，這個網站不錄音、不儲存聲音。字體、字級和底色在閱讀畫面右上角的「Aa」調整。"),la);m.appendChild(o)}
+  const a=setSec(m,"帳號");
+  if(signed)a.append(setRow(`已登入：${user.displayName||user.email||""}`,"進度、重點和提問紀錄會存到你的帳號，和家庭記帳本用同一個。",btn("","登出",()=>{QA.reset();lsPut("dj_uid","guest");fbAuth.signOut()})));
+  else{const b=btn("main","用 Google 登入",login);b.id="login";b.disabled=!fbAuth;a.append(setRow("還沒登入","不登入也能用，資料只存在這台裝置。用家庭記帳本的帳號登入，會帶入之前的進度和重點。",b),Object.assign(mkEl("p","sub"),{id:"loginMsg"}))}
+  const r=setSec(m,"閱讀與背誦"),i=document.createElement("input");i.type="checkbox";i.checked=!!p.rcCue;i.onchange=()=>rdSet({rcCue:i.checked});r.append(setRow("背誦時留下每句第一個字","剛開始背可以打開，背熟了再關掉。",i,"label"));
+  const s=document.createElement("select");s.id="focusMin";s.setAttribute("aria-label","專注提醒");[[0,"不提醒"],[5,"5 分鐘"],[10,"10 分鐘"],[15,"15 分鐘"],[20,"20 分鐘"],[30,"30 分鐘"]].forEach(([v,t])=>{const o=mkEl("option",null,t);o.value=v;o.selected=+(p.focusMin||0)===v;s.appendChild(o)});
+  const g=mkEl("div","form sfocus");g.append(mkEl("p","sub","iPhone 會執行同名的「捷徑」，名稱要和手機裡的一樣。"));[["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=p[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.appendChild(x);g.appendChild(l)});
+  g.hidden=!+s.value;s.onchange=()=>{rdSet({focusMin:+s.value});g.hidden=!+s.value};   // 選了時間才需要填捷徑名稱
+  r.append(setRow("專注提醒","讀經超過多久，問你要不要打開手機的專注模式。",s,"label"),g,setRow("字體、字級和底色","打開一本書，按右上角的「Aa」調整。"));
+  QA.settings(setSec(m,"問答"),setRow);
+  const o=setSec(m,"說明與來源");o.append(setRow("本站聲明",HELLO,btn("","提出建議",()=>window.fb&&fb.open&&fb.open(false))));QA.about(o);
+  const go=(t,sub,h,id)=>{const l=setRow(t,sub,mkEl("span","act","打開"),"a");l.href=h;if(id)l.id=id;o.append(l)};
+  go("經文來源與驗證報告","經本和問答從哪裡來、怎麼轉成文字、做過哪些核對。","reports/","proof");go("家庭記帳本","同一個帳號的另一個網站。","/family-ledger/")}
 
 // ---- 登入與同步 ----
 async function login(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
@@ -166,7 +175,8 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
   $("brand").textContent=APP;document.title=APP+"｜讀經與語音背誦";initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
   try{const[a,q]=await Promise.all([fetch("books/index.json?v=1").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
-  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy(),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
+  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||!!$("hello"),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
+  hello();
   try{firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}
     fbAuth.getRedirectResult().catch(loginErr);fbAuth.onAuthStateChanged(onUser);if(view==="set")render()}catch(e){}
 })();
