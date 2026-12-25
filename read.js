@@ -117,8 +117,10 @@ function rdWholeSec(force){if(!rdCur||!rdCur.whole)return;const n=force?rdCur.n:
   const b=rdCur.b,i=rdCur.secs.indexOf(n);$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;$("rdTitle").dataset.n=n;
   $("rdChPrev").disabled=i<=0;$("rdChNext").disabled=i>=rdCur.secs.length-1}
 // ---- 閱讀畫面 ----
+// 明體選了才下載（iPhone 沒有內建）；黑體用每台裝置自己的，不用下載
+function rdFont(k){if(k!=="serif"||$("fSerif"))return;const l=mkEl("link");l.id="fSerif";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap";document.head.append(l)}
 let rdLook="";
-function rdApply(){const p=rdPref(),o=$("rdOver"),look=[p.size,p.lh,p.font2].join(),was=rdCur&&!o.hidden&&look!==rdLook?rdPos():null;rdLook=look;o.dataset.theme=p.theme;o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);o.dataset.font=p.font2||"kai";
+function rdApply(){const p=rdPref(),o=$("rdOver"),look=[p.size,p.lh,p.font2].join(),was=rdCur&&!o.hidden&&look!==rdLook?rdPos():null;rdLook=look;o.dataset.theme=p.theme;o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);o.dataset.font=p.font2||"kai";rdFont(p.font2);
   $("rdSizeV").textContent=p.size;{const br=p.bright||100;$("rdBright").value=br;$("rdBrightV").textContent=br+"%";$("rdDim").style.opacity=(100-br)/100}document.querySelectorAll("#rdThemes button").forEach(b=>b.classList.toggle("on",b.dataset.t===p.theme));
   document.querySelectorAll("#rdFonts button").forEach(b=>b.classList.toggle("on",b.dataset.f===(p.font2||"kai")));document.querySelectorAll("#rdLh button").forEach(b=>b.classList.toggle("on",+b.dataset.l===p.lh));rdReflow(was)}
 async function openEp(id,n){

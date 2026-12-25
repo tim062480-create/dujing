@@ -76,8 +76,8 @@ body.rdlock{overflow:hidden;position:fixed;left:0;right:0;width:100%}
 .rdover[data-theme=white]{--rdbg:#ffffff;--rdfg:#222;--rdmut:#6b6b6b;--rdbar:#f2f2f2}
 .rdover[data-theme=green]{--rdbg:#d9ead3;--rdfg:#2c3a2b;--rdmut:#4a5c47;--rdbar:#cbe0c3}
 .rdover[data-theme=night]{--rdbg:#16181b;--rdfg:#b9b3a8;--rdmut:#98928a;--rdbar:#22252a}
-.rdtext{max-width:680px;margin:0 auto;padding:calc(64px + env(safe-area-inset-top)) 22px calc(120px + env(safe-area-inset-bottom));font-size:var(--rdsize,19px);line-height:var(--rdlh,1.9);font-family:"Noto Sans TC","PingFang TC",sans-serif;letter-spacing:.03em}
-.rdover[data-font=serif] .rdtext{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.rdtext{max-width:680px;margin:0 auto;padding:calc(64px + env(safe-area-inset-top)) 22px calc(120px + env(safe-area-inset-bottom));font-size:var(--rdsize,19px);line-height:var(--rdlh,1.9);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.03em}
+.rdover[data-font=serif] .rdtext{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:500}
 .rdtext p{margin:0 0 .9em;text-indent:2em;text-align:justify}
 .rdtext p.rdverse{text-indent:0;text-align:left;padding-left:2em;margin:0 0 .35em;white-space:pre-wrap}
 .rdtext p.rdverse+p:not(.rdverse){margin-top:.9em}
@@ -217,7 +217,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rcscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 24px 0}.rcscroll::after{content:"";display:block;height:40vh}   /* 留白放在裡面，橫放時才縮得下去 */
 .rctext,.rcsrc,.rchelp,.rcfoot>*{max-width:640px;margin-left:auto;margin-right:auto}
 .rctext{font-size:calc(var(--rdsize)*1.12);line-height:var(--rdlh);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.rcover[data-font=serif] .rctext{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.rcover[data-font=serif] .rctext{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:500}
 .rctext p{margin:0 0 1em}.rctext i{font-style:normal}
 .rctext .rcscr{font-size:1.2em;margin-bottom:.55em}
 .rctext .rclab{font:14px/1.4 var(--ui);color:var(--rdmut);margin:0 0 2px}

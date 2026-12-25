@@ -83,7 +83,7 @@ function rcInit(){const o=$("rcOver");
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&rcMicOn())rcMicStop("已暫停，按「繼續」再背")});
 }
 async function rcOpen(q){
-  const p=rdPref(),o=$("rcOver");o.dataset.theme=p.theme;o.dataset.font=p.font2||"kai";o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);
+  const p=rdPref(),o=$("rcOver");o.dataset.theme=p.theme;o.dataset.font=p.font2||"kai";rdFont(p.font2);o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);
   $("rcTitle").textContent=q.title;const b=bookOf(q.id);$("rcSrc").textContent=q.id?`文字來源：${bookSrc(b)}`:"";
   rc={id:q.id,n:q.n,seg:q.seg||"",sents:[],ch:[],T:[],on:false,range:q.range||p.rcRange||"para",cue:q.cue!=null?q.cue:!!p.rcCue,review:!!q.review,sel:0};
   const tx=$("rcText"),cnt={},fr=document.createDocumentFragment();tx.innerHTML="";
