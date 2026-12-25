@@ -162,7 +162,7 @@ function vFind(m){m.append(btn("back","‹ 書架",()=>go("shelf")),mkEl("h1","p
   const f=mkEl("form","ffind"),i=document.createElement("input"),bar=mkEl("div","cats fcats"),out=mkEl("section","fout");i.type="search";i.id="fQ";i.value=fq;i.maxLength=40;i.placeholder="記得的一句或幾個字";i.setAttribute("aria-label","要找的字");i.enterKeyHint="search";
   const g=btn("main","搜尋",null);g.type="submit";g.onclick=null;f.append(i,g);bar.setAttribute("role","group");bar.setAttribute("aria-label","在哪裡找");
   const run=async()=>{const tok=++fTok,q=fStrip(fq);bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===fs)));out.textContent="";const w=mkEl("p","sub","");w.setAttribute("role","status");out.append(w);
-    if(!q){w.textContent=`在${FS[fs][1]}裡找。標點不用打；講經版本還不能找。`;return}if([...q].length<2){w.textContent="請至少打兩個字。";return}
+    if(!q){w.textContent=`在${FS[fs][1]}裡找。標點不用打；講經請到「問答」的「講經搜尋」找。`;return}if([...q].length<2){w.textContent="請至少打兩個字。";return}
     w.textContent=fs==="qa"&&!fIdx.qa1?"第一次找問答的書，要先下載文字…":"正在找…";let all=0,miss=0;
     for(const b of rdIdx.books.filter(b=>b.kind===fs)){let L;try{L=await fBook(b)}catch(e){miss++;continue}if(tok!==fTok)return;
       const H=[];L.forEach(r=>{const k=r.x.indexOf(q);if(k>=0)H.push([r,k])});if(!H.length)continue;all+=H.length;
@@ -172,7 +172,8 @@ function vFind(m){m.append(btn("back","‹ 書架",()=>go("shelf")),mkEl("h1","p
   Object.entries(FS).forEach(([k,[t]])=>{const x=btn("",t,()=>{fs=k;run()});x.dataset.k=k;bar.append(x)});
   f.onsubmit=e=>{e.preventDefault();fq=i.value.trim();i.blur();run()};m.append(f,bar,out);run()}
 // 從搜尋結果打開：停在那一句。這本書原本讀到的地方不變
-async function openHit(id,n,i,a,z){const had=(rdPref().prog||{})[id];rdPeek=had?id:"";await openEp(id,n);if(!rdCur||rdCur.id!==id)return;
+async function openHit(id,n,i,a,z,look){const had=(rdPref().prog||{})[id];rdPeek=had||look?id:"";   // look：從講經搜尋來的，沒讀過的書也不算開始讀
+  await openEp(id,n);if(!rdCur||rdCur.id!==id)return;
   const p=$("rdText").querySelector(`p[data-i="${rdCur.whole?rdCur.offs[n]+i:i}"]`);if(!p)return;rdHit(p,a,z);if(had)toast("只是打開看看，你原本讀到的地方不會變")}
 function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref().prog||{})[b.id],u=rdU(b),rcOk=canRc(b);
   m.appendChild(btn("back","‹ 書架",()=>go("shelf")));
