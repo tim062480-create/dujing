@@ -315,3 +315,4 @@ section>.card.card:not(.row){padding:11px 0;border:0;background:none;border-radi
 .off{margin:6px 0 14px}
 /* 原書封面 */
 .cover.pic{overflow:hidden;box-shadow:1px 2px 5px rgba(0,0,0,.28)}.cover.pic::after{content:none}.cover.pic img{display:block;width:100%;height:100%;object-fit:cover}
+#slogan{color:var(--muted);font:15px/1.4 var(--kai);white-space:nowrap}@media (max-width:339px){#slogan{font-size:13px}}

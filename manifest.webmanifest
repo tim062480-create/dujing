@@ -1,5 +1,5 @@
 {
- "name": "讀經",
+ "name": "讀經：讓善知識伴你處世待人",
  "short_name": "讀經",
  "description": "讀經與語音背誦",
  "lang": "zh-TW",
@@ -10,17 +10,17 @@
  "theme_color": "#1f4357",
  "icons": [
   {
-   "src": "icon-180.png",
+   "src": "icon-180.png?v=2",
    "sizes": "180x180",
    "type": "image/png"
   },
   {
-   "src": "icon-192.png",
+   "src": "icon-192.png?v=2",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-512.png?v=2",
    "sizes": "512x512",
    "type": "image/png"
   }

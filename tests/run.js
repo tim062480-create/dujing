@@ -16,7 +16,7 @@ for (const id of ["hb", "tsg", "wlsg", "sxg"]) { const a = JSON.parse(fs.readFil
     const p = await c.newPage(); p.setDefaultTimeout(8000); p.on("pageerror", e => errs.push(e.message)); return p };
   const pg = await mk({}), wait = ms => pg.waitForTimeout(ms), shot = async (m, p = pg) => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${m}.png` }) }, txt = s => pg.innerText(s);
   await pg.goto(BASE); await pg.waitForSelector(".hero"); await wait(500);
-  ok((await txt(".vert")).replace(/\n/g, "").includes("禍福無門，惟人自召") && (await txt(".heroside")).includes("第 8 段"), "第一次打開：直接給第一句經文，不用登入"); await shot("1-today");
+  ok((await txt(".vert")).replace(/\n/g, "").includes("禍福無門，惟人自召") && (await txt(".heroside")).includes("第 8 段"), "第一次打開：直接給第一句經文，不用登入"); await shot("1-today"); ok(await pg.title() === "讀經：讓善知識伴你處世待人" && await pg.isVisible("#slogan"), "網站名字");
   const wide = async m => ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), m + " 沒有超出畫面寬度"); await wide("今天");
   await pg.click("#tabs a[data-v=shelf]"); await wait(300); { const c = []; for (const k of ["orig", "talk", "qa"]) { await pg.click(`.cats [data-k=${k}]`); c.push((await pg.$$(".bk[data-id]")).length); ok(await pg.evaluate(() => document.documentElement.scrollHeight) < 1500, `書架「${k}」不用捲很遠`); await shot("2-shelf-" + k); await wide("書架 " + k) } ok(c.join() === "4,5,9" && (await pg.$$(".cats button")).length === 3, "書架分三類：經文 4、講經 5、問答 9"); ok(!(await txt("#main")).includes("加一篇"), "不能再新增自己的文字") } await pg.click(".cats [data-k=orig]"); await shot("2-shelf");
   await pg.click(".bk[data-id=hb]"); await wait(200); ok((await txt("#main")).includes("關於這部經") && (await pg.$$(".trow")).length === 134, "書本頁有介紹和 134 段目錄"); await shot("3-book");
