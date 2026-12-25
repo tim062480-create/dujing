@@ -142,7 +142,7 @@ function vShelf(m){const pr=rdPref().prog||{},all=rdIdx.books,kind=b=>b.kind||"t
 let swId=0;const swOn=()=>"serviceWorker" in navigator&&(location.protocol==="https:"||lsRaw("dj_sw")==="1");
 async function swSave(urls,cb){const r=await navigator.serviceWorker.ready,id=++swId+"_"+Date.now();return new Promise(ok=>{const f=e=>{const d=e.data||{};if(d.id!==id)return;if(cb)cb(d);if(d.done>=d.total){navigator.serviceWorker.removeEventListener("message",f);ok(d)}};navigator.serviceWorker.addEventListener("message",f);r.active.postMessage({save:urls,id})})}
 function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/"));
-    const d=await swSave([...new Set([location.pathname,...got,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=1`),BASE+"pinyin.json?v=1",...Object.keys(CIMG).map(coverUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
+    const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=1`),BASE+"pinyin.json?v=1",...Object.keys(CIMG).map(coverUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
   window.addEventListener("offline",()=>toast("沒有網路，看的是存在這台裝置的內容"))}
 // 書本頁：把整本存下來。經文原本會自動存好；講經一集一個檔案，要按了才下載
 const offUrls=b=>b.kind==="orig"?[`books/${b.id}.json?v=1`]:b.kind==="qa"?["books/qa.json?v=2","books/qa-more.json?v=1","books/qa-help.json?v=2"].concat(b.ep?["books/qa-talk.json?v=3"]:[]):b.eps.map(e=>`${BASE}${b.id}/${e[0]}.json?v=1`);
@@ -227,7 +227,7 @@ async function login(){const p=new firebase.auth.GoogleAuthProvider();p.setCusto
 function loginErr(e){const c=(e&&e.code)||"";if(!c||c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;const m=$("loginMsg");if(m)m.textContent=c==="auth/network-request-failed"?"網路連線有問題，請再試一次。":c==="auth/disallowed-useragent"?"這個 App 內建的瀏覽器不能用 Google 登入，請改用 Safari 或 Chrome 打開。":"登入失敗（"+c+"），請再試一次。"}
 async function onUser(u){
   if(myId!=="guest"&&(!u||u.uid!==myId))QA.reset();   // 換人用：前一個人的問答不留在畫面上，也不會送出去
-  if(!u){if(signed||myId!=="guest"){signed=false;user=null;prefsRef=null;curPrefs=null;prefsOk=false;myId="guest";lsPut("dj_uid","guest");recLoadLocal();my=lsGet("dj_my_guest",[]);mySync()}render();return}
+  if(!u){if(signed||myId!=="guest"){signed=false;user=null;prefsRef=null;curPrefs=null;prefsOk=false;myId="guest";lsPut("dj_uid","guest");recLoadLocal();my=lsGet("dj_my_guest",[]);mySync();render()}return}   // 本來就沒登入：畫面不用重畫
   const g={rec:lsGet("dj_rc_guest",{}),my:lsGet("dj_my_guest",[]),read:lsGet("fl_read_guest",null)};
   myId=u.uid;user=u;signed=true;lsPut("dj_uid",u.uid);curPrefs=null;prefsOk=false;prefsRef=DB.doc(`users/${myId}/prefs/ui`);recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();render();
   try{const[pf,rs,ms]=await Promise.all([prefsRef.get(),DB.collection(`users/${myId}/recite`).get(),DB.collection(`users/${myId}/mytexts`).get()]);if(myId!==u.uid)return;
@@ -241,12 +241,18 @@ async function onUser(u){
   }catch(e){toast("雲端資料暫時讀不到，先用這支手機裡的")}
   render()}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")Object.keys(recT).forEach(recPush)});
+// 經文出來以後，依序載入：登入元件（約 150 KB，三支照順序執行）→ 楷體（1 MB 以上）→ 背景存離線用的檔案。前一項太慢或載不到就不等，沒載到也能讀
+const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+const FB_JS=["app","auth","firestore"].map(x=>`https://www.gstatic.com/firebasejs/10.14.1/firebase-${x}-compat.js`);
+const fbLoad=()=>Promise.all(FB_JS.map(u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.async=false;s.onload=ok;s.onerror=no;document.head.append(s)})));
+// 楷體載好了（畫面上用到的字都到齊），或等了 12 秒
+const kaiReady=()=>Promise.race([sleep(12000),new Promise(ok=>{const l=kaiFont(),go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.fonts.ready.then(ok)));if(l.sheet)go();else{l.addEventListener("load",go);l.addEventListener("error",ok)}})]);
 (async()=>{
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
   try{const[a,q]=await Promise.all([fetch("books/index.json?v=1").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
   window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||!!$("hello"),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
-  hello();swInit();
-  try{firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}
+  hello();const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(swInit);
+  try{await fbGot;firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}
     fbAuth.getRedirectResult().catch(loginErr);fbAuth.onAuthStateChanged(onUser);if(view==="set")render()}catch(e){}
 })();
