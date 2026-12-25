@@ -96,7 +96,7 @@ async function rcOpen(q){
       else sp.dataset.s=Math.max(0,rc.sents.length-1);
       el.appendChild(sp)});rdGlyph(el,bid);fr.appendChild(el)});
   tx.appendChild(fr);
-  o.hidden=false;rdLockBody(true);$("rcHelp").hidden=true;$("rcScroll").scrollTop=0;$("rcReady").hidden=false;$("rcLive").hidden=true;
+  if(o.hidden)ovPush(rcClose);o.hidden=false;rdLockBody(true);$("rcHelp").hidden=true;$("rcScroll").scrollTop=0;$("rcReady").hidden=false;$("rcLive").hidden=true;
   $("rcSeg").hidden=!q.seg;$("rcSeg").querySelectorAll("button").forEach(x=>{const on=x.dataset.k===q.seg;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
   $("rcRange").hidden=rc.review;$("rcCue").checked=rc.cue;
   $("rcRange").querySelector("[data-r='para']").textContent=q.seg==="scr"?"這一節":"這一段落";
@@ -105,7 +105,7 @@ async function rcOpen(q){
   rcSay(rc.review?`今天複習 ${rc.sents.length} 句`:"點一句，選好從哪裡開始背");
   if(!rcPy)try{rcPyLoad(await(await fetch(BASE+"pinyin.json?v=1")).json())}catch(e){rcSay("讀音資料沒有載入，請檢查網路後重開這一頁")}
 }
-function rcClose(){if(!rc)return;rcStop(true);$("rcOver").hidden=true;$("rcText").innerHTML="";rc=null;if($("rdOver").hidden)rdLockBody(false);render()}
+function rcClose(){if(!rc)return;ovDone(rcClose);rcStop(true);$("rcOver").hidden=true;$("rcText").innerHTML="";rc=null;render();if($("rdOver").hidden)rdLockBody(false)}
 function rcPick(k,scroll){rc.sel=k;rcPaintPick();if(scroll)rcSee(rc.sents[k].el)}
 function rcSpan(){const s=rc.sents[rc.sel];if(!s)return[0,0];let b=rc.T.length;if(!rc.review){if(rc.range==="sent")b=s.b;else if(rc.range==="para")b=rc.sents.filter(x=>x.p===s.p).pop().b}return[s.a,b]}
 function rcPaintPick(){const[a,b]=rcSpan();rc.sents.forEach((s,i)=>{s.el.classList.toggle("sel",!rc.on&&i===rc.sel);s.el.classList.toggle("in",!rc.on&&s.a>=a&&s.b<=b)});
@@ -168,7 +168,7 @@ function rcMicNew(SR){
   if(!rcM||!rc||rc.done)return;const m=rcM,r=new SR();m.rec=r;m.base=rc.pos;m.skip=0;m.len=0;const t0=Date.now();
   // 服務不給用時換設定再試：先關掉連續聽，再改用手機預設的語言
   if((m.svc||0)<2)r.lang="zh-TW";r.interimResults=true;r.continuous=!m.svc;r.maxAlternatives=3;
-  r.onresult=e=>{if(rcM!==m||m.rec!==r)return;localStorage.removeItem("dj_nomic");m.last=Date.now();m.quiet=0;m.heard=true;m.fails=0;const cut=t=>{const H=rcClean(t);return m.skip?H.slice(m.skip).join(""):t};
+  r.onresult=e=>{if(rcM!==m||m.rec!==r)return;lsPut("dj_nomic",null);m.last=Date.now();m.quiet=0;m.heard=true;m.fails=0;const cut=t=>{const H=rcClean(t);return m.skip?H.slice(m.skip).join(""):t};
     let t="";const n=e.results.length;for(let i=0;i<n-1;i++)t+=e.results[i][0].transcript;
     // 最後一段有好幾種猜測：依序比對，哪個能往前就用哪個
     const L=e.results[n-1];for(let k=0;k<L.length;k++)if(rcHear(cut(t+L[k].transcript),m.base))break;

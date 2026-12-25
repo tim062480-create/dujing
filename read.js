@@ -13,10 +13,10 @@ function rdGlyph(p,bid){bid=bid||(rdCur&&rdCur.id);const gn=+(p.dataset.n||(rdCu
     const f=document.createDocumentFragment();v.split("□").forEach((x,k)=>{if(k){const g=mkEl("span","rdgl","□");g.style.backgroundImage=`url("${BASE}${bid}/${src}")`;g.title="原書字形（電子版缺字）";f.appendChild(g)}if(x)f.appendChild(document.createTextNode(x))});t.replaceWith(f)})}
 const rdVidLink=(id,cls,label)=>{if(!RD_VIDEO[id])return null;const a=mkEl("a",cls,label);a.href=RD_VIDEO[id];a.target="_blank";a.rel="noopener noreferrer";return a};
 const RD_THEMES=[["paper","米黃"],["white","白"],["green","護眼綠"],["night","夜間"]];
-const rdPref=()=>{const c=(curPrefs&&curPrefs.read)||{};let l={};try{l=JSON.parse(localStorage.getItem("fl_read_"+myId)||"{}")}catch(e){}
+const rdPref=()=>{const c=(curPrefs&&curPrefs.read)||{};let l={};try{l=JSON.parse(localStorage.getItem("fl_read_"+myId)||"{}")||{}}catch(e){}
   const prog={...(c.prog||{})};for(const k in (l.prog||{}))if(!prog[k]||(l.prog[k].ts||0)>(prog[k].ts||0))prog[k]=l.prog[k];
   return Object.assign({size:19,lh:1.9,theme:"paper",font:"serif"},l,c,{prog})};
-function rdFlush(){clearTimeout(rdSaveT);rdSaveT=null;const r=rdPref();try{localStorage.setItem("fl_read_"+myId,JSON.stringify(r))}catch(e){}if(prefsRef)prefsRef.set({read:r},{merge:true}).catch(()=>{})}
+function rdFlush(){clearTimeout(rdSaveT);rdSaveT=null;const r=rdPref();try{localStorage.setItem("fl_read_"+myId,JSON.stringify(r))}catch(e){}if(prefsRef&&prefsOk)prefsRef.set({read:r},{merge:true}).catch(()=>{})}   // 雲端設定還沒讀回來就不寫，免得用預設值蓋掉
 async function rdSet(patch){const r={...rdPref(),...patch};curPrefs={...(curPrefs||{}),read:r};try{localStorage.setItem("fl_read_"+myId,JSON.stringify(r))}catch(e){}clearTimeout(rdSaveT);rdSaveT=setTimeout(rdFlush,600)}
 const rdWan=n=>n>=10000?(n/10000).toFixed(1)+" 萬字":n+" 字";
 // 書本頁的介紹
@@ -47,8 +47,8 @@ function rdChLabel(b){$("rdRecite").hidden=!canRc(b);$("rdCtl").classList.toggle
 async function openWhole(b,id,n){
   const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok;
   if(rdCur&&rdCur.whole&&rdCur.id===id&&!o.hidden){rdJump(n,0,true);return}   // 已經打開這本：直接跳過去
-  o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;rdChLabel(b);
-  rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));
+  if(o.hidden)ovPush(closeEp);o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;rdChLabel(b);
+  rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let js=rdWholeCache[id];
   if(!js){try{js=await bookData(id)}catch(e){if(tok===rdOpenTok){tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這本書，請檢查網路後再試一次。"))}return}}
   if(tok!==rdOpenTok||o.hidden)return;
@@ -90,10 +90,11 @@ function rdApply(){const p=rdPref(),o=$("rdOver");o.dataset.theme=p.theme;o.styl
 async function openEp(id,n){
   const b0=rdIdx.books.find(x=>x.id===id),b={...b0,total:b0.total||Math.max(0,...b0.eps.map(e=>e[0]))};const o=$("rdOver"),tx=$("rdText");
   if(rdWhole(b))return openWhole(b,id,n);
-  rdOpenTok++;rdChLabel(b);
+  const tok=++rdOpenTok;rdChLabel(b);if(o.hidden)ovPush(closeEp);
   o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;
-  rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));
-  let j;try{if(b.kind==="qa")j=await QA.episode(n);else{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}}catch(e){tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
+  rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  let j;try{if(b.kind==="qa")j=await QA.episode(n);else{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}}catch(e){if(tok!==rdOpenTok||o.hidden)return;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
+  if(tok!==rdOpenTok||o.hidden)return;   // 等資料時已經關掉或改開別本
   rdCur={id,n,b};tx.innerHTML="";setTimeout(()=>rdVidLoad(id,n),0);
   const h=mkEl("header","rdhd");if(b.titled){h.classList.add("tl");h.append(mkEl("h1",null,j.t||`第 ${n} ${rdU(b)}`),mkEl("p",null,[b.name,`第 ${n} ${rdU(b)}`,((b.vols||RD_VOL)[j.vol])||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")))}else h.append(mkEl("h1",null,`第 ${n} 集`),mkEl("p",null,[b.name,j.date,j.place].filter(Boolean).join("・")));tx.appendChild(h);
   j.p.forEach((s,i)=>{const p=mkEl("p",(j.cls&&j.cls[i])||null,s);   // cls：偈頌 rdverse、小字 rdnote（只改樣式，不改字）
@@ -127,7 +128,7 @@ let rdScrollY=0;
 function rdLockBody(on){const b=document.body;
   if(on){if(b.classList.contains("rdlock"))return;rdScrollY=window.scrollY||0;b.classList.add("rdlock");b.style.top=(-rdScrollY)+"px"}
   else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";window.scrollTo(0,rdScrollY)}}
-function closeEp(){rdFocusExit();rdVidClose();$("rdVidAsk").hidden=true;rdFlush();$("rdOver").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox","rdFind"].forEach(k=>$(k).hidden=true);rdFindQ0="";rdFindFrom=null;rdShowMk(false);rdMk=null;rdLockBody(false);rdZoom(false);rdCur=null;rdOpenTok++;render()}
+function closeEp(){ovDone(closeEp);rdFocusExit();rdVidClose();$("rdVidAsk").hidden=true;rdFlush();$("rdOver").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox","rdFind"].forEach(k=>$(k).hidden=true);rdFindQ0="";rdFindFrom=null;rdShowMk(false);rdMk=null;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
 let rdKeep=0;
 // 使用者自己碰過畫面沒有。還沒碰之前的捲動（字型晚到、版面重排）不算，字型載好後再回到原本的位置
 let rdTouched=false,rdGoal=null;
@@ -179,9 +180,12 @@ function rdMkLocal(k){try{return JSON.parse(localStorage.getItem(`fl_rdm_${myId}
 const rdMkShift=(its,off)=>(its||[]).map(m=>({...m,p:m.p+off,pe:m.pe+off}));
 function rdMkLocalWhole(id,offs){const k=`fl_rdm_${myId}_${id}_all`;try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}
   let all=[];for(const n in offs)all=all.concat(rdMkShift(rdMkLocal(`${id}_${n}`),offs[n]));return all}
-async function rdMkLoad(k){const d=rdMkDoc(k);if(!d)return;try{const sn=await d.get();if(!rdMk||rdMk.key!==k)return;
+const rdMkWait=k=>`fl_rdw_${myId}_${k}`;   // 有這個記號：這支手機有還沒上傳的重點
+const rdMkUnion=(a,b)=>{const s=new Set(a.map(m=>m.id));return a.concat((b||[]).filter(m=>!s.has(m.id))).sort((x,y)=>x.p-y.p||x.s-y.s)};
+async function rdMkLoad(k){const d=rdMkDoc(k);if(!d)return;try{const sn=await d.get();if(!rdMk||rdMk.key!==k)return;rdMk.ok=true;
   let it=sn.exists?(sn.data().items||[]):null;
-  if(!it&&rdCur&&rdCur.whole&&k===`${rdCur.id}_all`){   // 還沒搬過：讀每一段舊的重點，合起來存成一份
+  if(it&&lsRaw(rdMkWait(k))){rdMk.items=rdMkUnion(it,rdMk.items);rdMkSave();rdPaint();return}   // 合起來再存，不蓋掉雲端的
+  if(!it&&rdCur&&rdCur.whole&&rdCur.b.kind!=="qa"&&k===`${rdCur.id}_all`){   // 還沒搬過：讀每一段舊的重點，合起來存成一份
     const offs=rdCur.offs,id=rdCur.id,ns=Object.keys(offs);let old=[];
     const got=await Promise.all(ns.map(n=>{const x=rdMkDoc(`${id}_${n}`);return x?x.get().then(v=>v.exists?rdMkShift(v.data().items,offs[n]):[]).catch(()=>[]):[]}));
     got.forEach(a=>{old=old.concat(a)});if(!rdMk||rdMk.key!==k)return;
@@ -189,7 +193,12 @@ async function rdMkLoad(k){const d=rdMkDoc(k);if(!d)return;try{const sn=await d.
     rdMk.items=it;rdMkSave();rdPaint();return}
   if(it){rdMk.items=it;try{localStorage.setItem(`fl_rdm_${myId}_${k}`,JSON.stringify(it))}catch(e){}rdPaint()}}catch(e){}}
 function rdMkSave(){if(!rdMk)return;const k=rdMk.key,it=rdMk.items;try{localStorage.setItem(`fl_rdm_${myId}_${k}`,JSON.stringify(it))}catch(e){}
-  const d=rdMkDoc(k);if(d)d.set({items:it,ts:Date.now()}).catch(()=>{toast&&toast("筆記先存在這支手機，連上網路後再開一次就會同步")})}
+  const d=rdMkDoc(k);if(d&&!rdMk.ok){lsPut(rdMkWait(k),"1");return}   // 還沒讀到雲端的重點，先存這支手機，下次讀到再合併
+  if(d)d.set({items:it,ts:Date.now()}).then(()=>lsPut(rdMkWait(k),null)).catch(()=>{lsPut(rdMkWait(k),"1");toast&&toast("筆記先存在這支手機，連上網路後再開一次就會同步")})}
+// 沒登入時標的重點和筆記，登入後併進帳號；存成功才刪掉訪客那份
+async function rdMkGuest(uid){let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith("fl_rdm_guest_"))}catch(e){}
+  for(const g of ks){if(myId!==uid)return;const k=g.slice(13),its=lsGet(g,[]);if(!its.length){lsPut(g,null);continue}
+    try{const d=DB.doc(`users/${uid}/readmarks/${k}`),sn=await d.get(),all=rdMkUnion(sn.exists?sn.data().items||[]:lsGet(`fl_rdm_${uid}_${k}`,[]),its);await d.set({items:all,ts:Date.now()});lsPut(`fl_rdm_${uid}_${k}`,JSON.stringify(all));lsPut(g,null)}catch(e){}}}
 // 把重點畫進段落（不改經文，只是包上 <mark>）
 function rdPaint(){if(!rdMk)return;const tx=$("rdText"),its=rdMk.items||[];
   tx.querySelectorAll("p[data-i]").forEach(p=>{const i=+p.dataset.i,t=rdMk.j.p[i]||"";

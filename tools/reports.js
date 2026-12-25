@@ -15,12 +15,13 @@ function md(t){const L=t.replace(/^\ufeff/,"").replace(/\r/g,"").split("\n"),o=[
     if(l.startsWith(">")){const b=[];while(i<L.length&&L[i].startsWith(">"))b.push(inl(L[i++].replace(/^>\s?/,"")));o.push(`<blockquote>${b.join("<br>")}</blockquote>`);continue}
     const b=[];do b.push(inl(L[i++]));while(i<L.length&&L[i].trim()&&!/^(#|\||>|```|-{3,}\s*$)/.test(L[i])&&!li.test(L[i]));o.push(`<p>${b.join("<br>")}</p>`)}
   return o.join("\n")}
-const page=(t,b)=>`<!doctype html>\n<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(t)}｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=7"></head>\n<body class="rep"><main id="main">\n${b}\n</main></body></html>\n`;
+const page=(t,b)=>`<!doctype html>\n<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(t)}｜讀經</title><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=8"></head>\n<body class="rep"><main id="main">\n${b}\n</main></body></html>\n`;
 // [輸出檔名, 來源, 標題]；PDF、CSV 和已經是網頁的直接複製
 const LIST=[["scripture-v1",`${S}/v1/經文驗證報告.md`,"經文驗證 v1"],["scripture-v2",`${S}/v2/經文驗證報告_v2.md`,"經文驗證 v2"],["scripture-v3",`${S}/v3/經文驗證報告_v3.md`,"經文驗證 v3"],["scripture-v5",`${S}/v5/經文驗證報告_v5.md`,"經文驗證 v5"],["scripture-v6",`${S}/v6/經文原本逐字驗證.txt`,"經文原本逐字驗證 v6"],
   ["qa-gemini",`${Q}/v9_抽查給Gemini/核實結果_第一冊.md`,"學佛答問第一冊抽查"],["qa-test100",`${Q}/v8/百題測試報告.md`,"學佛答問 100 題測試"],["qa-test30",`${Q}/v11/實測30題報告.md`,"學佛答問 30 題實測"],["qa-batch1",`${Q}/v12/第一批下載報告.md`,"其他問答來源下載"]];
+const AT={"scripture-v1":"2026-12-01","scripture-v2":"2026-12-01","scripture-v3":"2026-12-01","scripture-v5":"2026-12-04","scripture-v6":"2026-12-07","qa-gemini":"2026-12-25","qa-test100":"2026-12-24","qa-test30":"2026-12-24","qa-batch1":"2026-12-25"};
 fs.mkdirSync(OUT,{recursive:true});
-for(const[n,f,t]of LIST){const s=fs.readFileSync(path.join(SRC,f),"utf8");fs.writeFileSync(path.join(OUT,n+".html"),page(t,`<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>\n`+(f.endsWith(".md")?md(s):`<pre>${esc(s)}</pre>`)+`\n<footer class="src"><p>原始報告：${esc(path.basename(f))}。這一頁只重新排版，內容沒有更動。</p></footer>`))}
+for(const[n,f,t]of LIST){const s=fs.readFileSync(path.join(SRC,f),"utf8");fs.writeFileSync(path.join(OUT,n+".html"),page(t,`<p><a class="vlink" href="./">‹ 來源與驗證報告</a></p>\n`+(f.endsWith(".md")?md(s):`<pre>${esc(s)}</pre>`)+`\n<footer class="src"><p>原始報告：${esc(path.basename(f))}。這一頁只重新排版，內容沒有更動。</p><p>資料來源：${n[0]==="q"?"華藏淨宗弘化網、淨空老法師專集網 amtb.tw":"淨空老法師專集網 amtb.tw、book.bfnn.org"}。統計時點：${AT[n]}。頁面更新：2026-12-25。</p></footer>`))}
 fs.copyFileSync(path.join(SRC,Q,"v8/驗證報告.html"),path.join(OUT,"qa-books.html"));
 for(const[a,b]of[["v3/第一段_指紋比對.csv","scripture-v3-files.csv"],["v2/新舊轉檔比對.csv","scripture-v2-changes.csv"]])fs.copyFileSync(path.join(SRC,S,a),path.join(OUT,b));
 fs.writeFileSync(path.join(OUT,"index.html"),page("經文來源與驗證報告",fs.readFileSync(path.join(__dirname,"reports-index.html"),"utf8")));

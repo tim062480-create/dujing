@@ -279,3 +279,5 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .qhb{display:flex;align-items:center;gap:0 16px;flex:none}.qhb .qacct{margin:0}.qline{margin-bottom:6px}.qset .form{margin-top:4px}.qset #qaAbout{margin-top:8px}
 .qf .t .nt{font-size:16px;line-height:1.75;color:var(--muted)}.qf .t .yi{margin-top:1em}.yi::before,.rdyi::before{content:"譯";display:inline-block;text-indent:0;margin-right:8px;padding:0 5px;border:1px solid currentColor;font:400 13px/1.5 var(--kai);vertical-align:3px}
 .rdtext p.rdq{font-weight:700}.rdtext p.rdnt{text-indent:0;font-size:.85em;opacity:.75}
+.cats{display:flex;gap:8px;margin:18px 0 12px}.cats button{flex:1;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:19px/1 var(--kai);color:var(--muted)}.cats button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:700}@media (min-width:760px){.cats{max-width:460px}}
+.qlim{margin:10px 0 0}
