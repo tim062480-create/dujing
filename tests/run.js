@@ -5,8 +5,12 @@ let down = false; const srv = http.createServer((q, r) => { if (down) return q.s
 const errs = []; let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; process.exitCode = 1 } console.log((c ? "PASS " : "FAIL ") + m) };
 // 記憶間隔
 ok(JSON.stringify([R.rcGrade(null, true, 100, "a"), R.rcGrade([1, 101, 100, "a"], true, 100, "a"), R.rcGrade([1, 101, 100, "a"], true, 101, "a"), R.rcGrade([3, 101, 90, "a"], false, 101, "a"), R.rcGrade([7, 101, 90, "a"], true, 101, "a")].map(x => x.slice(0, 3))) === JSON.stringify([[1, 101, 100], [1, 101, 100], [2, 103, 101], [0, 102, 101], [7, 161, 101]]), "複習間隔：記住就拉長、同一天不重複升級、背不出來明天再背");
-// 合併檔和來源逐字相同
-for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) { const a = JSON.parse(fs.readFileSync(`${ROOT}/books/${id}.json`, "utf8")); ok(a.every(j => JSON.stringify(j) === JSON.stringify(JSON.parse(fs.readFileSync(`${LEDGER}/books/${id}/${j.n}.json`, "utf8")))), `${id} 經文和來源檔逐字相同（${a.length} 段）`) }
+// 書庫不是最新的（少了某本經文）就先說清楚，不要跑到一半才出錯
+for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) if (!fs.existsSync(`${LEDGER}/books/${id}/1.json`)) { console.log(`FAIL 書庫裡沒有 ${id}：請把 family-ledger 更新到最新版，或用 LEDGER 指到最新的那一份（現在是 ${LEDGER}）`); process.exit(1) }
+// 合併檔和來源逐字相同；每個字都有讀音，背誦才比對得出來（彙編只背經文，看標題）
+const PY = new Set(Object.values(JSON.parse(fs.readFileSync(`${LEDGER}/books/pinyin.json`, "utf8"))).join(""));
+for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) { const a = JSON.parse(fs.readFileSync(`${ROOT}/books/${id}.json`, "utf8")); ok(a.every(j => JSON.stringify(j) === JSON.stringify(JSON.parse(fs.readFileSync(`${LEDGER}/books/${id}/${j.n}.json`, "utf8")))), `${id} 經文和來源檔逐字相同（${a.length} 段）`);
+  const no = new Set(a.flatMap(j => [...(id === "hb" ? j.t : j.p.join(""))].filter(c => /[\u3400-\u9fff]/.test(c) && !PY.has(c)))); ok(!no.size, `${id} 每個字都有讀音${no.size ? "，缺：" + [...no].join("") : ""}`) }
 (async () => {
   await new Promise(r => srv.listen(PORT, r)); const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium" }).catch(() => chromium.launch());
   const mock = fs.readFileSync(LEDGER + "/tests/mock-firebase.js", "utf8");
@@ -88,6 +92,10 @@ for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) { const a = JSON.parse(fs.
     ok(await g.evaluate(() => { const h = document.querySelector("mark.hitm"), r = h.getBoundingClientRect(); return rdCur.id === "lf" && rdCur.n === 2 && h.textContent.startsWith("【問其故") && r.top >= 0 && r.top < innerHeight }), "點「第 2 集」打開講記，停在法師引的那句");
     await g.evaluate(() => closeEp()); await g.waitForFunction(() => rdCur && rdCur.id === "lfg"); await g.waitForTimeout(700); const y1 = await at(); ok(Math.abs(y1 - y0) < 60, `關掉講記，回到剛才那段原文（差 ${Math.round(y1 - y0)} px）`);
     await first.click(); await g.waitForFunction(() => rdCur && rdCur.id === "lf"); await g.waitForTimeout(500); await g.goBack(); await g.waitForFunction(() => rdCur && rdCur.id === "lfg"); await g.waitForTimeout(500); await g.goBack(); await g.waitForTimeout(400); ok(await g.evaluate(() => document.querySelector("#rdOver").hidden && !rdCur), "手機的返回：先回原文，再返回才離開") }
+  // 原文的異體字：書上是「衆」，語音辨識給的是「眾」，念對了要算對
+  { const g = await mk({}); await g.goto(BASE); await g.waitForSelector(".hero"); await g.evaluate(() => rcSection("lfg", 82)); await g.waitForFunction(() => rcPy && rc && rc.sents.length); await g.waitForTimeout(300);
+    await g.evaluate(() => rcPick(rc.sents.findIndex(s => s.el.textContent === "衆曰。"), true)); await g.click("#rcRange [data-r=sent]"); await g.click("#rcStart"); await g.waitForTimeout(200); await g.evaluate(() => __say("眾曰")); await g.waitForTimeout(500); await shot("32-lfg-recite", g);
+    ok((await g.innerText("#rcTip")).includes("2／2 字（100%）") && await g.evaluate(() => recLv("lfg", rc.sents[rc.sel].k) === 1), "背了凡四訓：書上的異體字，念對了算對、記得住") }
   // 搜尋全部經文
   { const g = await mk({}), go = async q => { await g.fill("#fQ", q); await g.press("#fQ", "Enter"); await g.waitForFunction(() => /找到|找不到|至少/.test(document.querySelector(".fout p").textContent)) }; await g.goto(BASE); await g.waitForSelector(".hero"); await g.evaluate(() => rdSet({ prog: { hb: { n: 100, pos: .5, ts: 1 } } })); await g.click("#tabs a[data-v=shelf]"); await g.click("#fGo"); await go("禍福無門惟人自召"); await shot("24-find", g);
     ok(await g.evaluate(() => { const t = document.querySelector(".fout").innerText; return t.includes("太上感應篇彙編") && t.includes("太上感應篇（原文）") && [...document.querySelectorAll(".fhit mark")].every(x => fStrip(x.textContent) === "禍福無門惟人自召") && document.querySelector(".fhit mark").textContent.includes("，") }), "搜尋經文：不打標點也找得到，照原文顯示");

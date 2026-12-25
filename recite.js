@@ -103,7 +103,7 @@ async function rcOpen(q){
   const k=q.start?Math.max(0,rc.sents.findIndex(q.start)):0;
   rcPick(k,k>0);if(rc.review)rc.ch.forEach((x,i)=>{x.className="c h"+(rcBreak(i)?" cue":"")});   // 複習：還沒開始就先遮起來
   rcSay(rc.review?`今天複習 ${rc.sents.length} 句`:"點一句，選好從哪裡開始背");
-  if(!rcPy)try{rcPyLoad(await(await fetch(BASE+"pinyin.json?v=1")).json())}catch(e){rcSay("讀音資料沒有載入，請檢查網路後重開這一頁")}
+  if(!rcPy)try{rcPyLoad(await(await fetch(BASE+"pinyin.json?v=2")).json())}catch(e){rcSay("讀音資料沒有載入，請檢查網路後重開這一頁")}
 }
 function rcClose(){if(!rc)return;ovDone(rcClose);rcStop(true);$("rcOver").hidden=true;$("rcText").innerHTML="";rc=null;render();if($("rdOver").hidden)rdLockBody(false)}
 function rcPick(k,scroll){rc.sel=k;rcPaintPick();if(scroll)rcSee(rc.sents[k].el)}
