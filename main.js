@@ -1,5 +1,5 @@
 // ---- 讀經：書架、今天、背誦、設定 ----
-const APP="讀經",SLOGAN="讓善知識伴你處世待人",UPDATED="2026-12-25",DATA_AT="2026-12-22",QA_AT="2026-12-25",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
+const APP="讀經",SLOGAN="讓善知識伴你處世待人",UPDATED="2026-12-25",DATA_AT="2026-12-25",QA_AT="2026-12-25",BASE="/family-ledger/books/";   // 講經版本和讀音表跟家庭記帳本共用同一份檔案
 const $=id=>document.getElementById(id);
 function mkEl(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
 function btn(cls,txt,fn){const b=mkEl("button",cls,txt);b.type="button";b.onclick=fn;return b}
@@ -73,7 +73,7 @@ function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),sam
   const f=mkEl("footer","src");f.append(mkEl("p",null,"經文來源："));const p=f.firstChild;[["淨空老法師專集網 amtb.tw","https://www.amtb.tw/"],["book.bfnn.org","https://book.bfnn.org/"],["華藏淨宗弘化網","https://www.hwadzan.com/"]].forEach(([t,u],i)=>{if(i)p.append("、");const a=mkEl("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";p.append(a)});
   {const q=rdIdx.books.filter(b=>b.kind==="qa").length,k=rdIdx.books.filter(b=>b.kind!=="my").length-q;f.append(mkEl("p",null,`收錄經文與講經 ${k} 部，統計到 ${DATA_AT}${q?`；學佛問答 ${q} 部，統計到 ${QA_AT}`:""}。頁面更新：${UPDATED}`))};m.appendChild(f)}
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
-const COVER={hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
+const COVER={lfg:"#6b4b36",hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={lfg:"了凡四訓",hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
 // 有原書封面的用原書（covers/，由 src/封面裁切.py 產生），其他維持線裝書
 const HW="https://www.hwadzan.com/archives/",FLIP="https://book.hwadzan.org/books/",CIMG={hb:["《太上感應篇註講證案彙編》","https://www1.amtb.tw/pdf/HZ28-018-01.pdf"],qe1:["《冥報記／幽冥問答錄白話註解》合刊",HW+"100923"],qa1:["《學佛答問（一）》",FLIP+"gdtr/"],qa2:["《學佛答問（二）》",FLIP+"cvyf/"],qa3:["《學佛答問（三）》",FLIP+"zyyl/"],qa4:["《學佛答問（四）》",FLIP+"zhln/"],qa5:["《學佛答問（五）》",FLIP+"cysl/"]};
 const coverUrl=id=>`covers/${id}.webp?v=${id==="hb"?2:1}`;
@@ -116,8 +116,8 @@ function tdRecite(m,big){const b=rcBook(),e=nextSec(b),due=recDue(),g=bookGot(b)
   if(!big&&e)l.appendChild(row("",g.got?"接著背":"背一句經文",`${b.name}，第 ${e[0]} 段`,"開始背",()=>rcSection(b.id,e[0])));
   if(l.children.length)m.appendChild(l)}
 // 讀新書：一列一本，左邊封面，右邊書名、一行簡介、標籤；點整列打開書本頁
-const TAGS={wls:["淨空法師","淨土"],gy:["淨空法師","因果"],dzg:["蔡禮旭老師","生活規範"],sx:["淨空法師","十善"],lf:["淨空法師","改造命運"],wlsg:["可背誦","淨土"],tsg:["可背誦","因果"],hb:["可背誦","註解與故事"],sxg:["可背誦","十善"],qat:["淨空老法師","現場答問"],qe1:["黎澍","因果"],qe2:["宏琳法師","念佛"],qe3:["淨空老法師","教育"]};
-const LEAD={wls:"《無量壽經》逐段講解，2010 年起講了 600 集。",gy:"每天早上半小時，講種善得善、造惡得惡的道理。",dzg:"從孝順父母、待人接物講起，輕鬆好入門。",sx:"講十善，學佛做人的根本。",lf:"袁了凡寫給兒子的四篇家訓：命運可以改變。",wlsg:"夏蓮居會集本，全部 48 品原文。",tsg:"「禍福無門，惟人自召」，全文只有一千多字。",hb:"逐句註解，加上古今的靈驗故事。",sxg:"佛在龍宮說十善業，附蕅益大師節要。",qat:"2000 到 2001 年現場問答，照錄音整理。",qe1:"黎澍口述在冥間當判官的見聞，附白話。",qe2:"居士問、法師答，談念佛和修行。",qe3:"談孩子的品德教育，一共 6 則。"};
+const TAGS={lfg:["可背誦","改造命運"],wls:["淨空法師","淨土"],gy:["淨空法師","因果"],dzg:["蔡禮旭老師","生活規範"],sx:["淨空法師","十善"],lf:["淨空法師","改造命運"],wlsg:["可背誦","淨土"],tsg:["可背誦","因果"],hb:["可背誦","註解與故事"],sxg:["可背誦","十善"],qat:["淨空老法師","現場答問"],qe1:["黎澍","因果"],qe2:["宏琳法師","念佛"],qe3:["淨空老法師","教育"]};
+const LEAD={lfg:"四篇家訓原文，每段都連到淨空法師的講解。",wls:"《無量壽經》逐段講解，2010 年起講了 600 集。",gy:"每天早上半小時，講種善得善、造惡得惡的道理。",dzg:"從孝順父母、待人接物講起，輕鬆好入門。",sx:"講十善，學佛做人的根本。",lf:"袁了凡寫給兒子的四篇家訓：命運可以改變。",wlsg:"夏蓮居會集本，全部 48 品原文。",tsg:"「禍福無門，惟人自召」，全文只有一千多字。",hb:"逐句註解，加上古今的靈驗故事。",sxg:"佛在龍宮說十善業，附蕅益大師節要。",qat:"2000 到 2001 年現場問答，照錄音整理。",qe1:"黎澍口述在冥間當判官的見聞，附白話。",qe2:"居士問、法師答，談念佛和修行。",qe3:"談孩子的品德教育，一共 6 則。"};
 const lead=b=>LEAD[b.id]||(b.kind==="qa"?`${b.vols?b.vols.map(v=>v.replace(/^.*、/,"").replace(/篇$/,"")).slice(0,4).join("、")+"等問答":"一問一答"}。`:intro(b));
 function bookCard(b){const c=btn("card","",()=>go("book/"+b.id)),t=mkEl("span","cardt"),g=mkEl("span","tags");c.dataset.id=b.id;
   [bookLen(b),...(TAGS[b.id]||[b.author])].forEach((x,i)=>g.append(mkEl("i",i?null:"on",x)));t.append(mkEl("b",null,b.name),mkEl("span","cardi",lead(b)),g);c.append(cover(b),t);return c}
@@ -138,7 +138,7 @@ function vShelf(m){const pr=rdPref().prog||{},all=rdIdx.books,kind=b=>b.kind||"t
   const draw=()=>{const c=cs.find(x=>x[0]===cur);bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===cur)));box.textContent="";box.appendChild(mkEl("p","sub",c[2]));const g=mkEl("div","shelf");
     all.filter(b=>kind(b)===cur).forEach(b=>{const p=pr[b.id],u=rdU(b),a=btn("bk","",()=>go("book/"+b.id));a.dataset.id=b.id;const gt=canRc(b)?bookGot(b).got:0;a.append(cover(b),mkEl("b",null,b.name),mkEl("small",null,gt?`記住 ${gt} 句`:p?`讀到第 ${p.n} ${u}`:`${b.total} ${u}`));g.appendChild(a)});box.appendChild(g)};
   cs.forEach(([k,t])=>{const x=btn("",t,()=>{cur=k;lsPut("dj_shelf",k);draw()});x.dataset.k=k;bar.appendChild(x)});m.append(bar,box);draw()}
-// ---- 沒有網路也能讀 ----  sw.js 把看過的存在這台裝置；網頁打開後先存好 4 部經文和讀音
+// ---- 沒有網路也能讀 ----  sw.js 把看過的存在這台裝置；網頁打開後先存好 5 部經文和讀音
 let swId=0;const swOn=()=>"serviceWorker" in navigator&&(location.protocol==="https:"||lsRaw("dj_sw")==="1");
 async function swSave(urls,cb){const r=await navigator.serviceWorker.ready,id=++swId+"_"+Date.now();return new Promise(ok=>{const f=e=>{const d=e.data||{};if(d.id!==id)return;if(cb)cb(d);if(d.done>=d.total){navigator.serviceWorker.removeEventListener("message",f);ok(d)}};navigator.serviceWorker.addEventListener("message",f);r.active.postMessage({save:urls,id})})}
 function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/"));
@@ -152,7 +152,7 @@ function offRow(b){if(!swOn()||b.kind==="my")return null;const k="dj_off_"+b.id,
   t.setAttribute("role","status");w.append(x,t);return w}
 
 // ---- 搜尋全部經文 ----  標點和空白不計，照原文顯示；資料第一次用到才下載
-const FS={orig:["經文","經文原本 4 部"],qa:["問答的書","學佛問答的書和現場逐字稿"]};let fq="",fs="orig",fTok=0;const fIdx={};
+const FS={orig:["經文","經文原本 5 部"],qa:["問答的書","學佛問答的書和現場逐字稿"]};let fq="",fs="orig",fTok=0;const fIdx={};
 const fStrip=t=>t.replace(/[^\p{L}\p{N}□]/gu,"");
 async function fBook(b){if(fIdx[b.id])return fIdx[b.id];let js;if(b.ep){js=[];for(let n=1;n<=b.total;n++)js.push({n,p:(await QA.episode(n)).p})}else js=await bookData(b.id);
   const out=[];js.forEach((j,k)=>{const e=b.eps[k]||[];j.p.forEach((t,i)=>out.push({n:j.n||e[0],i,t,x:fStrip(t),h:b.ep?"":j.t||e[1]||""}))});return fIdx[b.id]=out}
@@ -173,7 +173,7 @@ function vFind(m){m.append(btn("back","‹ 書架",()=>go("shelf")),mkEl("h1","p
   f.onsubmit=e=>{e.preventDefault();fq=i.value.trim();i.blur();run()};m.append(f,bar,out);run()}
 // 從搜尋結果打開：停在那一句。這本書原本讀到的地方不變
 async function openHit(id,n,i,a,z){const had=(rdPref().prog||{})[id];rdPeek=had?id:"";await openEp(id,n);if(!rdCur||rdCur.id!==id)return;
-  const p=$("rdText").querySelector(`p[data-i="${rdCur.whole?rdCur.offs[n]+i:i}"]`);if(!p)return;rdHit(p,a,z);if(had)toast("從搜尋打開，你原本讀到的地方不會變")}
+  const p=$("rdText").querySelector(`p[data-i="${rdCur.whole?rdCur.offs[n]+i:i}"]`);if(!p)return;rdHit(p,a,z);if(had)toast("只是打開看看，你原本讀到的地方不會變")}
 function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref().prog||{})[b.id],u=rdU(b),rcOk=canRc(b);
   m.appendChild(btn("back","‹ 書架",()=>go("shelf")));
   const h=mkEl("section","bookhd"),t=mkEl("div");t.append(mkEl("h1",null,b.name),mkEl("p","sub",b.kind==="my"?"自己加的文字":`${b.role||"主講"}：${b.author}。共 ${b.total} ${u}`));
@@ -243,7 +243,7 @@ async function onUser(u){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")Object.keys(recT).forEach(recPush)});
 (async()=>{
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
-  try{const[a,q]=await Promise.all([fetch("books/index.json?v=1").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
+  try{const[a,q]=await Promise.all([fetch("books/index.json?v=2").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
   window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||!!$("hello"),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   hello();swInit();

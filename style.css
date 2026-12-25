@@ -85,6 +85,8 @@ body.rdlock{overflow:hidden;position:fixed;left:0;right:0;width:100%}
 .rdtext .rdhd{text-align:center;margin:0 0 1.6em}
 .rdtext .rdhd h1{font-size:1.35em;margin:0 0 .3em;letter-spacing:.1em}
 .rdtext .rdhd p{text-indent:0;text-align:center;font-size:.72em;color:var(--rdmut);margin:0}
+.rdtext .rdtalk{text-indent:0;margin:.4em 0 0;font-size:.8em;color:var(--rdmut)}
+.rdtalk button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:1em;padding:.3em .9em;margin:0 .3em .3em 0;cursor:pointer}
 .rdtext .rdload,.rdtext .rdsrc{text-indent:0;text-align:center;color:var(--rdmut);font-size:.75em}
 .rdnav{display:flex;gap:12px;margin:2em 0 1em}.rdnav button{flex:1;padding:12px;font-size:16px}
 .rdover[data-theme=night] .rdnav button.ghost{background:#2a2d33;color:#ccc}

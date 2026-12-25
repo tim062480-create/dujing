@@ -1,5 +1,6 @@
 // ---- 閱讀畫面（由家庭記帳本的 read.js 移過來；書架和書本頁在 main.js）----
 // 經文文字在 books/（由下載的 PDF 轉出，只調整換行，不改任何字）；閱讀進度與版面設定存在 prefs/ui.read
+let rdBackTo="";   // 從原文點「法師講解」打開講記：關掉講記時回到這本原文
 let rdPeek="";   // 從搜尋結果打開的書：先不記讀到哪裡
 let rdCur=null,rdBar=true,rdSaveT=null,rdRestoring=false;
 // 每本書的講經影片（YouTube 播放清單）
@@ -38,12 +39,16 @@ const RD_INTRO={
        "這套是蔡禮旭老師 2005 年在台南「幸福人生講座」的課程。從「人生最難的不是奮鬥，而是抉擇」談起，提醒家長教孩子不能只看分數，做人做事的態度、孝心與責任心，才是一生幸福的根本；也舉企業找不到人才的例子，說明誠實、謙虛、有責任感的人才真正受用。講課輕鬆、常和台下互動，很適合入門。"],
   sx:["《十善業道經》講的是「十善」：身不殺生、不偷盜、不邪淫；口不妄語、不兩舌、不惡口、不綺語；意不貪、不瞋、不痴，是學佛做人的根本。",
       "淨空法師 2000 年在新加坡講完《感應篇》後，隔天接著開講這部經。重點是「放下自私自利」，把心量打開、為大眾服務；並勸人樂於布施、財富要流通，不要囤積。法師也說社會安定、世界和平要靠教育，釋迦牟尼佛就是一生義務教學的老師。"],
+  lfg:["《了凡四訓》原文，不含講解：立命之學、改過之法、積善之方、謙德之效四篇。專集網的版本依據民國二十一年蘇州弘化社印行、經印光法師鑑定的木刻版。",
+       "分段參考維基文庫的段落，字一個都沒改。每段下面有「法師講解」，點了會打開淨空法師 2001 年《了凡四訓》講記裡講這段的那一集，停在法師引這句原文的地方。"],
   lf:["《了凡四訓》是明朝袁了凡（名黃，字坤儀，江南吳江人，生於 1535 年）寫給兒子的四篇家訓：立命之學、改過之法、積善之方、謙德之效，用自己的一生說明「命運可以改變」。",
       "了凡先生十五歲遇到孔先生替他算命，往後的考試、做官、壽命一一應驗，他便認定命中注定；後來遇到雲谷禪師，才明白「命由我作，福自己求」，從此斷惡修善，命運跟著改變。淨空法師說這是他二十六歲剛接觸佛法時讀的第一本書，影響了他一生。2001 年應鳳凰衛視邀請在中國深圳講述。"]
 };
 // 文字是從哪個檔案抓的：整本書一個檔案，或每集一個 PDF（專集網下載時才產生）
-const RD_SRC={hb:"https://www1.amtb.tw/pdf/HZ28-018-01.pdf",wlsg:"https://www.amtb.tw/pdf/02wlsg_word.pdf",sxg:"https://www.amtb.tw/pdf/19-14g_word.pdf",tsg:"https://book.bfnn.org/books/0477.htm",qa1:"https://book.hwadzan.org/books/gdtr/",qa2:"https://book.hwadzan.org/books/cvyf/",qa3:"https://book.hwadzan.org/books/zyyl/",qa4:"https://book.hwadzan.org/books/zhln/",qa5:"https://book.hwadzan.org/books/cysl/",qe1:"https://book.hwadzan.org/books/cfxy/",qe2:"https://www.amtb.tw/pdf/eb59-20-01.pdf",qe3:"https://www.amtb.tw/pdf/21-236jiangji.pdf"};
+const RD_SRC={lfg:"https://www.amtb.tw/pdf/19-16g_word.pdf",hb:"https://www1.amtb.tw/pdf/HZ28-018-01.pdf",wlsg:"https://www.amtb.tw/pdf/02wlsg_word.pdf",sxg:"https://www.amtb.tw/pdf/19-14g_word.pdf",tsg:"https://book.bfnn.org/books/0477.htm",qa1:"https://book.hwadzan.org/books/gdtr/",qa2:"https://book.hwadzan.org/books/cvyf/",qa3:"https://book.hwadzan.org/books/zyyl/",qa4:"https://book.hwadzan.org/books/zhln/",qa5:"https://book.hwadzan.org/books/cysl/",qe1:"https://book.hwadzan.org/books/cfxy/",qe2:"https://www.amtb.tw/pdf/eb59-20-01.pdf",qe3:"https://www.amtb.tw/pdf/21-236jiangji.pdf"};
 const rdEpSrc=(b,n)=>/^\d\d-\d{3}$/.test(b.code||"")?`https://ft.amtb.tw/ft.php?sn=${b.code}-${String(n).padStart(4,"0")}&docstype=pdf`:"";
+// 經文原本對照講記：talk 是 [集, 從第幾段, 到第幾段, 引文起字, 迄字]（由 make_lfg.py 產生）；點了打開那一集，停在法師引這句原文的地方
+function rdTalkLine(tid,talk){const p=mkEl("p","rdtalk","法師講解：");talk.forEach(([ep,a,z,s,e])=>{const x=mkEl("button",null,`第 ${ep} 集`);x.type="button";x.onclick=ev=>{ev.stopPropagation();rdFlush();rdBackTo=rdCur.id;openHit(tid,ep,a,s||0,e||0)};p.appendChild(x)});return p}
 function rdSrcLine(t,u){const p=mkEl("p","rdsrc",t);if(u){const a=mkEl("a",null,"對照原檔");a.href=u;a.target="_blank";a.rel="noopener";p.append("　",a)}return p}
 // ---- 經文原本：整本書連成一篇，從頭一路往下讀；目錄點一段就跳到那裡 ----
 const rdWhole=b=>!!b&&(b.kind==="orig"||b.kind==="my"||b.kind==="qa"&&!b.ep);
@@ -60,9 +65,10 @@ async function openWhole(b,id,n){
   tx.innerHTML="";const flat={p:[],cls:[]},offs={},secs=[];
   js.forEach((j,k)=>{const sn=j.n||b.eps[k][0];offs[sn]=flat.p.length;secs.push(sn);
     const sec=mkEl("section","rdsec far"),box=mkEl("div"),h=mkEl("header","rdhd tl rdsech");sec.append(box);h.id="rdS"+sn;h.dataset.n=sn;
-    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
+    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.sub||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
     j.p.forEach((s,i)=>{const g=flat.p.length;flat.p.push(s);flat.cls.push((j.cls&&j.cls[i])||null);
-      const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)})});
+      const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)});
+    if(b.talkOf&&j.talk&&j.talk.length)box.appendChild(rdTalkLine(b.talkOf,j.talk))});
   const end=mkEl("p","rdend","— 全書完 —");tx.appendChild(end);
   tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));
   rdCur={id,n,b,whole:true,offs,secs,j:flat};rdRate=[0,0];rdEst();
@@ -78,7 +84,7 @@ const rdSecs=()=>$("rdText").getElementsByClassName("rdsec"),rdSecEl=n=>{const h
 let rdRate=[0,0],rdIdleT=null;   // 已打開的段：[實際高度合計, 估計高度合計]，用來校正估計
 function rdEst(){const tx=$("rdText"),p=rdPref(),cs=getComputedStyle(tx),W=tx.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),em=p.size,k=rdRate[1]>0?rdRate[0]/rdRate[1]:1;
   for(const s of rdSecs()){if(!s._e||s._e.w!==W||s._e.em!==em||s._e.lh!==p.lh){let h=em*(3+1.6+1.725+.72*p.lh);
-      s.querySelectorAll("p[data-i]").forEach(x=>{const n=x.textContent.length,v=x.classList.contains("rdverse"),t=x.classList.contains("rdnote")?.78:1,per=Math.max(1,Math.floor((v?W-2*em:W)/(em*t*1.03)));h+=Math.ceil((n+(v?0:2))/per)*em*t*p.lh+em*(v?.35:.9)});s._e={w:W,em,lh:p.lh,h}}
+      s.querySelectorAll("p[data-i]").forEach(x=>{const n=x.textContent.length,v=x.classList.contains("rdverse"),t=x.classList.contains("rdnote")?.78:1,per=Math.max(1,Math.floor((v?W-2*em:W)/(em*t*1.03)));h+=Math.ceil((n+(v?0:2))/per)*em*t*p.lh+em*(v?.35:.9)});if(s.querySelector(".rdtalk"))h+=em*2.4;s._e={w:W,em,lh:p.lh,h}}
     if(s.classList.contains("far"))s.style.height=Math.round(s._e.h*k)+"px"}}
 function rdOpenSec(s){if(!s||!s.classList.contains("far"))return false;s.classList.remove("far");s.style.height="";return true}
 // 打開畫面附近的段；上面的段高度變了就把捲動位置補回來，正在看的字不會跳
@@ -156,7 +162,7 @@ let rdScrollY=0;
 function rdLockBody(on){const b=document.body;
   if(on){if(b.classList.contains("rdlock"))return;rdScrollY=window.scrollY||0;b.classList.add("rdlock");b.style.top=(-rdScrollY)+"px"}
   else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";window.scrollTo(0,rdScrollY)}}
-function closeEp(){rdPeek="";ovDone(closeEp);rdFocusExit();rdVidClose();$("rdVidAsk").hidden=true;rdFlush();$("rdOver").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox","rdFind"].forEach(k=>$(k).hidden=true);rdFindQ0="";rdFindFrom=null;rdShowMk(false);rdMk=null;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
+function closeEp(){rdPeek="";if(rdBackTo){const id=rdBackTo,p=(rdPref().prog||{})[id];rdBackTo="";if(!(rdCur&&rdCur.id===id)&&bookOf(id)){rdFlush();if(!ov.includes(closeEp))ovPush(closeEp);openEp(id,p?p.n:1);return}}ovDone(closeEp);rdFocusExit();rdVidClose();$("rdVidAsk").hidden=true;rdFlush();$("rdOver").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox","rdFind"].forEach(k=>$(k).hidden=true);rdFindQ0="";rdFindFrom=null;rdShowMk(false);rdMk=null;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
 let rdKeep=0;
 // 使用者自己碰過畫面沒有。還沒碰之前的捲動（字型晚到、版面重排）不算，字型載好後再回到原本的位置
 let rdTouched=false,rdGoal=null;
