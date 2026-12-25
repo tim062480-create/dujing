@@ -22,12 +22,12 @@ const TG=(()=>{
     const last=IDS.filter(id=>has(id)&&seen(id)).sort((x,y)=>(seen(y).ts||0)-(seen(x).ts||0))[0];
     if(last){const s=mkEl("section","rows");s.append(row("",`接著看 ${bookOf(last).name}`,where(seen(last)),"打開",()=>go("ting/"+last)));m.append(s)}
     const grid=(ids,note,fn)=>{const g=mkEl("div","shelf");ids.forEach(id=>{const b=bookOf(id);if(!b)return;const a=btn("bk","",()=>fn(b));a.dataset.id=id;a.append(cover(b),mkEl("b",null,b.name),mkEl("small",null,note(b)));g.append(a)});return g};
-    const s1=mkEl("section"),s2=mkEl("section");s1.append(mkEl("h2",null,"講經影片"),mkEl("p","sub","每一集都有影片和聲音，會記住看到哪裡。"),grid(IDS,b=>seen(b.id)?`看到第 ${seen(b.id).n} 集`:`${b.author}，${b.total} 集`,b=>go("ting/"+b.id)));
+    const s1=mkEl("section"),s2=mkEl("section");s1.append(mkEl("h2",null,"講經影片"),mkEl("p","sub","每一集都有影片和聲音，會記住看到哪裡。"),grid(IDS,b=>seen(b.id)?`看到第 ${seen(b.id).n} 集`:`${b.total} 集`,b=>go("ting/"+b.id)));
     s2.append(mkEl("h2",null,"老法師讀誦"),mkEl("p","sub","打開經文，按下面的「聽老法師讀誦」，念到哪一句就標到哪一句。"),grid(ORIG,()=>"影片和經文對照",b=>openEp(b.id,((rdPref().prog||{})[b.id]||{n:b.eps[0][0]}).n)));m.append(s1,s2)}
   function series(m,b){load();const h=mkEl("section"),host=mkEl("div","tghost"),nav=mkEl("div","bt"),st=mkEl("p","sub"),p=seen(b.id);st.setAttribute("role","status");
     const goB=btn("main","",()=>{const s=seen(b.id);play(b,s?s.n:1,s?s.t:0)}),prev=btn("","‹ 上一集",()=>play(b,cur.n-1)),next=btn("","下一集 ›",()=>play(b,cur.n+1));goB.id="tgGo";prev.id="tgPrev";next.id="tgNext";nav.append(prev,next);
-    m.append(btn("back","‹ 聽經",()=>go("ting")));h.append(mkEl("h1","pt",b.name),mkEl("p","sub",`主講：${b.author}。共 ${b.total} 集`),host,goB,nav,st);m.append(h,mkEl("h2",null,"選一集"));
-    toc(m,b,e=>{const s=seen(b.id);if(cur&&cur.n===e[0])return host.scrollIntoView({block:"center"});play(b,e[0],!cur&&s&&s.n===e[0]?s.t:0)},p&&p.n,false);const s=mkEl("p","sub from"),a=mkEl("a",null,"到 YouTube 看播放清單");a.href="https://www.youtube.com/playlist?list="+LIST[b.id];a.target="_blank";a.rel="noopener noreferrer";s.append("影片來源：YouTube 播放清單（2026-12-25 核對集數和長度）。要有網路才能看。",a);m.append(s);
+    m.append(btn("back","‹ 聽經",()=>go("ting")),mkEl("h1","pt",b.name));h.append(mkEl("p","sub",`主講：${b.author}。共 ${b.total} 集`),host,goB,nav,st);m.append(h,mkEl("h2",null,"選一集"));
+    toc(tocBox(m),b,e=>{const s=seen(b.id);if(cur&&cur.n===e[0])return host.scrollIntoView({block:"center"});play(b,e[0],!cur&&s&&s.n===e[0]?s.t:0)},p&&p.n,false);const s=mkEl("p","sub from"),a=mkEl("a",null,"到 YouTube 看播放清單");a.href="https://www.youtube.com/playlist?list="+LIST[b.id];a.target="_blank";a.rel="noopener noreferrer";s.append("影片來源：YouTube 播放清單（2026-12-25 核對集數和長度）。要有網路才能看。",a);m.append(s);
     ui={b,m,host,go:goB,nav,prev,next,st,k:p&&p.n};paint()}
   const leave=()=>{if(cur)VP.close();ui=null};
   addEventListener("pagehide",()=>{if(cur){save();rdFlush()}});

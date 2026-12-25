@@ -85,7 +85,7 @@ function rcInit(){const o=$("rcOver");
 }
 async function rcOpen(q){
   const p=rdPref(),o=$("rcOver");o.dataset.theme=p.theme;o.dataset.font=p.font2||"kai";rdFont(p.font2);o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);
-  $("rcTitle").textContent=q.title;const b=bookOf(q.id);$("rcSrc").textContent=q.id?`文字來源：${bookSrc(b)}`:"";
+  $("rcTitle").textContent=q.title;const b=bookOf(q.id);
   rc={id:q.id,n:q.n,seg:q.seg||"",sents:[],ch:[],T:[],on:false,range:q.range||p.rcRange||"para",cue:q.cue!=null?q.cue:!!p.rcCue,review:!!q.review,sel:0};
   const tx=$("rcText"),cnt={},fr=document.createDocumentFragment();tx.innerHTML="";
   q.paras.forEach((pa,pi)=>{const bid=pa.id||q.id,ck=bid+"/"+pa.n;if(pa.k0!=null)cnt[ck]=pa.k0;if(cnt[ck]==null)cnt[ck]=0;
@@ -104,7 +104,7 @@ async function rcOpen(q){
   const k=q.start?Math.max(0,rc.sents.findIndex(q.start)):0;
   rcPick(k,k>0);if(rc.review)rc.ch.forEach((x,i)=>{x.className="c h"+(rcBreak(i)?" cue":"")});   // 複習：還沒開始就先遮起來
   rcSay(rc.review?`今天複習 ${rc.sents.length} 句`:"點一句，選好從哪裡開始背");
-  if(!rcPy)try{rcPyLoad(await(await fetch(BASE+"pinyin.json?v=2")).json())}catch(e){rcSay("讀音資料沒有載入，請檢查網路後重開這一頁")}
+  if(!rcPy)try{rcPyLoad(await(await fetch(BASE+"pinyin.json?v=3")).json())}catch(e){rcSay("讀音資料沒有載入，請檢查網路後重開這一頁")}
 }
 function rcClose(){if(!rc)return;ovDone(rcClose);rcStop(true);$("rcOver").hidden=true;$("rcText").innerHTML="";rc=null;render();if($("rdOver").hidden)rdLockBody(false)}
 function rcPick(k,scroll){rc.sel=k;rcPaintPick();if(scroll)rcSee(rc.sents[k].el)}
