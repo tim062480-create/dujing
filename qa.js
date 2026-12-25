@@ -35,12 +35,12 @@ const QA=(()=>{
   const JK="淨空老法師",WHO={jk:["只看淨空老和尚","其他人回答的不會出現在「問答」的搜尋和目錄裡，書架上仍可閱讀。"],all:["其他人回答的也看","每則都會寫明是誰回答的。"]};let who="jk";
   const allow=i=>who==="all"||BY.get(i).by===JK;
   // 讀目前的選擇；有改變就重畫已經列出的結果和目錄
-  function sync(){const p=rdPref(),v=VIEWS[p.qaView]?p.qaView:"both",w=WHO[p.qaWho]?p.qaWho:"jk";if(v===view&&w===who)return;view=v;who=w;const go=()=>{if(log)log.querySelectorAll(".qgrp").forEach(g=>g.draw());if(redraw)redraw()};if(view!=="book"&&!K&&root)loadTalk().then(go);else go()}
+  function sync(){const p=rdPref(),v=VIEWS[p.qaView]?p.qaView:"both",w=WHO[p.qaWho]?p.qaWho:"jk";if(v===view&&w===who)return;view=v;who=w;const go=()=>{if(log)log.querySelectorAll(".qgrp").forEach(g=>g.draw());};if(view!=="book"&&!K&&root)loadTalk().then(go);else go()}
   const j=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
   async function load(){if(D)return;loading=loading||(async()=>{const[d,o,h,s]=await Promise.all([j("books/qa.json?v=2"),j("books/qa-more.json?v=1"),j("books/qa-help.json?v=2"),location.hostname==="localhost"?j("/api/status").catch(()=>null):null]);H=h;API=s?"":QA_API;BY=BY||new Map();d.forEach(x=>BY.set(x.id,x));o.forEach((x,i)=>{x.more=true;x.prev=x.cont?o[i-1].id:null;BY.set(x.id,x)});M=o;ai=!!((s&&s.key)||API);if(API)fetch(API+"/api/status",{mode:"no-cors"}).catch(()=>{});D=d;tellAi()})().catch(e=>{loading=null;throw e});return loading}
   const tellAi=()=>{if(ai&&root){root.dataset.ai=1;ln.textContent="輸入問題，找出相近的問答，照原文顯示。問題會送給 AI，請勿寫個人資料。"}};
   // 逐字稿另外下載；只看書時不下載。讀不到時照樣能找書
-  async function loadTalk(){if(K)return true;loadingK=loadingK||j("books/qa-talk.json?v=3").then(k=>{let ep=0,last=null;EP=new Map();BY=BY||new Map();k.items.forEach(x=>{ep=x.id[0]==="T"?+x.id.slice(1,4):x.clip?0:ep;Object.assign(x,k.eps[x.ref],{by:k.by,site:k.site,talk:true,prev:x.cont?last:null});last=x.id;EP.set(ep,(EP.get(ep)||[]).concat([x.id]));BY.set(x.id,x)});L=links(k);K=k;if(redraw)redraw()}).catch(e=>{loadingK=null;throw e});return loadingK.then(()=>true,()=>false)}
+  async function loadTalk(){if(K)return true;loadingK=loadingK||j("books/qa-talk.json?v=3").then(k=>{let ep=0,last=null;EP=new Map();BY=BY||new Map();k.items.forEach(x=>{ep=x.id[0]==="T"?+x.id.slice(1,4):x.clip?0:ep;Object.assign(x,k.eps[x.ref],{by:k.by,site:k.site,talk:true,prev:x.cont?last:null});last=x.id;EP.set(ep,(EP.get(ep)||[]).concat([x.id]));BY.set(x.id,x)});L=links(k);K=k;}).catch(e=>{loadingK=null;throw e});return loadingK.then(()=>true,()=>false)}
   const ready=async()=>{const t=view==="book"?null:loadTalk();await load();return t?await t:true},lead=i=>L?L.lead(i,view):i,units=l=>L?L.units(l,view):[...new Set(l)],isTalk=i=>/^[TC]/.test(i);
   const plain=x=>x.q.length?x.q.join("").replace(/^(問|願|問題.)[：:]/,""):"（原稿沒有問題文字）"+x.a.join("").replace(/^答[：:]/,""),short=x=>{const q=plain(x);return q.length>70?q.slice(0,70)+"……":q};
   // 一則原文。shown：前面已經列出的編號，上一題已經在畫面上就不用再給按鈕。said：{編號: 談到的是第幾段}，只加底色，不動文字
@@ -105,17 +105,12 @@ const QA=(()=>{
   async function replay(r){if(location.hash!=="#ask"){location.hash="ask";await new Promise(f=>setTimeout(f,60))}if(!root)build();log.querySelector(".qstart")?.remove();const box=el("div","qitem"),m=el("p","qme",r.q),w=el("p","qnote","正在讀取…");box.append(m,w);log.append(box);
     try{await load();const need=(r.mode?[...r.ids,...(r.more||[])]:r.parts.flatMap(p=>[...p.items,...p.related])).some(isTalk);if(need&&!await loadTalk())throw 0;const hs=helpOf(H,r.q);if(hs.length)m.after(helpBox(hs));w.textContent="";show(r.mode?r:{parts:r.parts.map(p=>({...p,followup:false}))},r.q,w,true,box)}
     catch(e){w.className="qerr";w.textContent="原文這次沒有讀到，請檢查網路後再打開一次。"}m.scrollIntoView({block:"start"})}
-  // ===== 照書本目錄看 =====
-  let redraw=null;
-  function browse(box){const bk=new Map();M.forEach(x=>bk.set(x.book,(bk.get(x.book)||[]).concat([x.id])));const l=el("label","pickb"),s=el("select"),out=el("div");l.append(el("span","","選一本"),s);s.setAttribute("aria-label","選一本");
-    const vol=(n,u,ids)=>{const d=el("details","vol");d.append(el("summary","",`${n}（${ids.length} ${u}）`));d.ontoggle=()=>{if(d.open&&d.children.length<2)d.append(...ids.map(i=>fold(i)))};out.append(d)};
-    const draw=()=>{out.textContent="";if(bk.has(s.value)){out.append(...bk.get(s.value).map(i=>fold(i)));return}if(s.value==="talk"){[...EP].sort((a,b)=>(a[0]||999)-(b[0]||999)).forEach(([n,ids])=>{const l=ids.filter(i=>view==="talk"?lead(i)===i:!L.home(i));if(l.length)vol(n?`第 ${n} 集，${BY.get(ids[0]).date}`:"只見於短片版的","題",l)});return}
-      const m=new Map();D.filter(x=>x.book===s.value&&!(view==="talk"&&L&&L.talks(x.id).length)).forEach(x=>m.set(x.section,(m.get(x.section)||[]).concat([x.id])));if(!m.size)out.append(el("p","qnote","這一冊的問答都有現場逐字稿，請選「現場答問」。"));m.forEach((ids,n)=>vol(n,"則",ids))};
-    redraw=()=>{const v=s.value,o=[...new Set(D.map(x=>x.book))].map(b=>[b,view==="talk"&&L?`${b}　沒有現場逐字稿的`:b]);if(L&&view!=="book")o[view==="talk"?"unshift":"push"](["talk",view==="talk"?"現場答問逐字稿":"現場答問　書上沒有的"]);bk.forEach((ids,b)=>{if(allow(ids[0]))o.push([b,BY.get(ids[0]).by===JK?b:`${b}　${BY.get(ids[0]).by}回答`])});s.textContent="";o.forEach(([k,t])=>{const e=el("option","",t);e.value=k;s.append(e)});if(o.some(x=>x[0]===v))s.value=v;draw()};s.onchange=draw;redraw();box.append(l,out)}
+  // ===== 書架「現場逐字稿」：只見於短片版的幾題不屬於哪一集，放在那本書的最下面 =====
+  async function extra(m){const box=el("section","qextra");m.append(box);try{await ready();if(!await loadTalk())return;const ids=[...EP].filter(([n])=>!n).flatMap(x=>x[1]);if(ids.length)box.append(el("h2","",`只見於短片版的 ${ids.length} 題`),...ids.map(i=>fold(i)))}catch(e){}}
   // ===== 設定頁的「問答」=====
-  function choice(row,id,name,O,key,cur){const s=el("select");s.id=id;s.setAttribute("aria-label",name);Object.entries(O).forEach(([k,[n]])=>{const o=el("option","",n);o.value=k;s.append(o)});s.value=cur;const l=row(name,O[cur][1],s,"label"),t=l.querySelector("small");s.onchange=()=>{t.textContent=O[s.value][1];rdSet({[key]:s.value});sync()};return l}
+  function choice(row,id,name,O,key,cur,ic){const s=el("select");s.id=id;s.setAttribute("aria-label",name);Object.entries(O).forEach(([k,[n]])=>{const o=el("option","",n);o.value=k;s.append(o)});s.value=cur;const l=row(name,O[cur][1],s,"label",ic),t=l.querySelector("small");s.onchange=()=>{t.textContent=O[s.value][1];rdSet({[key]:s.value});sync()};return l}
   const link=(t,u)=>{const a=el("a","",t);a.href=u;a.target="_blank";a.rel="noopener";return a};
-  function settings(s,row){sync();s.append(choice(row,"qaView","顯示方式",VIEWS,"qaView",view),choice(row,"qaWho","回答的人",WHO,"qaWho",who));if(signed)s.append(row("我的提問紀錄","只存問題和問答編號。",but("","打開",openHist)))}
+  function settings(s,row){sync();s.append(choice(row,"qaView","顯示方式",VIEWS,"qaView",view,"list"),choice(row,"qaWho","回答的人",WHO,"qaWho",who,"who"));if(signed)s.append(row("我的提問紀錄","只存問題和問答編號。",but("","打開",openHist),null,"clock"))}
   function about(m){const box=(id,t)=>{const d=el("details","intro sabout");d.id=id;d.append(el("summary","",t));m.append(d);return(...x)=>{const p=el("p");p.append(...x);d.append(p)}};let P=box("privacy","隱私：問題和聲音怎麼處理");
     P("你的問題會送到這個網站的後端，再交給 AI（Claude）挑選相近的問答；接著問的時候，會一起送出最近 4 題。請不要寫姓名、電話等個人資料。AI 只挑編號，畫面上的文字都從資料裡照原文取出，後端不記錄問題內容。每小時和每天的題數有上限；用完時不會再交給 AI，改在你的裝置上比對字詞。");
     P("背誦的聲音由手機或瀏覽器的語音辨識（Apple 或 Google）處理，這個網站不錄音、不儲存聲音。");
@@ -135,10 +130,9 @@ const QA=(()=>{
   function start(){const s=el("section","qstart"),g=el("div","qeg");["念佛時妄念很多，怎麼辦？","家人不信佛，要怎麼勸？","可以在家裡供佛像嗎？"].forEach(q=>g.append(but("",q,()=>ask(q))));s.append(g);return s}
   function build(){root=el("div","qa");log=el("div","qlog");acct=el("div","qacct");const lim=el("p","qnote qlim","一次最多 500 字，後面的字沒有收進來。");lim.hidden=true;lim.setAttribute("role","status");const f=el("form","qform");ta=el("textarea");ta.id="qaQ";ta.rows=1;ta.maxLength=500;ta.required=true;ta.placeholder="輸入你的問題";ta.setAttribute("aria-label","你的問題");go=el("button","main","送出");go.id="qaGo";f.append(ta,go);
     f.onsubmit=e=>{e.preventDefault();const q=ta.value.trim();if(!q){ta.value="";ta.reportValidity()}else ask(q)};ta.oninput=()=>{lim.hidden=ta.value.length<500;grow()};ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();f.requestSubmit()}};
-    const hd=el("div","qhead"),br=el("details","qbr");const hb=el("div","qhb");hd.append(el("h1","pt","學佛答問"),hb);hb.append(acct,but("qnew","清空",()=>{if(!log.querySelector(".qme")||confirm("要清空目前的問題和回答嗎？"))reset()}));
-    br.append(el("summary","","照目錄看"));br.ontoggle=async()=>{if(!br.open||br.dataset.ok)return;br.dataset.ok=1;br.querySelectorAll(":scope>div").forEach(x=>x.remove());const b=el("div");br.append(b);try{await ready();browse(b)}catch(e){b.textContent="讀不到問答資料，請檢查網路，再打開一次。";delete br.dataset.ok}};
+    const hd=el("div","qhead");const hb=el("div","qhb");hd.append(el("h1","pt","學佛答問"),hb);hb.append(acct,but("qnew","清空",()=>{if(!log.querySelector(".qme")||confirm("要清空目前的問題和回答嗎？"))reset()}));
     log.append(start());
-    ln=el("p","sub qline","輸入問題，找出相近的問答，照原文顯示。");root.append(hd,ln,log,lim,f,br);tellAi();if(view!=="book")loadTalk();load().catch(()=>{})}
-  return{engine,helpOf,view(m){sync();if(!root)build();renderAcct();if(root.parentNode!==m)m.append(root)},reset,settings,about,shelfBook,episode,busy:()=>!!(go&&go.disabled)||!!document.querySelector(".qhist")}
+    ln=el("p","sub qline","輸入問題，找出相近的問答，照原文顯示。");root.append(hd,ln,log,lim,f);tellAi();if(view!=="book")loadTalk();load().catch(()=>{})}
+  return{engine,helpOf,view(m){sync();if(!root)build();renderAcct();if(root.parentNode!==m)m.append(root)},reset,settings,about,extra,shelfBook,episode,busy:()=>!!(go&&go.disabled)||!!document.querySelector(".qhist")}
 })();
 if(typeof module!=="undefined")module.exports=QA;

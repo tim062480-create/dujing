@@ -85,7 +85,7 @@ function rcInit(){const o=$("rcOver");
 }
 async function rcOpen(q){
   const p=rdPref(),o=$("rcOver");o.dataset.theme=p.theme;o.dataset.font=p.font2||"kai";rdFont(p.font2);o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);
-  $("rcTitle").textContent=q.title;const b=bookOf(q.id);$("rcSrc").textContent=q.id?`文字來源：${bookSrc(b)}`:"";
+  $("rcTitle").textContent=q.title;const b=bookOf(q.id);
   rc={id:q.id,n:q.n,seg:q.seg||"",sents:[],ch:[],T:[],on:false,range:q.range||p.rcRange||"para",cue:q.cue!=null?q.cue:!!p.rcCue,review:!!q.review,sel:0};
   const tx=$("rcText"),cnt={},fr=document.createDocumentFragment();tx.innerHTML="";
   q.paras.forEach((pa,pi)=>{const bid=pa.id||q.id,ck=bid+"/"+pa.n;if(pa.k0!=null)cnt[ck]=pa.k0;if(cnt[ck]==null)cnt[ck]=0;
