@@ -153,7 +153,7 @@ let rcPerm="";   // 瀏覽器回報的麥克風狀態：granted 允許過、deni
 function rcCardOff(){const d=$("rcCard");if(d){d.onclose=null;d.remove()}}
 function rcCard(title,ps,go,fn){rcCardOff();rcMicLabel();const d=mkEl("dialog","fbd"),h=mkEl("h2",null,title),bt=mkEl("div","bt"),a=mkEl("button","main",go),k=mkEl("button",null,"改用鍵盤背");let done=false;
   d.id="rcCard";h.id="rcCardT";d.setAttribute("aria-labelledby",h.id);a.type=k.type="button";a.autofocus=true;
-  a.onclick=()=>{done=true;d.close();fn()};k.onclick=()=>{done=true;d.close();rcKb(true)};
+  a.onclick=()=>{done=true;d.close();fn()};k.onclick=()=>{done=true;d.close();lsSet("dj_kb",1);rcKb(true)};
   d.onclose=()=>{d.remove();if(!done)rcSay("還沒開麥克風：按「繼續」再背，或按「改用鍵盤」")};
   bt.append(a,k);d.append(h,...ps.map(x=>mkEl("p",null,x)),bt);$("rcOver").append(d);d.showModal()}
 const rcTell=()=>rcCard("背誦要用麥克風",["用來聽你背的聲音，比對經文。聲音由手機或瀏覽器的語音辨識（Apple 或 Google）處理，這個網站不錄音、不儲存聲音。","按下面的按鈕後，瀏覽器會問要不要開放麥克風，請選「允許」。"],"允許麥克風，開始背",()=>{lsSet("dj_mic_ok",1);rcMicStart(true)});
@@ -163,14 +163,15 @@ function rcMicStart(go){   // go：看過說明了，直接開
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){rcKb(true);rcSay("這個瀏覽器沒有語音辨識，請用鍵盤上的麥克風說話");return}
   if(rcM)return;if(!go&&rcPerm==="denied"){rcBlocked();return}if(!go&&rcPerm!=="granted"&&!lsGet("dj_mic_ok",0)){rcTell();return}
-  rcM={rec:null,quiet:0,heard:false,last:Date.now(),fails:0};rcMicLabel();rcSay("請開始背…");
+  lsPut("dj_kb",null);rcM={rec:null,quiet:0,heard:false,last:Date.now(),fails:0};rcMicLabel();rcSay("請開始背…");
   if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{if(rcM)rcWake=w;else w.release()}).catch(()=>{});
   rcM.timer=setInterval(()=>{if(!rcM)return;const q=Date.now()-rcM.last;if(q>9000){rcM.last=Date.now();rcM.quiet++;
     if(rcM.quiet>=2)rcSay(rcM.heard?"沒有聽到聲音。忘記了可以按提示":"一直沒有聽到聲音，可以按「改用鍵盤」試試");
     if(!rdIsIOS()&&(!rcM.heard||rcM.quiet>=2)){const r=rcM.rec;rcM.rec=null;if(r)try{r.abort()}catch(e){}rcMicNew(SR)}}},1000);
   rcMicNew(SR)}
 // 這支手機試過不能用網頁語音辨識：一週內直接用鍵盤聽寫，之後再試一次（系統可能更新了）
-const rcNoMic=()=>Date.now()-lsGet("dj_nomic",0)<7*864e5;
+// 在說明卡選了鍵盤的人也是，直到他按「改用麥克風」
+const rcNoMic=()=>!!lsGet("dj_kb",0)||Date.now()-lsGet("dj_nomic",0)<7*864e5;
 // 試了三次還是「服務不給用」：說明 iPhone 上可能的原因
 function rcSvcMsg(){const ua=navigator.userAgent;
   if(!rdIsIOS())return"這個瀏覽器的語音辨識不能用，可以換 Chrome，或按「改用鍵盤」";
