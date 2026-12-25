@@ -102,8 +102,9 @@ const rdPos=()=>rdCur.whole?rdSecPos():rdHold();
 function rdReflow(w){if(!rdCur||!w)return;if(rdCur.whole){if(w.n==null)return;rdRate=[0,0];rdEst();rdJump(w.n,w.pos);return}
   const o=$("rdOver");if(w.p&&!w.p.isConnected||w.n!=null)return;rdKeep=Date.now();
   if(w.top)o.scrollTop=0;else if(w.p){const r=w.p.getBoundingClientRect();o.scrollTop+=r.top+(w.gap!=null?-w.gap:w.f*r.height)-rdLineY()}else o.scrollTop=w.all*(o.scrollHeight-o.clientHeight);rdProg()}
-// 某一段在整篇裡的範圍（相對於捲動區）
-function rdSecBox(n){const o=$("rdOver"),s=rdSecEl(n);if(!s)return null;const ot=o.getBoundingClientRect().top,Y=e=>e.getBoundingClientRect().top-ot+o.scrollTop+(e.previousElementSibling?rdPref().size*3:0),nx=s.nextElementSibling;
+// 某一段在整篇裡的範圍（相對於捲動區）。段前的空白是 3 個字高，要用畫面上現在的字級算：設定剛改、還沒套用時，和 rdPref 不一樣
+const rdPx=()=>parseFloat($("rdOver").style.getPropertyValue("--rdsize"))||rdPref().size;
+function rdSecBox(n){const o=$("rdOver"),s=rdSecEl(n);if(!s)return null;const ot=o.getBoundingClientRect().top,Y=e=>e.getBoundingClientRect().top-ot+o.scrollTop+(e.previousElementSibling?rdPx()*3:0),nx=s.nextElementSibling;
   const top=Y(s),bot=nx&&nx.classList.contains("rdsec")?Y(nx):s.getBoundingClientRect().bottom-ot+o.scrollTop;return{top,h:Math.max(1,bot-top)}}
 // 跳到第 n 段（pos：段內位置 0～1）
 function rdJump(n,pos,user){if(!rdCur||!rdCur.whole)return;if(!rdCur.secs.includes(+n))return;const o=$("rdOver");{let s=rdSecEl(n),h=0;for(;s&&s.classList.contains("rdsec")&&h<o.clientHeight*2;s=s.nextElementSibling){rdOpenSec(s);h+=s.offsetHeight}}const r=rdSecBox(n);if(!r)return;
