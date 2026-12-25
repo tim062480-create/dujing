@@ -302,10 +302,11 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 /* 今天：接著讀、讀新書 */
 .now{display:flex;gap:18px;align-items:flex-start;padding-top:6px}.now .cover.lg{width:clamp(112px,34vw,150px)}.nowt{flex:1;min-width:0}.now h1{font:700 24px/1.35 var(--kai)}.nowc{font:18px/1.5 var(--kai);margin-top:6px}
 .nowb{height:5px;border-radius:3px;background:var(--track);margin:12px 0 2px;overflow:hidden}.nowb i{display:block;height:100%;background:var(--accent)}.now .main{margin-top:12px;min-width:112px;min-height:46px}
-.sech{display:flex;justify-content:space-between;align-items:center}.sech h2{margin:0}.swap{min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.card{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line)}.card>.cover{width:92px;flex:none;align-self:flex-start}.cardt{flex:1;min-width:0}.cardn{display:block;font:700 20px/1.4 var(--kai);color:var(--ink);text-decoration:none;padding:2px 0 4px}
-.cardi{margin-top:8px;font-size:15px;line-height:1.7;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.card .main{margin-top:12px;min-height:44px}
-@media (min-width:760px){.now .cover.lg{width:170px}.card>.cover{width:112px}}
+.sech{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.sech h2{margin:0}.pill{min-height:44px;padding:0 2px;color:var(--accent);font-size:15px}.pill::after{content:" ›"}.swap{min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.card{display:flex;gap:14px;width:100%;padding:11px 0;text-align:left;align-items:flex-start}.card>.cover{width:66px;flex:none}.card .slip{font-size:10.5px;padding:5px 3px}.card>.cover.pic{border-radius:4px}
+section>.card.card:not(.row){padding:11px 0;border:0;background:none;border-radius:0}.cardt{flex:1;min-width:0;display:flex;flex-direction:column;min-height:92px}.card b{font:700 19px/1.35 var(--kai);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cardi{color:var(--muted);font-size:15px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:7px;height:33px;overflow:hidden}.tags i{font-style:normal;font-size:13px;line-height:1;padding:6px 8px;border-radius:5px;background:var(--track);color:var(--muted);white-space:nowrap}.tags .on{color:var(--accent);font-weight:600}
+@media (min-width:760px){.now .cover.lg{width:170px}.tdnew,.cardgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.tdnew .sech{grid-column:1/-1}}
 /* 搜尋全部經文 */
 .fgo{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted);text-align:left}.fgo .act{color:var(--accent);font-weight:600}
 .ffind{display:flex;gap:10px}.ffind input{flex:1;min-width:0;min-height:48px;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 12px}.fcats button{font-size:17px}

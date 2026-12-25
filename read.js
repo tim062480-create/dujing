@@ -41,6 +41,10 @@ const RD_INTRO={
   lf:["《了凡四訓》是明朝袁了凡（名黃，字坤儀，江南吳江人，生於 1535 年）寫給兒子的四篇家訓：立命之學、改過之法、積善之方、謙德之效，用自己的一生說明「命運可以改變」。",
       "了凡先生十五歲遇到孔先生替他算命，往後的考試、做官、壽命一一應驗，他便認定命中注定；後來遇到雲谷禪師，才明白「命由我作，福自己求」，從此斷惡修善，命運跟著改變。淨空法師說這是他二十六歲剛接觸佛法時讀的第一本書，影響了他一生。2001 年應鳳凰衛視邀請在中國深圳講述。"]
 };
+// 文字是從哪個檔案抓的：整本書一個檔案，或每集一個 PDF（專集網下載時才產生）
+const RD_SRC={hb:"https://www1.amtb.tw/pdf/HZ28-018-01.pdf",wlsg:"https://www.amtb.tw/pdf/02wlsg_word.pdf",sxg:"https://www.amtb.tw/pdf/19-14g_word.pdf",tsg:"https://book.bfnn.org/books/0477.htm",qa1:"https://book.hwadzan.org/books/gdtr/",qa2:"https://book.hwadzan.org/books/cvyf/",qa3:"https://book.hwadzan.org/books/zyyl/",qa4:"https://book.hwadzan.org/books/zhln/",qa5:"https://book.hwadzan.org/books/cysl/",qe1:"https://book.hwadzan.org/books/cfxy/",qe2:"https://www.amtb.tw/pdf/eb59-20-01.pdf",qe3:"https://www.amtb.tw/pdf/21-236jiangji.pdf"};
+const rdEpSrc=(b,n)=>/^\d\d-\d{3}$/.test(b.code||"")?`https://ft.amtb.tw/ft.php?sn=${b.code}-${String(n).padStart(4,"0")}&docstype=pdf`:"";
+function rdSrcLine(t,u){const p=mkEl("p","rdsrc",t);if(u){const a=mkEl("a",null,"對照原檔");a.href=u;a.target="_blank";a.rel="noopener";p.append("　",a)}return p}
 // ---- 經文原本：整本書連成一篇，從頭一路往下讀；目錄點一段就跳到那裡 ----
 const rdWhole=b=>!!b&&(b.kind==="orig"||b.kind==="my"||b.kind==="qa"&&!b.ep);
 const rdWholeCache={};let rdOpenTok=0;
@@ -60,7 +64,7 @@ async function openWhole(b,id,n){
     j.p.forEach((s,i)=>{const g=flat.p.length;flat.p.push(s);flat.cls.push((j.cls&&j.cls[i])||null);
       const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)})});
   const end=mkEl("p","rdend","— 全書完 —");tx.appendChild(end);
-  tx.appendChild(mkEl("p","rdsrc",`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`));
+  tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));
   rdCur={id,n,b,whole:true,offs,secs,j:flat};rdRate=[0,0];rdEst();
   rdMk={key:`${id}_all`,j:flat,items:rdMkLocalWhole(id,offs)};rdPaint();rdMkLoad(rdMk.key);
   const pr=rdPref().prog||{},last=pr[id],pos=last&&last.n===n?last.pos||0:0;
@@ -129,7 +133,7 @@ async function openEp(id,n){
   pv.onclick=()=>openEp(id,n-1);nx.onclick=()=>openEp(id,n+1);
   $("rdChPrev").disabled=!has(n-1);$("rdChNext").disabled=!has(n+1);nav.append(pv,nx);tx.appendChild(nav);
   {const v=rdVidLink(id,"rdvid2","▶ 看這部經的講經影片");if(v)tx.appendChild(v)}
-  tx.appendChild(mkEl("p","rdsrc",`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}（${j.code||b.code}）`));
+  tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}（${j.code||b.code}）`,rdEpSrc(b,n)));
   const pr=rdPref().prog||{},last=pr[id];const pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
   const go=()=>{rdKeep=Date.now();o.scrollTop=pos*(o.scrollHeight-o.clientHeight);rdProg()};

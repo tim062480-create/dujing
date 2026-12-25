@@ -75,8 +75,8 @@ function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),sam
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
 const COVER={hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
 // 有原書封面的用原書（covers/，由 src/封面裁切.py 產生），其他維持線裝書
-const HW="https://www.hwadzan.com/archives/",FLIP="https://book.hwadzan.org/books/",CIMG={sx:["《十善業道經講記》",HW+"65521"],gy:["《太上感應篇講記》","https://www.amtb.tw/pdf/CH28-001-02.pdf"],lf:["《改造命運心想事成－了凡四訓講記》",HW+"144613"],hb:["《感應篇彙編》",HW+"107615"],qe1:["《冥報記／幽冥問答錄白話註解》合刊",HW+"100923"],qa1:["《學佛答問（一）》",FLIP+"gdtr/"],qa2:["《學佛答問（二）》",FLIP+"cvyf/"],qa3:["《學佛答問（三）》",FLIP+"zyyl/"],qa4:["《學佛答問（四）》",FLIP+"zhln/"],qa5:["《學佛答問（五）》",FLIP+"cysl/"]};
-const coverUrl=id=>`covers/${id}.webp?v=1`;
+const HW="https://www.hwadzan.com/archives/",FLIP="https://book.hwadzan.org/books/",CIMG={sx:["《十善業道經講記》",HW+"65521"],gy:["《太上感應篇講記》","https://www.amtb.tw/pdf/CH28-001-02.pdf"],lf:["《改造命運心想事成－了凡四訓講記》",HW+"144613"],hb:["《太上感應篇註講證案彙編》","https://www1.amtb.tw/pdf/HZ28-018-01.pdf"],qe1:["《冥報記／幽冥問答錄白話註解》合刊",HW+"100923"],qa1:["《學佛答問（一）》",FLIP+"gdtr/"],qa2:["《學佛答問（二）》",FLIP+"cvyf/"],qa3:["《學佛答問（三）》",FLIP+"zyyl/"],qa4:["《學佛答問（四）》",FLIP+"zhln/"],qa5:["《學佛答問（五）》",FLIP+"cysl/"]};
+const coverUrl=id=>`covers/${id}.webp?v=${id==="hb"?2:1}`;
 function cover(b,cls){if(CIMG[b.id]){const d=mkEl("span","cover pic"+(cls?" "+cls:"")),i=document.createElement("img");d.style.setProperty("--c",COVER[b.id]);d.setAttribute("aria-hidden","true");i.alt="";i.width=300;i.height=420;i.decoding="async";i.src=coverUrl(b.id);i.onerror=()=>d.replaceWith(plain(b,cls));d.append(i);return d}return plain(b,cls)}
 function plain(b,cls){const d=mkEl("span","cover"+(cls?" "+cls:""));d.style.setProperty("--c",COVER[b.id]||"#4d5a5e");d.setAttribute("aria-hidden","true");d.appendChild(mkEl("span","slip",(SLIP[b.id]||b.name).slice(0,7)));return d}
 // 接著背哪一段：最近一次背到的那段之後，第一個還沒背完的；後面都背完了就從頭找
@@ -115,13 +115,14 @@ function tdRecite(m,big){const b=rcBook(),e=nextSec(b),due=recDue(),g=bookGot(b)
   else if(big)l.appendChild(row("dot all",g.got?"今天沒有要複習的":"背過的句子會在這裡提醒複習",g.got?"背熟的句子會隔幾天再出現":"隔 1、2、4、7、15、30、60 天各一次",null,null));
   if(!big&&e)l.appendChild(row("",g.got?"接著背":"背一句經文",`${b.name}，第 ${e[0]} 段`,"開始背",()=>rcSection(b.id,e[0])));
   if(l.children.length)m.appendChild(l)}
-let newAt=0;
-function tdNew(m){const L=newBooks();if(!L.length)return;const s=mkEl("section","tdnew"),h=mkEl("div","sech"),all=btn("back","看全部",()=>go("new"));h.append(mkEl("h2",null,"讀新書"),all);s.append(h);
-  const box=mkEl("div");s.append(box);const draw=()=>{box.textContent="";const b=L[newAt%L.length];box.append(bookCard(b));if(L.length>1){const n=btn("swap","換一本",()=>{newAt++;draw()});box.append(n)}};draw();m.append(s)}
-// 一本書的介紹卡：封面、書名、作者、長度、簡介
-function bookCard(b){const c=mkEl("article","card"),t=mkEl("div","cardt"),n=mkEl("a","cardn",b.name);n.href="#book/"+b.id;c.dataset.id=b.id;
-  t.append(n,mkEl("p","sub",byline(b)),mkEl("p","sub",bookLen(b)));const x=intro(b);if(x)t.append(mkEl("p","cardi",x));
-  const go1=btn("main","開始讀",()=>openEp(b.id,b.eps[0]?b.eps[0][0]:1));go1.setAttribute("aria-label",`開始讀 ${b.name}`);t.append(go1);c.append(cover(b),t);return c}
+// 讀新書：一列一本，左邊封面，右邊書名、一行簡介、標籤；點整列打開書本頁
+const TAGS={wls:["淨空法師","淨土"],gy:["淨空法師","因果"],dzg:["蔡禮旭老師","生活規範"],sx:["淨空法師","十善"],lf:["淨空法師","改造命運"],wlsg:["可背誦","淨土"],tsg:["可背誦","因果"],hb:["可背誦","註解與故事"],sxg:["可背誦","十善"],qat:["淨空老法師","現場答問"],qe1:["黎澍","因果"],qe2:["宏琳法師","念佛"],qe3:["淨空老法師","教育"]};
+const LEAD={wls:"《無量壽經》逐段講解，2010 年起講了 600 集。",gy:"每天早上半小時，講種善得善、造惡得惡的道理。",dzg:"從孝順父母、待人接物講起，輕鬆好入門。",sx:"講十善，學佛做人的根本。",lf:"袁了凡寫給兒子的四篇家訓：命運可以改變。",wlsg:"夏蓮居會集本，全部 48 品原文。",tsg:"「禍福無門，惟人自召」，全文只有一千多字。",hb:"逐句註解，加上古今的靈驗故事。",sxg:"佛在龍宮說十善業，附蕅益大師節要。",qat:"2000 到 2001 年現場問答，照錄音整理。",qe1:"黎澍口述在冥間當判官的見聞，附白話。",qe2:"居士問、法師答，談念佛和修行。",qe3:"談孩子的品德教育，一共 6 則。"};
+const lead=b=>LEAD[b.id]||(b.kind==="qa"?`${b.vols?b.vols.map(v=>v.replace(/^.*、/,"").replace(/篇$/,"")).slice(0,4).join("、")+"等問答":"一問一答"}。`:intro(b));
+function bookCard(b){const c=btn("card","",()=>go("book/"+b.id)),t=mkEl("span","cardt"),g=mkEl("span","tags");c.dataset.id=b.id;
+  [bookLen(b),...(TAGS[b.id]||[b.author])].forEach((x,i)=>g.append(mkEl("i",i?null:"on",x)));t.append(mkEl("b",null,b.name),mkEl("span","cardi",lead(b)),g);c.append(cover(b),t);return c}
+function tdNew(m){const L=newBooks();if(!L.length)return;const s=mkEl("section","tdnew"),h=mkEl("div","sech");h.append(mkEl("h2",null,"讀新書"));if(L.length>5)h.append(btn("pill","看全部",()=>go("new")));s.append(h);
+  const by=k=>L.filter(b=>(b.kind||"talk")===k),pick=[...by("orig").slice(0,2),...by("talk").slice(0,2),...by("qa").slice(0,1)];(pick.length<5?[...new Set([...pick,...L])].slice(0,5):pick).forEach(b=>s.append(bookCard(b)));m.append(s)}
 // 讀新書：還沒讀過的書，一本一張介紹卡
 function vNew(m){m.append(btn("back","‹ 今天",()=>go("today")),mkEl("h1","pt","讀新書"));const L=newBooks();if(!L.length)m.append(mkEl("p","sub","書架上的書你都打開過了。"));
   CATS.forEach(([k,t])=>{const bs=L.filter(b=>(b.kind||"talk")===k);if(!bs.length)return;const s=mkEl("section");s.append(mkEl("h2",null,t));bs.forEach(b=>s.append(bookCard(b)));m.append(s)})}
@@ -179,7 +180,8 @@ function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref(
   const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀第 ${p.n} ${u}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0]?b.eps[0][0]:1)));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}
   t.appendChild(bt);h.append(cover(b,"lg"),t);m.appendChild(h);
   const it=RD_INTRO[b.id]||b.intro;if(it){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,b.kind==="qa"?"關於這本書":"關於這部經"));it.forEach(x=>d.appendChild(mkEl("p",null,x)));m.appendChild(d)}
-  if(CIMG[b.id]){const p=mkEl("p","sub"),a=mkEl("a",null,CIMG[b.id][0]);a.href=CIMG[b.id][1];a.target="_blank";a.rel="noopener";p.append("封面：",a,CIMG[b.id][1].includes("amtb")?"，淨空老法師專集網":"，華藏淨宗弘化網","。");m.appendChild(p)}
+  {const u=RD_SRC[b.id]||rdEpSrc(b,1);if(u){const p=mkEl("p","sub from"),a=mkEl("a",null,RD_SRC[b.id]?"打開原檔":"打開第 1 集的原檔");a.href=u;a.target="_blank";a.rel="noopener";p.append("文字：",{sx:1,gy:1,lf:1,wls:1,dzg:1,qat:1}[b.id]?`講座 ${b.code} 每集的逐字稿。`:"和原檔逐字核對過。",a,RD_SRC[b.id]?"":"，每集最下面也有連結","。");m.appendChild(p)}}
+  if(CIMG[b.id]){const p=mkEl("p","sub"),a=mkEl("a",null,CIMG[b.id][0]);a.href=CIMG[b.id][1];a.target="_blank";a.rel="noopener";p.append("封面：",a,CIMG[b.id][1].includes("amtb")?"，淨空老法師專集網":"，華藏淨宗弘化網","。",{sx:1,gy:1,lf:1}[b.id]?"這是同一主題講座整理成的書，內容和這裡的逐字稿不同。":"");m.appendChild(p)}
   {const v=rdVidLink(b.id,"vlink","看講經影片（YouTube 播放清單）");if(v)m.appendChild(v)}
   {const o=offRow(b);if(o)m.appendChild(o)}
   if(b.kind==="my"){const x=my.find(y=>y.id===b.id),r=mkEl("div","bt");const dl=btn("del","刪除",()=>{if(dl.dataset.a){myDel(b.id);toast("已刪除");go("shelf")}else{dl.dataset.a=1;dl.textContent="再按一次刪除（背誦進度也會刪掉）"}});r.appendChild(dl);if(x)m.appendChild(r)}
