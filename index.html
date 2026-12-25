@@ -22,7 +22,7 @@
 function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);return l}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <div id="kaichang" aria-hidden="true" hidden><div class="kcpic"><i class="kcsun"></i></div><i class="kcdark"></i><i class="kcfog"></i><i class="kcfog kcfog2"></i><p><b>覺</b><b>光</b><b>常</b><b>照</b></p></div>
@@ -34,11 +34,10 @@ const im=new Image();im.onload=()=>{clearTimeout(late);k.classList.add("kcgo");s
 k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["wheel","touchmove","keydown"].forEach(e=>addEventListener(e,end,{passive:true}))})();
 </script>
 <header id="top"><a id="brand" href="#today">讀經</a><span id="slogan">讓善知識伴你處世待人</span></header>
-<nav id="tabs" aria-label="主選單"><a href="#today" data-v="today">今天</a><a href="#shelf" data-v="shelf">書架</a><a href="#recite" data-v="recite">背誦</a><a href="#ask" data-v="ask">問答</a><a href="#set" data-v="set">設定</a></nav>
+<nav id="tabs" aria-label="主選單"><a href="#today" data-v="today">今天</a><a href="#shelf" data-v="shelf">書架</a><a href="#ting" data-v="ting">聽經</a><a href="#ask" data-v="ask">問答</a><a href="#recite" data-v="recite">背誦</a><a href="#set" data-v="set">設定</a></nav>
 <main id="main"><p>載入中…</p></main>
 <div id="rdOver" class="rdover" hidden data-theme="paper">
   <div class="rdtop"><button type="button" id="rdClose" class="rdib" aria-label="回到目錄">‹</button><b id="rdTitle"></b><button type="button" id="rdSetBtn" class="rdib" aria-label="閱讀設定">Aa</button></div>
-  <div id="rdVidAsk" class="rdfocus" hidden role="dialog" aria-label="看影片講這一段"><b>▶ 看影片講這一段</b><p id="rdVidAskT"></p><div class="bt"><button type="button" id="rdVidPlay">開始播放</button><button type="button" id="rdVidCancel" class="ghost">取消</button></div></div>
   <div id="rdVidBox" class="rdvidbox" role="region" aria-label="影片" hidden><div class="rdvidtop"><span id="rdVidT"></span><button type="button" id="rdVidClose" class="rdib" aria-label="關閉影片">✕</button></div><div id="rdVidPl" class="rdvidpl"></div><p id="rdVidHint" class="rdvidhint" role="status" hidden></p><div id="rdVidErr" class="rdviderr" role="alert" hidden><p>影片沒有載入成功，要有網路才能看。可以關掉再按一次，或是：</p><a id="rdVidOpen" class="rdvidalt" target="_blank" rel="noopener">到 YouTube 看這一段</a></div></div>
   <div id="rdFocus" class="rdfocus" hidden role="status" aria-live="polite"><span id="rdFocusT"></span><div class="bt"><button type="button" id="rdFocusGo">開專注模式</button><button type="button" id="rdFocusNo" class="ghost">不用</button></div></div>
   <div class="rdset" id="rdSet" hidden>
@@ -61,7 +60,6 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
     <blockquote id="rdNoteQ"></blockquote><textarea id="rdNoteT" rows="4" maxlength="2000" placeholder="寫下你的心得（可空白，只標重點）"></textarea>
     <div class="rdnb"><button type="button" class="ghost" id="rdNoteDel">刪除這個重點</button><button type="button" id="rdNoteSave">儲存</button></div></div>
   <div class="rdfoot"><div class="rdprog"><button type="button" id="rdPgPrev" class="pg" aria-label="上一頁">‹</button><div class="rdbar"><i id="rdBarFill"></i></div><span id="rdPct">0%</span><button type="button" id="rdPgNext" class="pg" aria-label="下一頁">›</button></div>
-    <button type="button" id="rdVid" class="rdvid" hidden></button>
     <div id="lsStart" class="lsstart" role="group" aria-label="聽老法師讀誦" hidden><button type="button" id="lsHere">▶ 聽老法師讀誦</button><button type="button" id="lsLast"></button></div>
     <div id="lsBar" class="lsbar" role="group" aria-label="老法師讀誦" hidden>
       <div class="lsrow"><button type="button" id="lsGo" title="跳到正在念的地方"><small>正在念</small><b id="lsName"></b></button><span id="lsTime"></span></div>
@@ -89,11 +87,12 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <div id="toast" role="status" hidden></div>
 <script src="/family-ledger/config.js"></script>
 <script src="recite.js?v=6"></script>
-<script src="read.js?v=10"></script>
-<script src="video.js?v=1"></script>
+<script src="read.js?v=11"></script>
+<script src="video.js?v=2"></script>
 <script src="listen.js?v=1"></script>
+<script src="ting.js?v=1"></script>
 <script src="feedback.js?v=1"></script>
 <script src="qa.js?v=10"></script>
-<script src="main.js?v=14"></script>
+<script src="main.js?v=15"></script>
 </body>
 </html>

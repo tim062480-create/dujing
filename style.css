@@ -108,9 +108,6 @@ body.rdlock{overflow:hidden;position:fixed;left:0;right:0;width:100%}
 #rdSizeV{min-width:28px;text-align:center}
 .rdresume{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.72);color:#fff;font-size:14px;padding:8px 16px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .rdresume[hidden]{display:none}
-.rdvid{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;padding:12px;border-radius:14px;margin:0 0 6px;background:#fff0ee;color:#c4302b;font-weight:700;text-decoration:none;border:1px solid #f3c9c4}
-.rdtext .rdvid2{display:block;text-align:center;font-size:.8em;color:#c4302b;margin:0 0 1em;text-decoration:none}
-.rdover[data-theme=night] .rdtext .rdvid2{color:#ff8a80}
 .rdprog{display:flex;align-items:center;gap:10px;padding:0 4px}
 .rdctl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .rdctl button{background:none;border:0;color:var(--rdfg);display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:10px;min-height:48px}
@@ -186,14 +183,12 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rdtext mark.rdf.cur{background:#ff9f43;color:#000}
 .rdfocus{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--card,#2a2624);color:var(--ink);border:2px solid var(--accent);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:16px}
 .rdfocus .bt{margin-top:10px}
-.rdvid{align-self:center;padding:8px 14px;border-radius:999px;font-size:14px}
 .rdvidbox{position:fixed;left:0;right:0;top:var(--dockt);z-index:6;background:#000;padding-top:env(safe-area-inset-top)}
-.rdvidpl{aspect-ratio:16/9;min-height:200px;max-height:max(200px,42vh);margin:0 auto}.rdvidpl iframe{display:block;width:100%;height:100%;border:0}
+.rdvidpl{width:100%;aspect-ratio:16/9;min-height:200px;max-height:max(200px,42vh);margin:0 auto}.rdvidpl iframe{display:block;width:100%;height:100%;border:0}
 .rdvidhint{margin:0;padding:8px 12px;color:#fff;font-size:14px;text-align:center}
 .rdviderr{color:#fff;padding:12px 14px 16px;font-size:14px;line-height:1.6}.rdviderr p{margin:0 0 10px}
 .rdvidalt{display:block;margin:8px 0;padding:10px 12px;border-radius:12px;background:#333;color:#fff;text-decoration:none;text-align:center}
 .rdvidtop{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-size:13px;padding:0 2px 0 max(12px,env(safe-area-inset-left))}.rdvidtop span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdvidtop .rdib{color:#fff;flex:none}
-#rdVidAsk p{margin:8px 0;line-height:1.6;font-size:15px}
 /* 長書：每段一個方框；.far 是離畫面還遠、先不排版的段 */
 .rdsec{display:flow-root;overflow-anchor:none}.rdsec+.rdsec{padding-top:3em}.rdsec.far{overflow:hidden}.rdsec.far>div{display:none}.rdover{overflow-anchor:none}
 .rdtext .rdend{text-align:center;text-indent:0;color:var(--rdmut);font-size:.8em;margin:2.5em 0 1em}
@@ -363,3 +358,6 @@ section>.card.card:not(.row){padding:11px 0;border:0;background:none;border-radi
 @media (max-height:480px) and (orientation:landscape){.rdvidbox{left:auto;width:46vw;bottom:0;display:flex;flex-direction:column;justify-content:center;padding-right:env(safe-area-inset-right)}.rdvidpl{width:100%;max-height:none}.rdover.lson .rdctl{display:none}.rdover.vidon :is(.rdtop,.rdfoot){right:46vw}.rdover.vidon .rdtext{margin-right:46vw}.rdover.vidon .rdset{right:calc(46vw + 10px)}}
 ::highlight(ls){background-color:rgba(35,86,111,.2)}.rdover[data-theme=night] ::highlight(ls){background-color:rgba(143,193,214,.3)}
 #lsGo{align-items:center}.rdover:has(#rdFind:not([hidden])) :is(.lsbar,.lsstart){display:none}
+/* 聽經：影片放在頁面裡，不是固定在最上面 */
+.tghost{margin:12px 0 0}.tghost .rdvidbox{position:static;width:auto;display:block;padding:0;border-radius:6px;overflow:hidden}.tghost .rdvidpl{max-height:max(200px,70vh)}
+#tgGo{margin-top:14px;width:100%;max-width:360px}#tgNext,#tgPrev{flex:1;max-width:180px}.vlink.act{color:var(--accent);font-weight:600}
