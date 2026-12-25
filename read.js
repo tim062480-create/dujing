@@ -70,7 +70,7 @@ async function openWhole(b,id,n){
       const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)});
     if(b.talkOf&&j.talk&&j.talk.length)box.appendChild(rdTalkLine(b.talkOf,j.talk))});
   const end=mkEl("p","rdend","— 全書完 —");tx.appendChild(end);
-  tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));
+  tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));if(b.kind==="orig")LS.srcLine(id,tx);
   rdCur={id,n,b,whole:true,offs,secs,j:flat};rdRate=[0,0];rdEst();
   rdMk={key:`${id}_all`,j:flat,items:rdMkLocalWhole(id,offs)};rdPaint();rdMkLoad(rdMk.key);
   const pr=rdPref().prog||{},last=at&&at.id===id?at:pr[id],pos=last&&last.n===n?last.pos||0:0;
@@ -132,6 +132,7 @@ function rdApply(){const p=rdPref(),o=$("rdOver"),look=[p.size,p.lh,p.font2].joi
   document.querySelectorAll("#rdFonts button").forEach(b=>b.classList.toggle("on",b.dataset.f===(p.font2||"kai")));document.querySelectorAll("#rdLh button").forEach(b=>b.classList.toggle("on",+b.dataset.l===p.lh));rdReflow(was)}
 async function openEp(id,n){
   const b0=rdIdx.books.find(x=>x.id===id),b={...b0,total:b0.total||Math.max(0,...b0.eps.map(e=>e[0]))};const o=$("rdOver"),tx=$("rdText");
+  if(LS.cur&&LS.cur.id!==id)LS.stop();
   if(rdWhole(b))return openWhole(b,id,n);
   const tok=++rdOpenTok;rdChLabel(b);if(o.hidden)ovPush(closeEp);
   o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;
@@ -183,7 +184,7 @@ function rdLockBody(on){const b=document.body;
 function rdTidy(){rdVidClose();$("rdVidAsk").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox"].forEach(k=>$(k).hidden=true);rdFindClose();rdShowMk(false);rdMk=null}
 function closeEp(){rdPeek="";const t=rdBackTo;rdBackTo=null;
   if(t&&!(rdCur&&rdCur.id===t.id)&&bookOf(t.id)){rdFlush();rdTidy();if(!ov.includes(closeEp))ovPush(closeEp);if(t.peek)rdPeek=t.id;rdAt=t;openEp(t.id,t.n);return}
-  ovDone(closeEp);rdFocusExit();rdFlush();rdTidy();$("rdOver").hidden=true;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
+  ovDone(closeEp);LS.stop();rdFocusExit();rdFlush();rdTidy();$("rdOver").hidden=true;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
 let rdKeep=0;
 // 使用者自己碰過畫面沒有。還沒碰之前的捲動（字型晚到、版面重排）不算，字型載好後再回到原本的位置
 let rdTouched=false,rdGoal=null;
@@ -200,7 +201,7 @@ function initRead(){
   $("rdClose").onclick=closeEp;
   rdMkInit();rdFindInit();
   $("rdSetBtn").onclick=()=>{$("rdSet").classList.remove("low");$("rdSet").hidden=!$("rdSet").hidden};
-  $("rdRecite").onclick=()=>{if(rdCur)rcSection(rdCur.id,rdCur.n)};
+  $("rdRecite").onclick=()=>{LS.pause();if(rdCur)rcSection(rdCur.id,rdCur.n)};
   // 下方工具列：翻頁時不要把工具列收起來，方便連續按
   const page=d=>{rdKeep=Date.now();$("rdSet").hidden=true;o.scrollBy({top:d*(o.clientHeight-110),behavior:"instant"})};
   // 拖動下方進度條跳到想看的地方
@@ -392,6 +393,7 @@ function rdTextFrac(){   // 用「字數」算讀到哪裡：畫面最上面那�
   return 1;
 }
 function rdVidUpdate(){
+  LS.update();
   const b=$("rdVid");if(!b)return;const c=rdCur,d=c&&rdVidDur[c.id+"/"+c.n];
   if(!c||!RD_MP4[c.id]||!d){b.hidden=true;return}
   rdVidT=Math.floor(rdTextFrac()*d);b.hidden=false;b.textContent=`▶ 到影片第 ${Math.floor(rdVidT/60)} 分鐘聽`;

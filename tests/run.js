@@ -20,6 +20,7 @@ for (const id of ["hb", "tsg", "wlsg", "sxg", "lfg"]) { const a = JSON.parse(fs.
     await c.addInitScript(() => { localStorage.setItem("dj_mic_ok", "1"); try { navigator.permissions.query = async () => ({ state: "prompt" }) } catch (e) { } });   // 麥克風說明卡另外測
     const p = await c.newPage(); p.setDefaultTimeout(8000); p.on("pageerror", e => errs.push(e.message)); return p };
   const pg = await mk({}), wait = ms => pg.waitForTimeout(ms), shot = async (m, p = pg) => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${m}.png` }) }, txt = s => pg.innerText(s);
+  await require("./listen.js")({ mk, ok, shot, BASE, ROOT }); if (process.env.ONLY === "listen") { ok(!errs.length, "沒有程式錯誤 " + errs.join(" | ")); console.log(`${n - bad}/${n}`); await b.close(); srv.close(); return }
   await pg.goto(BASE); await pg.waitForSelector(".hero"); await wait(500);
   ok((await txt(".vert")).replace(/\n/g, "").includes("禍福無門，惟人自召") && (await txt(".heroside")).includes("第 8 段"), "第一次打開：直接給第一句經文，不用登入"); await shot("1-today"); ok(await pg.title() === "讀經：讓善知識伴你處世待人" && await pg.isVisible("#slogan") && await pg.getAttribute("meta[name=apple-mobile-web-app-title]", "content") === await pg.title(), "網站名字；加入主畫面會自動填整句");
   const wide = async m => ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), m + " 沒有超出畫面寬度"); await wide("今天");
