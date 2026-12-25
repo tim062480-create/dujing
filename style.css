@@ -299,3 +299,10 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .srow button{flex:none;min-height:44px;padding:6px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card)}.srow .act{flex:none;color:var(--accent)}
 .sset #loginMsg{border:0}.sset #loginMsg:empty{display:none}.sfocus{margin:0;padding:0 2px 4px}.sfocus label{margin:12px 0}
 .sabout{margin:0;border-top:1px solid var(--line)}.sabout summary{min-height:56px}.sabout p{font-size:15px}.hello p{font-size:17px;line-height:1.8}
+/* 今天：接著讀、讀新書 */
+.now{display:flex;gap:18px;align-items:flex-start;padding-top:6px}.now .cover.lg{width:clamp(112px,34vw,150px)}.nowt{flex:1;min-width:0}.now h1{font:700 24px/1.35 var(--kai)}.nowc{font:18px/1.5 var(--kai);margin-top:6px}
+.nowb{height:5px;border-radius:3px;background:var(--track);margin:12px 0 2px;overflow:hidden}.nowb i{display:block;height:100%;background:var(--accent)}.now .main{margin-top:12px;min-width:112px;min-height:46px}
+.sech{display:flex;justify-content:space-between;align-items:center}.sech h2{margin:0}.swap{min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.card{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line)}.card>.cover{width:92px;flex:none;align-self:flex-start}.cardt{flex:1;min-width:0}.cardn{display:block;font:700 20px/1.4 var(--kai);color:var(--ink);text-decoration:none;padding:2px 0 4px}
+.cardi{margin-top:8px;font-size:15px;line-height:1.7;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.card .main{margin-top:12px;min-height:44px}
+@media (min-width:760px){.now .cover.lg{width:170px}.card>.cover{width:112px}}
