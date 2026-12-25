@@ -306,3 +306,9 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .card{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line)}.card>.cover{width:92px;flex:none;align-self:flex-start}.cardt{flex:1;min-width:0}.cardn{display:block;font:700 20px/1.4 var(--kai);color:var(--ink);text-decoration:none;padding:2px 0 4px}
 .cardi{margin-top:8px;font-size:15px;line-height:1.7;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.card .main{margin-top:12px;min-height:44px}
 @media (min-width:760px){.now .cover.lg{width:170px}.card>.cover{width:112px}}
+/* 搜尋全部經文 */
+.fgo{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted);text-align:left}.fgo .act{color:var(--accent);font-weight:600}
+.ffind{display:flex;gap:10px}.ffind input{flex:1;min-width:0;min-height:48px;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 12px}.fcats button{font-size:17px}
+.fbook{margin-top:22px}.fbook h2{margin-bottom:6px}.fhit{display:block;width:100%;text-align:left;padding:12px 2px;border-top:1px solid var(--line)}.fp{display:block;font:19px/1.65 var(--kai)}.fhit small{color:var(--muted);font-size:14px}.fhit mark{background:rgba(255,213,79,.55);color:inherit;border-radius:3px}
+.rdtext mark.hitm{background:#ff9f43;color:#000;border-radius:3px;padding:0 1px}.rdtext p.hitall{background:rgba(255,213,79,.32);border-radius:4px}
+.off{margin:6px 0 14px}

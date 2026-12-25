@@ -1,5 +1,6 @@
 // ---- 閱讀畫面（由家庭記帳本的 read.js 移過來；書架和書本頁在 main.js）----
 // 經文文字在 books/（由下載的 PDF 轉出，只調整換行，不改任何字）；閱讀進度與版面設定存在 prefs/ui.read
+let rdPeek="";   // 從搜尋結果打開的書：先不記讀到哪裡
 let rdCur=null,rdBar=true,rdSaveT=null,rdRestoring=false;
 // 每本書的講經影片（YouTube 播放清單）
 const RD_VIDEO={wls:"https://www.youtube.com/playlist?list=PLj3-6Dw0D3Q4LAmJ7x70Vf9u28UNIlgQ8",sx:"https://www.youtube.com/playlist?list=PLj3-6Dw0D3Q70HliQ7hzTAoVdYCd9FdkT",gy:"https://www.youtube.com/playlist?list=PLj3-6Dw0D3Q4KrFdPBEjx9HkikG1OePDX",dzg:"https://www.youtube.com/playlist?list=PLj3-6Dw0D3Q6gtkQ7K6chU3M3cidBKF8N"};
@@ -65,7 +66,7 @@ async function openWhole(b,id,n){
   const pr=rdPref().prog||{},last=pr[id],pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
   rdTouched=false;rdGoal=()=>rdJump(n,pos);requestAnimationFrame(()=>{rdJump(n,pos);setTimeout(()=>{rdJump(n,pos);rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
-  rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
+  if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
 const rdTopY=()=>{const t=document.querySelector(".rdtop");return t&&!t.hidden?t.getBoundingClientRect().bottom:0};
 // 長書只排版正在看的前後幾段；其他段（.far）的字先收起來，用估計的高度佔位，快捲到時才打開。字都在頁面裡，搜尋和重點不受影響
@@ -82,6 +83,11 @@ function rdNear(up){if(!rdCur||!rdCur.whole)return;const o=$("rdOver"),H=o.clien
     let c=S.findIndex((s,i)=>R[i].bottom>line);if(c<0)c=S.length-1;const a=S[c].classList.contains("far")&&R[c].top<line?S[c+1]||null:S[c],y=a&&a.getBoundingClientRect().top;
     need.forEach(rdOpenSec);need.forEach(s=>{rdRate[0]+=s.offsetHeight;rdRate[1]+=s._e.h});
     if(a){const d=a.getBoundingClientRect().top-y;if(Math.abs(d)>.5)o.scrollTop+=d}}}
+// 停在某一段的第 a 到 z 個字，並標亮一下
+function rdHit(p,a,z){const o=$("rdOver"),go=()=>{if(!rdCur||!p.isConnected||o.hidden)return;rdOpenSec(p.closest(".rdsec"));const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),r=document.createRange();let k=0,t,on=false;while((t=w.nextNode())){const l=t.nodeValue.length;if(!on&&a<k+l){r.setStart(t,a-k);on=true}if(z<=k+l){r.setEnd(t,Math.max(0,z-k));break}k+=l}
+    rdKeep=Date.now();o.scrollTop+=(on?r:p).getBoundingClientRect().top-o.getBoundingClientRect().top-o.clientHeight*.32;rdNear();if(rdCur.whole)rdWholeSec();rdProg()};
+  p.classList.add("hitp");{const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let k=0,t,ok=false;while((t=w.nextNode())){const l=t.nodeValue.length;if(a>=k&&z<=k+l){const x=t.splitText(a-k);x.splitText(z-a);const m=mkEl("mark","hitm");x.replaceWith(m);m.append(x);ok=true;setTimeout(()=>{if(m.isConnected){m.replaceWith(...m.childNodes);p.normalize()}},8000);break}k+=l}if(!ok)p.classList.add("hitall")}
+  rdGoal=go;rdTouched=false;go();setTimeout(()=>{if(!rdTouched)go()},320);setTimeout(()=>p.classList.remove("hitp","hitall"),8000)}
 // 停下來時，把上面多打開幾段，往回捲才不用邊捲邊補
 function rdNearIdle(){clearTimeout(rdIdleT);rdIdleT=setTimeout(()=>{if(!$("rdOver").hidden)rdNear(3)},220)}
 // 字級、行距、字體或畫面寬度改變：重新估計，停在原來讀的地方
@@ -128,7 +134,7 @@ async function openEp(id,n){
   rdRestoring=true;o.scrollTop=0;
   const go=()=>{rdKeep=Date.now();o.scrollTop=pos*(o.scrollHeight-o.clientHeight);rdProg()};
   rdTouched=false;rdGoal=go;requestAnimationFrame(()=>{go();setTimeout(()=>{go();rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
-  rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
+  if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
 let rdVidTm=0;
 function rdProg(){clearTimeout(rdVidTm);rdVidTm=setTimeout(rdVidUpdate,250);const o=$("rdOver");const f=o.scrollHeight>o.clientHeight?o.scrollTop/(o.scrollHeight-o.clientHeight):1;$("rdBarFill").style.width=Math.round(f*100)+"%";$("rdPct").textContent=Math.round(f*100)+"%";return f}
@@ -146,7 +152,7 @@ let rdScrollY=0;
 function rdLockBody(on){const b=document.body;
   if(on){if(b.classList.contains("rdlock"))return;rdScrollY=window.scrollY||0;b.classList.add("rdlock");b.style.top=(-rdScrollY)+"px"}
   else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";window.scrollTo(0,rdScrollY)}}
-function closeEp(){ovDone(closeEp);rdFocusExit();rdVidClose();$("rdVidAsk").hidden=true;rdFlush();$("rdOver").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox","rdFind"].forEach(k=>$(k).hidden=true);rdFindQ0="";rdFindFrom=null;rdShowMk(false);rdMk=null;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
+function closeEp(){rdPeek="";ovDone(closeEp);rdFocusExit();rdVidClose();$("rdVidAsk").hidden=true;rdFlush();$("rdOver").hidden=true;["rdSelBar","rdMkSheet","rdNoteBox","rdFind"].forEach(k=>$(k).hidden=true);rdFindQ0="";rdFindFrom=null;rdShowMk(false);rdMk=null;rdZoom(false);rdCur=null;rdOpenTok++;render();rdLockBody(false)}   // 先重畫再放開，才捲得回原來的位置
 let rdKeep=0;
 // 使用者自己碰過畫面沒有。還沒碰之前的捲動（字型晚到、版面重排）不算，字型載好後再回到原本的位置
 let rdTouched=false,rdGoal=null;
@@ -156,7 +162,7 @@ function initRead(){
   ["pointerdown","touchstart","wheel"].forEach(t=>o.addEventListener(t,()=>{rdTouched=true},{passive:true,capture:true}));document.addEventListener("keydown",()=>{rdTouched=true},true);
   if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>requestAnimationFrame(rdReGoal));
   {let w=innerWidth,last=null;o.addEventListener("scroll",()=>{if(rdCur&&rdCur.whole&&innerWidth===w)last=rdSecPos()},{passive:true});window.addEventListener("resize",()=>{if(innerWidth===w)return;w=innerWidth;if(!o.hidden&&last&&rdCur&&rdCur.whole)rdReflow(last)})}
-  o.addEventListener("scroll",()=>{if(rdCur&&rdCur.whole){rdNear();rdNearIdle()}const f=rdProg();if(!rdTouched)return;if(rdCur&&rdCur.whole)rdWholeSec();if(rdCur&&!rdRestoring&&$("rdFind").hidden){const pr=rdPref().prog||{},w=rdCur.whole?rdSecPos():{n:rdCur.n,pos:f};rdSet({prog:{...pr,[rdCur.id]:{n:w.n,pos:Math.round(w.pos*1000)/1000,ts:Date.now()}}})}if(rdBar&&!$("rdSet").hidden)return;if(Date.now()-rdKeep<900)return;if(rdBar){rdBar=false;o.classList.remove("rdui")}},{passive:true});
+  o.addEventListener("scroll",()=>{if(rdCur&&rdCur.whole){rdNear();rdNearIdle()}const f=rdProg();if(!rdTouched)return;if(rdCur&&rdCur.whole)rdWholeSec();if(rdCur&&!rdRestoring&&rdPeek!==rdCur.id&&$("rdFind").hidden){const pr=rdPref().prog||{},w=rdCur.whole?rdSecPos():{n:rdCur.n,pos:f};rdSet({prog:{...pr,[rdCur.id]:{n:w.n,pos:Math.round(w.pos*1000)/1000,ts:Date.now()}}})}if(rdBar&&!$("rdSet").hidden)return;if(Date.now()-rdKeep<900)return;if(rdBar){rdBar=false;o.classList.remove("rdui")}},{passive:true});
   $("rdText").onclick=e=>{if(e.target.closest("button"))return;
     const mk=e.target.closest("mark.rdhl");if(mk&&$("rdText").classList.contains("showmk")){const s=window.getSelection();if(!s||s.isCollapsed){rdNoteOpen(mk.dataset.id);return}}
     {const s=window.getSelection();if(s&&!s.isCollapsed)return}rdBar=!rdBar;o.classList.toggle("rdui",rdBar);if(!rdBar)$("rdSet").hidden=true};
@@ -299,7 +305,7 @@ function rdFindBackShow(){const b=$("rdFindBack");if(b)b.hidden=!rdFindAway()||!
 function rdFindAskClose(){if(!rdFindAway())return rdFindClose();try{$("rdFindQ").blur()}catch(e){}$("rdFindAsk").hidden=false;rdFindBackShow()}
 function rdFindClose(){$("rdFind").hidden=true;$("rdFindAsk").hidden=true;rdFindQ0="";$("rdFindQ").value="";rdFindClear();$("rdFindN").textContent="";rdFindFrom=null;rdFindBackShow()}
 function rdFindGoBack(){if(rdFindFrom===null)return;const f=rdFindFrom,s=rdFindSec,o=$("rdOver");rdFindClose();rdKeep=Date.now();if(s&&rdCur&&rdCur.whole)rdJump(s.n,s.pos);else o.scrollTop=f*(o.scrollHeight-o.clientHeight);rdProg();
-  if(rdCur){const pr=rdPref().prog||{},w=rdCur.whole?rdSecPos():{n:rdCur.n,pos:f};rdSet({prog:{...pr,[rdCur.id]:{n:w.n,pos:Math.round(w.pos*1000)/1000,ts:Date.now()}}})}rdHint("回到原本讀的地方")}
+  if(rdCur&&rdPeek!==rdCur.id){const pr=rdPref().prog||{},w=rdCur.whole?rdSecPos():{n:rdCur.n,pos:f};rdSet({prog:{...pr,[rdCur.id]:{n:w.n,pos:Math.round(w.pos*1000)/1000,ts:Date.now()}}})}rdHint("回到原本讀的地方")}
 const rdFindOn=()=>!$("rdFind").hidden&&rdFindQ0;
 function rdFindClear(){const tx=$("rdText");tx.querySelectorAll("mark.rdf").forEach(m=>{m.replaceWith(document.createTextNode(m.textContent))});tx.querySelectorAll("p[data-i]").forEach(p=>p.normalize())}
 function rdFindRun(jump){rdFindClear();const q=rdFindQ0,tx=$("rdText");if(!q){$("rdFindN").textContent="";return}
