@@ -93,7 +93,7 @@ const readList=()=>{const pr=rdPref().prog||{};return Object.keys(pr).filter(boo
 const lastRc=()=>{let d=0;for(const id in rec)if(bookOf(id))for(const k in rec[id])d=Math.max(d,rec[id][k][2]||0);return d};
 const tsDay=ts=>todayN()-Math.round((new Date().setHours(0,0,0,0)-new Date(ts||0).setHours(0,0,0,0))/864e5);
 const newBooks=()=>{const pr=rdPref().prog||{};return rdIdx.books.filter(b=>b.kind!=="my"&&!pr[b.id])};
-const intro=b=>(RD_INTRO[b.id]||b.intro||[""])[0];
+const intro=b=>RD_INTRO[b.id]?RD_INTRO[b.id].q[0][0]:(b.intro||[""])[0];
 const bookLen=b=>{const n=b.eps.reduce((a,e)=>a+(+e[2]||0),0);return `${b.total} ${rdU(b)}${n?`，約 ${rdWan(n)}`:""}`};
 const byline=b=>`${b.role||"主講"}：${b.author}`;
 function vToday(m){const rd=readList(),rc=lastRc(),readFirst=rd.length&&tsDay((rdPref().prog[rd[0]]||{}).ts)>=rc;
@@ -184,7 +184,7 @@ function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref(
   const h=mkEl("section","bookhd"),t=mkEl("div");t.append(mkEl("h1",null,b.name),mkEl("p","sub",b.kind==="my"?"自己加的文字":`${b.role||"主講"}：${b.author}。共 ${b.total} ${u}`));
   const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀第 ${p.n} ${u}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0]?b.eps[0][0]:1)));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}
   t.appendChild(bt);h.append(cover(b,"lg"),t);m.appendChild(h);
-  const it=RD_INTRO[b.id]||b.intro;if(it){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,b.kind==="qa"?"關於這本書":"關於這部經"));it.forEach(x=>d.appendChild(mkEl("p",null,x)));m.appendChild(d)}
+  const it=RD_INTRO[b.id],nt=(it&&it.n?[it.n]:[]).concat(b.intro||[]);if(it||nt.length){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,b.kind==="qa"?"關於這本書":"關於這部經"));(it?it.q:[]).forEach(([t,by])=>{const q=mkEl("blockquote");q.append(mkEl("p",null,t),mkEl("cite",null,"—— "+by));d.append(q)});if(nt.length)d.append(mkEl("p","sub","本站整理說明："+nt.join("")));m.appendChild(d)}
   if(TG.has(b.id))m.appendChild(btn("vlink act","到「聽經」看講經影片 ›",()=>go("ting/"+b.id)))
   {const o=offRow(b);if(o)m.appendChild(o)}
   if(b.kind==="my"){const x=my.find(y=>y.id===b.id),r=mkEl("div","bt");const dl=btn("del","刪除",()=>{if(dl.dataset.a){myDel(b.id);toast("已刪除");go("shelf")}else{dl.dataset.a=1;dl.textContent="再按一次刪除（背誦進度也會刪掉）"}});r.appendChild(dl);if(x)m.appendChild(r)}
