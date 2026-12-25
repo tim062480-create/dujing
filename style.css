@@ -187,11 +187,12 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rdfocus{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--card,#2a2624);color:var(--ink);border:2px solid var(--accent);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:16px}
 .rdfocus .bt{margin-top:10px}
 .rdvid{align-self:center;padding:8px 14px;border-radius:999px;font-size:14px}
-.rdvidbox{position:fixed;left:0;right:0;top:0;z-index:31;background:#000;padding-top:env(safe-area-inset-top)}
-.rdvidbox video{display:block;width:100%;max-height:45vh;background:#000}
+.rdvidbox{position:fixed;left:0;right:0;top:var(--dockt);z-index:6;background:#000;padding-top:env(safe-area-inset-top)}
+.rdvidpl{aspect-ratio:16/9;min-height:200px;max-height:max(200px,42vh);margin:0 auto}.rdvidpl iframe{display:block;width:100%;height:100%;border:0}
+.rdvidhint{margin:0;padding:8px 12px;color:#fff;font-size:14px;text-align:center}
 .rdviderr{color:#fff;padding:12px 14px 16px;font-size:14px;line-height:1.6}.rdviderr p{margin:0 0 10px}
 .rdvidalt{display:block;margin:8px 0;padding:10px 12px;border-radius:12px;background:#333;color:#fff;text-decoration:none;text-align:center}
-.rdvidtop{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-size:13px;padding:6px 10px}
+.rdvidtop{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-size:13px;padding:0 2px 0 max(12px,env(safe-area-inset-left))}.rdvidtop span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdvidtop .rdib{color:#fff;flex:none}
 #rdVidAsk p{margin:8px 0;line-height:1.6;font-size:15px}
 /* 長書：每段一個方框；.far 是離畫面還遠、先不排版的段 */
 .rdsec{display:flow-root;overflow-anchor:none}.rdsec+.rdsec{padding-top:3em}.rdsec.far{overflow:hidden}.rdsec.far>div{display:none}.rdover{overflow-anchor:none}
@@ -342,3 +343,23 @@ section>.card.card:not(.row){padding:11px 0;border:0;background:none;border-radi
 @keyframes kcword{to{opacity:1}}
 @keyframes kcfog{0%{opacity:0;transform:translateX(-14%)}35%,75%{opacity:1}100%{opacity:.5;transform:translateX(16%)}}
 @keyframes kcfog2{0%{opacity:0;transform:translateX(15%)}35%,75%{opacity:.8}100%{opacity:.4;transform:translateX(-13%)}}
+/* ===== 聽老法師讀誦 ===== */
+.lsstart{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.lsstart button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent);background:none;color:var(--rdfg);font-size:15px}
+#lsHere{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.lsbar{display:flex;flex-direction:column;gap:4px;padding:0 4px;color:var(--rdfg)}
+.lsrow{display:flex;align-items:center;gap:8px}
+.lsrow button{background:none;border:0;color:var(--rdfg);min-height:44px;font-size:15px;border-radius:6px}
+#lsGo{flex:1;min-width:0;text-align:left;display:flex;align-items:baseline;gap:6px;padding:0 4px}#lsGo small{flex:none;font-size:12px;color:var(--rdmut)}#lsGo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#lsTime{flex:none;font-size:13px;color:var(--rdmut);font-variant-numeric:tabular-nums}
+.lsb{justify-content:space-between}.lsb button{flex:1}#lsPlay{background:var(--accent);color:var(--onaccent);font-size:18px}
+/* 影片在上面：經文、標題列和跳出的小面板都往下讓開 */
+.rdover{--vid:0px}.rdover.vidon .rdtext{padding-top:calc(64px + env(safe-area-inset-top) + var(--vid))}
+.rdover.vidon .rdtop{top:calc(var(--dockt) + var(--vid))}.rdover.vidon:not(.vidside) .rdtop{padding-top:8px}
+.rdover.vidon :is(.rdset,.rdselbar,.rdhint){margin-top:var(--vid)}
+/* 聽讀誦時收起閱讀進度那一列，把空間留給經文 */
+.rdover.lson .rdprog{display:none}.rdover.lson .rdfoot{gap:4px}.rdover.lson .rdtext{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+/* 手機橫放：影片在右邊，經文在左邊 */
+@media (max-height:480px) and (orientation:landscape){.rdvidbox{left:auto;width:46vw;bottom:0;display:flex;flex-direction:column;justify-content:center;padding-right:env(safe-area-inset-right)}.rdvidpl{width:100%;max-height:none}.rdover.lson .rdctl{display:none}.rdover.vidon :is(.rdtop,.rdfoot){right:46vw}.rdover.vidon .rdtext{margin-right:46vw}.rdover.vidon .rdset{right:calc(46vw + 10px)}}
+::highlight(ls){background-color:rgba(35,86,111,.2)}.rdover[data-theme=night] ::highlight(ls){background-color:rgba(143,193,214,.3)}
+#lsGo{align-items:center}.rdover:has(#rdFind:not([hidden])) :is(.lsbar,.lsstart){display:none}

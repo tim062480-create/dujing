@@ -22,7 +22,7 @@
 function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);return l}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <div id="kaichang" aria-hidden="true" hidden><div class="kcpic"><i class="kcsun"></i></div><i class="kcdark"></i><i class="kcfog"></i><i class="kcfog kcfog2"></i><p><b>覺</b><b>光</b><b>常</b><b>照</b></p></div>
@@ -38,8 +38,8 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <main id="main"><p>載入中…</p></main>
 <div id="rdOver" class="rdover" hidden data-theme="paper">
   <div class="rdtop"><button type="button" id="rdClose" class="rdib" aria-label="回到目錄">‹</button><b id="rdTitle"></b><button type="button" id="rdSetBtn" class="rdib" aria-label="閱讀設定">Aa</button></div>
-  <div id="rdVidAsk" class="rdfocus" hidden role="dialog" aria-label="到影片聽這一段"><b>▶ 到影片聽這一段</b><p id="rdVidAskT"></p><div class="bt"><button type="button" id="rdVidPlay">開始播放</button><button type="button" id="rdVidCancel" class="ghost">取消</button></div></div>
-  <div id="rdVidBox" class="rdvidbox" hidden><div class="rdvidtop"><span id="rdVidT"></span><button type="button" id="rdVidClose" class="rdib" aria-label="關閉影片">✕</button></div><video id="rdVidEl" controls playsinline preload="none"></video><div id="rdVidErr" class="rdviderr" hidden><p>影片沒有載入成功（可能是網路或影片網站暫時有問題）。可以改用下面的方法：</p><a id="rdVidOpen" class="rdvidalt" target="_blank" rel="noopener">在瀏覽器直接打開這一集影片</a><a id="rdVidYt" class="rdvidalt" target="_blank" rel="noopener">到 YouTube 播放清單看</a></div></div>
+  <div id="rdVidAsk" class="rdfocus" hidden role="dialog" aria-label="看影片講這一段"><b>▶ 看影片講這一段</b><p id="rdVidAskT"></p><div class="bt"><button type="button" id="rdVidPlay">開始播放</button><button type="button" id="rdVidCancel" class="ghost">取消</button></div></div>
+  <div id="rdVidBox" class="rdvidbox" role="region" aria-label="影片" hidden><div class="rdvidtop"><span id="rdVidT"></span><button type="button" id="rdVidClose" class="rdib" aria-label="關閉影片">✕</button></div><div id="rdVidPl" class="rdvidpl"></div><p id="rdVidHint" class="rdvidhint" role="status" hidden></p><div id="rdVidErr" class="rdviderr" role="alert" hidden><p>影片沒有載入成功，要有網路才能看。可以關掉再按一次，或是：</p><a id="rdVidOpen" class="rdvidalt" target="_blank" rel="noopener">到 YouTube 看這一段</a></div></div>
   <div id="rdFocus" class="rdfocus" hidden role="status" aria-live="polite"><span id="rdFocusT"></span><div class="bt"><button type="button" id="rdFocusGo">開專注模式</button><button type="button" id="rdFocusNo" class="ghost">不用</button></div></div>
   <div class="rdset" id="rdSet" hidden>
     <div class="rdrow"><span>亮度</span><input type="range" id="rdBright" min="35" max="100" step="5" aria-label="亮度"><b id="rdBrightV">100%</b></div>
@@ -62,6 +62,10 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
     <div class="rdnb"><button type="button" class="ghost" id="rdNoteDel">刪除這個重點</button><button type="button" id="rdNoteSave">儲存</button></div></div>
   <div class="rdfoot"><div class="rdprog"><button type="button" id="rdPgPrev" class="pg" aria-label="上一頁">‹</button><div class="rdbar"><i id="rdBarFill"></i></div><span id="rdPct">0%</span><button type="button" id="rdPgNext" class="pg" aria-label="下一頁">›</button></div>
     <button type="button" id="rdVid" class="rdvid" hidden></button>
+    <div id="lsStart" class="lsstart" role="group" aria-label="聽老法師讀誦" hidden><button type="button" id="lsHere">▶ 聽老法師讀誦</button><button type="button" id="lsLast"></button></div>
+    <div id="lsBar" class="lsbar" role="group" aria-label="老法師讀誦" hidden>
+      <div class="lsrow"><button type="button" id="lsGo" title="跳到正在念的地方"><small>正在念</small><b id="lsName"></b></button><span id="lsTime"></span></div>
+      <div class="lsrow lsb"><button type="button" id="lsBack" aria-label="退回 15 秒">−15 秒</button><button type="button" id="lsPlay" aria-label="播放">▶</button><button type="button" id="lsFwd" aria-label="前進 15 秒">＋15 秒</button><button type="button" id="lsRate" aria-label="播放速度">1 倍</button></div></div>
     <div class="rdctl" id="rdCtl">
       <button type="button" id="rdChPrev"><b>‹‹</b><small>上一集</small></button>
       <button type="button" id="rdMkBtn"><b>🖍<i id="rdMkN" hidden></i></b><small>重點</small></button>
@@ -85,7 +89,9 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <div id="toast" role="status" hidden></div>
 <script src="/family-ledger/config.js"></script>
 <script src="recite.js?v=6"></script>
-<script src="read.js?v=9"></script>
+<script src="read.js?v=10"></script>
+<script src="video.js?v=1"></script>
+<script src="listen.js?v=1"></script>
 <script src="feedback.js?v=1"></script>
 <script src="qa.js?v=10"></script>
 <script src="main.js?v=14"></script>
