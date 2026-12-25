@@ -69,7 +69,7 @@ function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),sam
   const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const v=view==="book"||view==="find"?"shelf":view==="new"?"today":view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   ({today:vToday,shelf:vShelf,book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,new:vNew,find:vFind})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
-  if(view==="ask")return;   // 問答的來源和更新日期寫在設定的「問答」，每則原文下面也有出處
+  if(view==="ask")return;   // 問答的來源和更新日期寫在設定裡，每則原文下面也有出處
   const f=mkEl("footer","src");f.append(mkEl("p",null,"經文來源："));const p=f.firstChild;[["淨空老法師專集網 amtb.tw","https://www.amtb.tw/"],["book.bfnn.org","https://book.bfnn.org/"],["華藏淨宗弘化網","https://www.hwadzan.com/"]].forEach(([t,u],i)=>{if(i)p.append("、");const a=mkEl("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";p.append(a)});
   {const q=rdIdx.books.filter(b=>b.kind==="qa").length,k=rdIdx.books.filter(b=>b.kind!=="my").length-q;f.append(mkEl("p",null,`收錄經文與講經 ${k} 部，統計到 ${DATA_AT}${q?`；學佛問答 ${q} 部，統計到 ${QA_AT}`:""}。頁面更新：${UPDATED}`))};m.appendChild(f)}
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
@@ -215,7 +215,7 @@ function vSet(m){m.appendChild(mkEl("h1","pt","設定"));const p=rdPref();
   const g=mkEl("div","form sfocus");g.append(mkEl("p","sub","iPhone 會執行同名的「捷徑」，名稱要和手機裡的一樣。"));[["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=p[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.appendChild(x);g.appendChild(l)});
   g.hidden=!+s.value;s.onchange=()=>{rdSet({focusMin:+s.value});g.hidden=!+s.value};   // 選了時間才需要填捷徑名稱
   r.append(setRow("專注提醒","讀經超過多久，問你要不要打開手機的專注模式。",s,"label"),g,setRow("字體、字級和底色","打開一本書，按右上角的「Aa」調整。"));
-  QA.settings(setSec(m,"問答"),setRow);
+  QA.settings(setSec(m,"學佛問答與講經搜尋"),setRow);
   const o=setSec(m,"說明與來源");o.append(setRow("本站聲明",HELLO,btn("","提出建議",()=>window.fb&&fb.open&&fb.open(false))));QA.about(o);
   const go=(t,sub,h,id)=>{const l=setRow(t,sub,mkEl("span","act","打開"),"a");l.href=h;if(id)l.id=id;o.append(l)};
   go("經文來源與驗證報告","經本和問答從哪裡來、怎麼轉成文字、做過哪些核對。","reports/","proof");go("家庭記帳本","同一個帳號的另一個網站。","/family-ledger/")}
