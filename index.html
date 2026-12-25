@@ -30,7 +30,7 @@ if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // �
 // 開場「覺光常照」：每次打開只播一次。第一次來的人不播（圖和楷體都還沒存在裝置上，先讓經文出來）；「減少動態」也不播
 (()=>{const k=document.getElementById("kaichang"),end=()=>{if(!k.isConnected||k.classList.contains("kcout"))return;k.classList.add("kcout");setTimeout(()=>k.remove(),420);["wheel","touchmove","keydown"].forEach(e=>removeEventListener(e,end))};
 try{if(!(navigator.serviceWorker&&navigator.serviceWorker.controller)||matchMedia("(prefers-reduced-motion:reduce)").matches||sessionStorage.getItem("dj_kc"))return k.remove();sessionStorage.setItem("dj_kc","1")}catch(e){return k.remove()}
-const im=new Image();im.onload=()=>{clearTimeout(late);k.classList.add("kcgo");setTimeout(end,2100)};im.onerror=end;const late=setTimeout(()=>{im.onload=im.onerror=null;im.src="";end()},700);   // 圖 0.7 秒內沒好就不等了
+const im=new Image();im.onload=()=>{clearTimeout(late);k.classList.add("kcgo");setTimeout(end,2400)};im.onerror=end;const late=setTimeout(()=>{im.onload=im.onerror=null;im.src="";end()},700);   // 圖 0.7 秒內沒好就不等了
 k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["wheel","touchmove","keydown"].forEach(e=>addEventListener(e,end,{passive:true}))})();
 </script>
 <header id="top"><a id="brand" href="#today">讀經</a><span id="slogan">讓善知識伴你處世待人</span></header>
