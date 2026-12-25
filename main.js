@@ -141,7 +141,7 @@ function vShelf(m){const pr=rdPref().prog||{},all=rdIdx.books,kind=b=>b.kind||"t
 // ---- 沒有網路也能讀 ----  sw.js 把看過的存在這台裝置；網頁打開後先存好 5 部經文和讀音
 let swId=0;const swOn=()=>"serviceWorker" in navigator&&(location.protocol==="https:"||lsRaw("dj_sw")==="1");
 async function swSave(urls,cb){const r=await navigator.serviceWorker.ready,id=++swId+"_"+Date.now();return new Promise(ok=>{const f=e=>{const d=e.data||{};if(d.id!==id)return;if(cb)cb(d);if(d.done>=d.total){navigator.serviceWorker.removeEventListener("message",f);ok(d)}};navigator.serviceWorker.addEventListener("message",f);r.active.postMessage({save:urls,id})})}
-function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/"));
+function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/")).concat(new URL("kaichang.webp?v=1",location.href).href);
     const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=1`),BASE+"pinyin.json?v=2",...Object.keys(CIMG).map(coverUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
   window.addEventListener("offline",()=>toast("沒有網路，看的是存在這台裝置的內容"))}
 // 書本頁：把整本存下來。經文原本會自動存好；講經一集一個檔案，要按了才下載

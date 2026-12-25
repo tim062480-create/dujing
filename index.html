@@ -25,6 +25,14 @@ if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // �
 <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
+<div id="kaichang" aria-hidden="true" hidden><div class="kcpic"><i class="kcsun"></i></div><i class="kcdark"></i><i class="kcfog"></i><i class="kcfog kcfog2"></i><p><b>覺</b><b>光</b><b>常</b><b>照</b></p></div>
+<script>
+// 開場「覺光常照」：每次打開只播一次。第一次來的人不播（圖和楷體都還沒存在裝置上，先讓經文出來）；「減少動態」也不播
+(()=>{const k=document.getElementById("kaichang"),end=()=>{if(!k.isConnected||k.classList.contains("kcout"))return;k.classList.add("kcout");setTimeout(()=>k.remove(),420);["wheel","touchmove","keydown"].forEach(e=>removeEventListener(e,end))};
+try{if(!(navigator.serviceWorker&&navigator.serviceWorker.controller)||matchMedia("(prefers-reduced-motion:reduce)").matches||sessionStorage.getItem("dj_kc"))return k.remove();sessionStorage.setItem("dj_kc","1")}catch(e){return k.remove()}
+const im=new Image();im.onload=()=>{clearTimeout(late);k.classList.add("kcgo");setTimeout(end,2100)};im.onerror=end;const late=setTimeout(()=>{im.onload=im.onerror=null;im.src="";end()},700);   // 圖 0.7 秒內沒好就不等了
+k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["wheel","touchmove","keydown"].forEach(e=>addEventListener(e,end,{passive:true}))})();
+</script>
 <header id="top"><a id="brand" href="#today">讀經</a><span id="slogan">讓善知識伴你處世待人</span></header>
 <nav id="tabs" aria-label="主選單"><a href="#today" data-v="today">今天</a><a href="#shelf" data-v="shelf">書架</a><a href="#recite" data-v="recite">背誦</a><a href="#ask" data-v="ask">問答</a><a href="#set" data-v="set">設定</a></nav>
 <main id="main"><p>載入中…</p></main>
