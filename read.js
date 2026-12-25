@@ -148,12 +148,20 @@ async function openEp(id,n){
 }
 let rdVidTm=0;
 function rdProg(){clearTimeout(rdVidTm);rdVidTm=setTimeout(rdVidUpdate,250);const o=$("rdOver");const f=o.scrollHeight>o.clientHeight?o.scrollTop/(o.scrollHeight-o.clientHeight):1;$("rdBarFill").style.width=Math.round(f*100)+"%";$("rdPct").textContent=Math.round(f*100)+"%";return f}
-// 閱讀時把手機的雙指放大縮回 1 倍並暫時關掉（iPhone 放大時固定畫面會偏掉、露出後面的頁面）；字太小用「Aa」調字級
+// 閱讀時把手機的雙指放大縮回 1 倍並暫時關掉（iPhone 放大時固定畫面會偏掉、露出後面的頁面）；兩指張開改成放大字級，也可以用「Aa」調
 function rdZoom(lock){const m=document.querySelector('meta[name=viewport]');if(!m)return;
   m.setAttribute("content",lock?"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover":"width=device-width,initial-scale=1,viewport-fit=cover")}
 // iPhone 會忽略 maximum-scale，所以閱讀時直接擋掉雙指縮放手勢
 const rdNoZoom=e=>{if(!$("rdOver").hidden)e.preventDefault()};
-const rdNoPinch=e=>{if(!$("rdOver").hidden&&e.touches&&e.touches.length>1)e.preventDefault()};
+// 兩指張開、合起來：字跟著變大、變小，畫面本身不縮放；停在原來讀的地方
+const RD_MIN=14,RD_MAX=40;let rdPin=null;
+function rdSizeTo(n){n=Math.max(RD_MIN,Math.min(RD_MAX,Math.round(n)));if(n!==rdPref().size){rdSet({size:n});rdApply()}return n}
+const rdGap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+const rdNoPinch=e=>{const t=e.touches;if($("rdOver").hidden||!t||t.length<2)return;e.preventDefault();if(!$("rcOver").hidden||!rdCur)return;
+  if(!rdPin){rdPin={d:Math.max(40,rdGap(t)),s:rdPref().size};return}
+  const g=rdPin;g.k=rdGap(t)/g.d;if(!g.on&&Math.abs(g.k-1)<.08)return;g.on=true;   // 手指稍微動一下不算
+  if(!g.f)g.f=requestAnimationFrame(()=>{g.f=0;const m=$("rdResume");m.textContent=`字級 ${rdSizeTo(g.s*g.k)}`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},900)})};
+["touchend","touchcancel"].forEach(t=>document.addEventListener(t,e=>{if(e.touches.length<2)rdPin=null}));
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,rdNoZoom,{passive:false}));
 document.addEventListener("touchmove",rdNoPinch,{passive:false});
 // iPhone：後面的頁面捲到底（或回彈中）時，固定的閱讀畫面會整個往上偏、下面露出原本的頁面。
@@ -193,8 +201,8 @@ function initRead(){
   $("rdPgPrev").onclick=()=>page(-1);$("rdPgNext").onclick=()=>page(1);
   $("rdChPrev").onclick=()=>{if(rdCur)rdCur.whole?rdJump(rdCur.n-1,0,true):openEp(rdCur.id,rdCur.n-1)};$("rdChNext").onclick=()=>{if(rdCur)rdCur.whole?rdJump(rdCur.n+1,0,true):openEp(rdCur.id,rdCur.n+1)};
   $("rdBright").oninput=e=>{rdSet({bright:+e.target.value});rdApply()};
-  $("rdSmaller").onclick=()=>{rdSet({size:Math.max(14,rdPref().size-1)});rdApply()};
-  $("rdBigger").onclick=()=>{rdSet({size:Math.min(30,rdPref().size+1)});rdApply()};
+  $("rdSmaller").onclick=()=>rdSizeTo(rdPref().size-1);
+  $("rdBigger").onclick=()=>rdSizeTo(rdPref().size+1);
   document.querySelectorAll("#rdThemes button").forEach(b=>b.onclick=()=>{rdSet({theme:b.dataset.t});rdApply()});
   document.querySelectorAll("#rdFonts button").forEach(b=>b.onclick=()=>{rdSet({font2:b.dataset.f});rdApply()});
   document.querySelectorAll("#rdLh button").forEach(b=>b.onclick=()=>{rdSet({lh:+b.dataset.l});rdApply()});
