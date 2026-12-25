@@ -49,6 +49,7 @@ button:disabled{opacity:.45}
 .cover.lg{width:118px;flex:none}.cover.plus{background:none;border:1.5px dashed var(--muted);box-shadow:none;color:var(--muted);font-size:30px;display:grid;place-items:center}.cover.plus::after{content:none}
 .bookhd{display:flex;gap:20px;align-items:flex-start}.bookhd h1{font:700 25px/1.35 var(--kai)}.bookhd .bt button{padding-inline:16px}
 .intro{margin:0 0 18px}.intro p{margin:0 0 10px;max-width:42em}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}summary::before{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 12px 0 3px;transition:transform .15s}details[open]>summary::before{transform:rotate(45deg)}
+.src{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:13px}
 .vlink{display:inline-flex;align-items:center;min-height:44px}
 .vol{border-top:1px solid var(--line)}
 .trow{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;padding:11px 2px;border-top:1px solid var(--line);min-height:48px}.trow .dot{align-self:center}.trow .t{flex:1;font:19px/1.55 var(--kai)}.trow small{color:var(--muted);font-variant-numeric:tabular-nums}.trow.on .t{font-weight:700}
@@ -59,7 +60,6 @@ button:disabled{opacity:.45}
 select,.form input,.form textarea{width:100%;min-height:46px;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 12px}
 .form textarea{font:18px/1.8 var(--kai);resize:vertical}.form{margin-top:12px;max-width:560px}
 .chk{display:flex;gap:12px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--accent)}
-.src{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:13px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;background:#17242b;color:#fff;padding:10px 18px;border-radius:6px;font-size:15px;max-width:90vw;width:max-content}
 @media (min-width:760px){#tabs{position:static;box-shadow:none;max-width:860px;margin:0 auto;border:0;background:none;gap:28px;padding:0 20px}#tabs a{flex:none;padding:10px 2px;border-top:0;border-bottom:3px solid transparent}#top{padding-top:28px}#main{padding-top:22px;padding-bottom:60px}.hero{margin-inline:0;padding:34px 44px 34px 34px}.shelf{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:26px}.slip{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -218,7 +218,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rcseg{display:flex;justify-content:center;gap:24px;border-bottom:1px solid color-mix(in srgb,var(--rdfg) 15%,transparent)}
 .rcseg button{min-height:44px;padding:0 6px;border-bottom:3px solid transparent;color:var(--rdmut)}.rcseg .on{color:var(--rdfg);font-weight:600;border-color:var(--rcred)}
 .rcscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 24px 0}.rcscroll::after{content:"";display:block;height:40vh}   /* 留白放在裡面，橫放時才縮得下去 */
-.rctext,.rcsrc,.rchelp,.rcfoot>*{max-width:640px;margin-left:auto;margin-right:auto}
+.rctext,.rchelp,.rcfoot>*{max-width:640px;margin-left:auto;margin-right:auto}
 .rctext{font-size:calc(var(--rdsize)*1.12);line-height:var(--rdlh);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rcover[data-font=serif] .rctext{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:500}
 .rctext p{margin:0 0 1em}.rctext i{font-style:normal}
@@ -237,7 +237,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rctext .now{background:color-mix(in srgb,var(--accent) 34%,transparent);border-radius:3px}
 .rctext .near,.rcnear{text-decoration:underline dotted;text-underline-offset:.25em}
 .rctext .hint,.rchint{color:var(--rchint)}.rctext .miss,.rcmiss{color:var(--rcmiss)}.rctext .pass{color:var(--rdmut)}
-.rcsrc{font-size:12.5px;color:var(--rdmut);text-align:center}
+
 .rchelp{border:1px solid color-mix(in srgb,var(--rdfg) 20%,transparent);border-radius:6px;padding:14px 16px;margin-bottom:22px;font-size:15px;line-height:1.7}.rchelp p{margin:0 0 8px}.rchelp ol{margin:0 0 8px;padding-left:1.4em}
 .rcfoot{background:var(--rdbar);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
 .rcmsg{font-size:14.5px;line-height:1.5;min-height:22px;text-align:center}
@@ -290,14 +290,23 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rdrow button,.rdmke,.rdx,.rdfind button,.rdselbar button{min-height:44px}.rdx{min-width:44px}.rdover[data-theme=night] .rdmkdel:not([data-armed]){color:#ee7a69}
 .qhead button{min-width:44px}.qform textarea{overflow-y:auto}.qform textarea::placeholder{color:var(--muted);opacity:1}
 .qhist{padding-top:0}.qhtop{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:10px 0 4px}.qhtop h2{margin:0}.qhx{min-width:44px;min-height:44px;font-size:20px}
-/* 設定：一列一個項目 */
-.sset>h2{margin-bottom:8px}
-.srow{display:flex;align-items:center;gap:16px;min-height:60px;padding:10px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none}.sset>:last-child{border-bottom:1px solid var(--line)}
-.srow .st{flex:1;min-width:0}.srow b{display:block;font-weight:600}.srow small{display:block;color:var(--muted);font-size:14px;line-height:1.5}
-.srow select{width:auto;max-width:54%;flex:none;text-overflow:ellipsis}.srow input[type=checkbox]{width:24px;height:24px;margin:0 6px;flex:none;accent-color:var(--accent)}label.srow,a.srow{cursor:pointer}
-.srow button{flex:none;min-height:44px;padding:6px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card)}.srow .act{flex:none;color:var(--accent)}
-.sset #loginMsg{border:0}.sset #loginMsg:empty{display:none}.sfocus{margin:0;padding:0 2px 4px}.sfocus label{margin:12px 0}
-.sabout{margin:0;border-top:1px solid var(--line)}.sabout summary{min-height:56px}.sabout p{font-size:15px}
+/* 設定：照 iPhone 的「設定」。灰底、白色圓角卡片，分隔線從文字開始 */
+.spt{font:700 32px/1.25 var(--ui);margin-bottom:14px}
+.sset{margin:0 0 26px}.sset>h2{font:400 14px/1.4 var(--ui);color:var(--muted-strong);margin:0 16px 7px}
+.scard{background:#fff;border-radius:20px;overflow:hidden}@media (prefers-color-scheme:dark){.scard{background:var(--card)}}
+.srow,.sabout>summary{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:10px 16px;margin:0;color:inherit;text-align:left;text-decoration:none;font-weight:400}
+.scard>*+.srow::after,.sabout>summary::after{content:"";position:absolute;top:0;left:60px;right:16px;border-top:1px solid var(--line)}
+.srow .st{flex:1;min-width:0}.srow b{display:block;font-weight:400;font-size:17px;line-height:1.4}.srow small{display:block;color:var(--muted);font-size:13.5px;line-height:1.45}
+.sic{flex:none;width:30px;height:30px;border-radius:7.5px;display:grid;place-items:center}.sic svg,.sav svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sav{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:400 27px/1 var(--ui);color:#fff;background:linear-gradient(#8fb4c4,#3b6c84)}.sav svg{width:36px;height:36px;stroke-width:1.5}
+.sme{padding-block:14px}.sme b{font-weight:600;font-size:19px}.scard>.sme+.srow::after{left:88px}.scard>#login b,.scard>#logout b{color:var(--accent)}#logout b{color:var(--red)}#login:disabled{opacity:.5}
+.sgo,.sabout>summary::before{flex:none;width:9px;height:9px;margin:0 4px 0 0;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.6}.sabout>summary::before{order:9;margin-left:auto}.sabout[open]>summary::before{transform:rotate(135deg)}
+.srow select{width:auto;max-width:50%;flex:none;min-height:44px;padding:4px 0 4px 8px;border:0;background:transparent;color:var(--muted-strong);text-align:right;text-align-last:right;text-overflow:ellipsis}.srow option{color:var(--ink);background:var(--card)}
+.srow input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:#c4cdcf;position:relative;transition:background .2s;cursor:pointer}.srow input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}.srow input[type=checkbox]:checked{background:#3f8f63}.srow input[type=checkbox]:checked::after{transform:translateX(20px)}
+label.srow,a.srow{cursor:pointer}div.srow button{flex:none;min-height:44px;padding:4px 0 4px 12px;color:var(--accent)}button.srow:active,a.srow:active,.sabout>summary:active{background:var(--track)}
+.srow:focus-visible,.sabout>summary:focus-visible{outline-offset:-3px;border-radius:20px}
+.scard #loginMsg{padding:0 16px 12px}.scard #loginMsg:empty{display:none}.sfocus{margin:0;padding:0 16px 12px 60px}.sfocus label{margin:12px 0}
+.sabout{margin:0}.sabout>summary{font-size:17px}.sabout p{padding:0 16px 0 60px;font-size:15px;max-width:none}
 /* 今天：接著讀、讀新書。寫 section.now：背誦畫面「現在要背的字」也叫 now，不能連它一起排版 */
 section.now{display:flex;gap:18px;align-items:flex-start;padding-top:6px}.now .cover.lg{width:clamp(112px,34vw,150px)}.nowt{flex:1;min-width:0}.now h1{font:700 24px/1.35 var(--kai)}.nowc{font:18px/1.5 var(--kai);margin-top:6px}
 .nowb{height:5px;border-radius:3px;background:var(--track);margin:12px 0 2px;overflow:hidden}.nowb i{display:block;height:100%;background:var(--accent)}.now .main{margin-top:12px;min-width:112px;min-height:46px}
