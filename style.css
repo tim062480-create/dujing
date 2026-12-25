@@ -444,9 +444,8 @@ body[data-v=ask] #top{width:100%}
 .cover:not(.pic,.plus,.talk){background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.1) 4%,transparent 9%,transparent 90%,rgba(0,0,0,.22)),url(covers/jin.webp?v=1) center/cover,var(--c)}
 .cover:not(.pic,.plus,.talk)::after{left:7%;right:auto;width:1px;border:0;background:rgba(0,0,0,.28);box-shadow:1px 0 0 rgba(255,255,255,.1)}
 .slip{background:linear-gradient(90deg,#efe4c8,#f8f1dd 30%,#f3e9cf);color:#2b2118;border-radius:1px;box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 0 0 2px #f6eed8,inset 0 0 0 3px rgba(140,98,40,.7)}
-.cover.talk{overflow:hidden;background:var(--c);container-type:inline-size;display:flex;flex-direction:column}.cover.talk::after{left:0;right:0;top:0;bottom:0;width:auto;border:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 4%,transparent 8%)}
-.cover.talk img{display:block;width:100%;height:auto;aspect-ratio:360/330;object-fit:cover;border-bottom:1.5px solid #d9b871}
-.tkt{flex:1;display:grid;place-items:center;font:700 15.5cqw/1.1 var(--kai);letter-spacing:.04em;color:#f8ebc9;white-space:nowrap;padding-top:3cqw}.cover .tkw{margin:0;display:block;text-align:center;font:9.5cqw/1.2 var(--ui);color:#e6d7ae;padding-bottom:6cqw;white-space:nowrap}.bk .tkt{margin:0}
+.cover.talk{overflow:hidden;background:var(--c)}.cover.talk::after{left:0;right:0;top:0;bottom:0;width:auto;border:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 4%,transparent 8%)}
+.cover.talk img{display:block;width:100%;height:100%;object-fit:cover}
 /* 閱讀工具列：和分頁列同一套線條圖示 */
 .rdctl svg,.rdselbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}.rdctl button b{line-height:1}.rdctl button{gap:4px}.rdctl button small{font-size:12.5px;letter-spacing:.02em}
 .rdselbar button{display:flex;align-items:center;gap:6px}.rdselbar svg{width:19px;height:19px}
