@@ -199,7 +199,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rdover[data-font=kai] .rdtext,.rcover[data-font=kai] .rctext{font-family:var(--kai)}
 .rdhd{display:block}
 .rdctl.four{grid-template-columns:repeat(4,1fr)}
-.rdprog .pg{flex:none;min-width:44px;min-height:40px;font-size:24px;color:var(--rdfg);line-height:1}
+.rdprog .pg{flex:none;min-width:44px;min-height:44px;font-size:24px;color:var(--rdfg);line-height:1}
 .rdprog .rdbar{pointer-events:none}
 .rdnav button{border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent);border-radius:6px;min-height:46px}
 .rdfocus{background:var(--card)}.rdfocus .bt button,.rdnb button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line)}
