@@ -28,7 +28,7 @@ for (const id of ["hb", "tsg", "wlsg", "sxg"]) { const a = JSON.parse(fs.readFil
   ok((await txt("#rcText .sel")) === "是道則進，非道則退。" && (await pg.$$("#rcText p.rcscr")).length === 124 && await pg.isVisible("#rcSeg"), "背這段：只有經文，124 節連成一篇，停在選的那句"); await shot("5-pick");
   await pg.click("#rcSeg [data-k=all]"); await wait(400); ok((await txt("#rcText")).includes("田夫"), "切到經文和註解"); await pg.click("#rcSeg [data-k=scr]"); await wait(400);
   await pg.click("#rcRange [data-r=all]"); await pg.click("#rcStart"); await wait(300);
-  ok(await pg.evaluate(() => { const c = [...document.querySelectorAll("#rcText i.h")]; return c.length === rc.end - rc.start && c.every(e => getComputedStyle(e).color === "rgba(0, 0, 0, 0)") }), "開始背誦把後面的字遮起來");
+  ok(await pg.evaluate(() => { const c = [...document.querySelectorAll("#rcText i.h")]; return c.length === rc.end - rc.start && c.every(e => getComputedStyle(e).color === "rgba(0, 0, 0, 0)") }), "開始背誦把後面的字遮起來"); ok(await pg.evaluate(() => { const a = document.querySelector("#rcText .now"), r = a.getBoundingClientRect(), n = a.nextElementSibling.getBoundingClientRect(), f = parseFloat(getComputedStyle(a).fontSize); return r.width < f * 1.5 && Math.abs(r.top - n.top) < 3 }), "現在要背的字只標那一個字，句子沒有被切開");
   await pg.evaluate(() => __say("世道澤近飛道澤退")); ok(await pg.evaluate(() => rc.pos - rc.start === 8 && recLv("hb", "22_0") === 1) && (await pg.$$("#rcText .got")).length === 1, "同音字算對，背完一句畫一個圈");
   await pg.click("#rcLive [data-h='3']"); await pg.evaluate(() => __say("世道澤近飛道澤退不履邪徑")); await wait(500); await shot("6-live"); await pg.evaluate(() => __say("世道澤近飛道澤退不履邪徑不欺暗室"));
   ok(await pg.evaluate(() => rec.hb["23_0"][0] === 0 && rec.hb["23_0"][1] === todayN() + 1), "看提示才背出來的句子，明天再背");
