@@ -4,7 +4,8 @@ let rdBackTo=null,rdAt=null;   // 從原文點「法師講解」打開講記：�
 let rdPeek="";   // 從搜尋結果打開的書：先不記讀到哪裡
 let rdCur=null,rdBar=true,rdSaveT=null,rdRestoring=false;
 // 以「段」為單位、每段有標題的書（例如彙編）；□ 是電子版缺字，用原書字形圖片顯示（不改文字）
-const rdU=b=>(b&&b.unit)||"集";
+const rdU=b=>(b&&b.unit)||"集",rdNo=(n,b)=>n===0?"書前":`第 ${n} ${rdU(b)}`;   // 彙編開頭的題辭是第 0 段，其他段的編號不變
+
 const RD_GLYPH={hb:{7:"glyph/g1.png",127:"glyph/g2.png"}};
 const RD_VOL=["書前","卷一","卷二","卷三","卷四","書末"];
 function rdGlyph(p,bid){bid=bid||(rdCur&&rdCur.id);const gn=+(p.dataset.n||(rdCur&&rdCur.n));const src=RD_GLYPH[bid]&&RD_GLYPH[bid][gn];if(!src||!p.textContent.includes("□"))return;
@@ -26,7 +27,7 @@ const RD_INTRO={
  wlsg:{"q":[["無量壽經者，如來稱性之極談，眾生本具之化儀；一乘之了義，萬善之總門，淨土群經百數十部之綱要，一大藏教之指歸也。不但統攝事理因果，融會顯密性相，而且詳陳苦樂，照真達俗，是以我佛屢說，諸師競譯，東來最早，譯本獨多。","梅光羲居士〈重印無量壽經五種原譯會集序〉","wlsg#2"],["《無量壽經》在現在有九種不同的版本，我們所選擇的是夏蓮居老居士會集的本子，依照朝代先後來排列，這是最後，就是第九個本子。","淨空法師《淨土大經解演義》第 1 集","wls/1"]],"n":"收錄書前的序和三偈、經文 48 品、書後的跋和《大經合讚》。"},
  tsg:{"q":[["太上感應篇，相傳為晉抱朴子葛洪所作；道藏及宋史藝文志，皆著錄。開宗明義曰：「禍福無門，惟人自召；善惡之報，如影隨形。」蓋彰善癉惡，勸誡世人，知所警惕，而有所趨避取捨也！","周邦道居士〈太上感應篇註講證案彙編序〉","hb#1"]],"n":"文字依 book.bfnn.org 的版本。"},
  sxg:{"q":[["《十善業道經》在前清教學，在佛法教化眾生，這是最重要的一部經論。經文不長，普遍流行，利益國家，利益社會。","淨空法師《十善業道經》第 6 集","sx/6"],["所以《十善業道》這部經，在我們佛家常講，經典有四大類：教、理、行、果，這是屬於行，偏重在行門，我們要老老實實去做。","淨空法師《十善業道經》第 7 集","sx/7"]],"n":"依專集網電子版分成三段：雍正皇帝上諭、經文、蕅益大師《十善業道經節要》。"},
- hb:{"q":[["此註講證案彙編，係彙集古今各家所作之菁華，比次而成。","周邦道居士〈太上感應篇註講證案彙編序〉","hb#1"],["《感應篇彙編》為古今注此篇者之冠，文理俱佳，俾熟讀而詳審以行之，則人人可以為良民，人人可以了生死矣。","印光大師〈復四川謝誠明居士書〉，本書書前〈印光大師談《感應篇》〉收錄","hb#5"]],"n":"依《感應篇》經文分成 134 段，只放原文。"},
+ hb:{"q":[["此註講證案彙編，係彙集古今各家所作之菁華，比次而成。","周邦道居士〈太上感應篇註講證案彙編序〉","hb#1"],["《感應篇彙編》為古今注此篇者之冠，文理俱佳，俾熟讀而詳審以行之，則人人可以為良民，人人可以了生死矣。","印光大師〈復四川謝誠明居士書〉，本書書前〈印光大師談《感應篇》〉收錄","hb#5"]],"n":"最前面是原書的兩頁題辭，接著依《感應篇》經文分成 134 段，只放原文。"},
  dzg:{"q":[["清朝的李毓秀夫子，他就是根據《小學》裡面最重要的內容，把它抓出它的綱領，編成這本《弟子規》；離我們的生活是完全相應，沒有一句做不到，而且也把《小學》的重點都包含進來。","蔡禮旭老師《弟子規》第 4 集","dzg/4"]]},
  sx:{"q":[["如果沒有十善業的基礎，念佛是不能往生的。何以見得？佛在《觀無量壽佛經》上告訴我們，未修淨業之前要先修三福，三福是大乘佛法的基礎，像我們蓋房子、蓋大樓，這是打地基，十善業道是基礎。如果沒有這個基礎，無論修學哪一個法門都不能成就，所以它是共同的基礎。","淨空法師《十善業道經》第 7 集","sx/7"],["這部經雖然佛教初學，但是它直通如來果地。","淨空法師《十善業道經》第 8 集","sx/8"]]},
  lfg:{"q":[["了凡先生姓袁，他的名字叫黃，紅黃藍白黑的黃，字坤儀，他是當時江南吳江縣人。他生於明世宗（世宗是明朝第十二代的皇帝）嘉靖十四年，公元一五三五年。","淨空法師《了凡四訓》講記第 1 集","lf/1"],["改造命運，從哪裡改起？從自己的習氣、過失下手。","淨空法師《了凡四訓》講記第 3 集","lf/3"]],"n":"分段參考維基文庫，字沒有改。每段下面的「法師講解」，會打開淨空法師講記裡引這段原文的地方。"},
@@ -52,16 +53,17 @@ async function openWhole(b,id,n){
   const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok,at=rdAt;rdAt=null;
   if(rdCur&&rdCur.whole&&rdCur.id===id&&!o.hidden){rdJump(n,0,true);return}   // 已經打開這本：直接跳過去
   if(o.hidden)ovPush(closeEp);o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;rdChLabel(b);
-  rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  rdCur=null;$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let js=rdWholeCache[id];
   if(!js){try{js=await bookData(id)}catch(e){if(tok===rdOpenTok){tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這本書，請檢查網路後再試一次。"))}return}}
   if(tok!==rdOpenTok||o.hidden)return;
   tx.innerHTML="";const flat={p:[],cls:[]},offs={},secs=[];
-  js.forEach((j,k)=>{const sn=j.n||b.eps[k][0];offs[sn]=flat.p.length;secs.push(sn);
+  js.forEach((j,k)=>{const sn=j.n??b.eps[k][0];offs[sn]=flat.p.length;secs.push(sn);
     const sec=mkEl("section","rdsec far"),box=mkEl("div"),h=mkEl("header","rdhd tl rdsech");sec.append(box);h.id="rdS"+sn;h.dataset.n=sn;
-    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t?`第 ${sn} ${rdU(b)}`:"",((b.vols||RD_VOL)[j.vol])||"",j.sub||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
+    h.append(mkEl("h1",null,j.t||`第 ${sn} ${rdU(b)}`),mkEl("p",null,[j.t&&sn?`第 ${sn} ${rdU(b)}`:"",sn?((b.vols||RD_VOL)[j.vol])||"":"",j.sub||"",j.pg?`原書第 ${j.pg} 頁`:""].filter(Boolean).join("・")));box.appendChild(h);tx.appendChild(sec);
     j.p.forEach((s,i)=>{const g=flat.p.length;flat.p.push(s);flat.cls.push((j.cls&&j.cls[i])||null);
       const p=mkEl("p",(j.cls&&j.cls[i])||null,s);p.dataset.i=g;p.dataset.n=sn;box.appendChild(p)});
+    if(j.img){const[src,w,hh,alt]=j.img,f=mkEl("figure","rdimg"),im=mkEl("img");im.src=`${BASE}${id}/${src}?v=1`;im.width=w;im.height=hh;im.alt=alt;f.append(im,mkEl("figcaption",null,alt));box.appendChild(f)}   // 原書是圖片的頁，直接放原圖
     if(b.talkOf&&j.talk&&j.talk.length)box.appendChild(rdTalkLine(b.talkOf,j.talk))});
   const end=mkEl("p","rdend","— 全書完 —");tx.appendChild(end);
   tx.appendChild(rdSrcLine(`文字來源：${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}`,RD_SRC[id]));if(b.kind==="orig")LS.srcLine(id,tx);
@@ -115,7 +117,7 @@ function rdSecPos(){const o=$("rdOver"),ot=o.getBoundingClientRect().top,line=o.
   for(const s of rdCur.secs){const r=rdSecBox(s);if(r&&r.top<=line)n=s;else break}
   const r=rdSecBox(n);return{n,pos:r?Math.max(0,Math.min(1,(line-r.top)/r.h)):0}}
 function rdWholeSec(force){if(!rdCur||!rdCur.whole)return;const n=force?rdCur.n:rdSecPos().n;if(!force&&n===rdCur.n&&$("rdTitle").dataset.n==n)return;rdCur.n=n;
-  const b=rdCur.b,i=rdCur.secs.indexOf(n);$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;$("rdTitle").dataset.n=n;
+  const b=rdCur.b,i=rdCur.secs.indexOf(n);$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;$("rdTitle").dataset.n=n;
   $("rdChPrev").disabled=i<=0;$("rdChNext").disabled=i>=rdCur.secs.length-1}
 // ---- 閱讀畫面 ----
 // 明體選了才下載（iPhone 沒有內建）；黑體用每台裝置自己的，不用下載
@@ -130,7 +132,7 @@ async function openEp(id,n){
   if(rdWhole(b))return openWhole(b,id,n);
   const tok=++rdOpenTok;rdChLabel(b);if(o.hidden)ovPush(closeEp);
   o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;
-  rdCur=null;$("rdTitle").textContent=`${b.name}・第 ${n} ${rdU(b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  rdCur=null;$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let j;try{if(b.kind==="qa")j=await QA.episode(n);else{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}}catch(e){if(tok!==rdOpenTok||o.hidden)return;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
   if(tok!==rdOpenTok||o.hidden)return;   // 等資料時已經關掉或改開別本
   rdCur={id,n,b};tx.innerHTML="";setTimeout(LS.update,0);
@@ -251,7 +253,7 @@ async function rdMkGuest(uid){let ks=[];try{ks=Object.keys(localStorage).filter(
     try{const d=DB.doc(`users/${uid}/readmarks/${k}`),sn=await d.get(),all=rdMkUnion(sn.exists?sn.data().items||[]:lsGet(`fl_rdm_${uid}_${k}`,[]),its);await d.set({items:all,ts:Date.now()});lsPut(`fl_rdm_${uid}_${k}`,JSON.stringify(all));lsPut(g,null)}catch(e){}}}
 // 經文補過字的書：以前標的重點，段號和字數是舊的。用已知的差距 [段, 字] 試著對回來，和當時記下的字完全相同才移；對不上的不動、不刪
 // 彙編 2026-12-25 補了書第 605 頁：第 131 段開頭多 244 字，原本單獨一段的「待補」拿掉，所以後面的段號少 1
-const RD_MOVED={hb_all:[[-1,0],[-1,244]]};
+const RD_MOVED={hb_all:[[2,0],[1,0],[1,244]]};   // 2026-12-26 最前面多了題辭 2 段；12-25 第 605 頁補字、少一個「待補」段
 function rdMkFit(){const mv=RD_MOVED[rdMk.key];if(mv)(rdMk.items||[]).forEach(m=>{if(!m.t||rdText(m)===m.t)return;
   for(const[d,k]of mv){const x={p:m.p+d,s:m.s+k,pe:m.pe+d,e:m.e+(m.pe===m.p?k:0)};if(rdText(x)===m.t){Object.assign(m,x);return}}})}
 // 把重點畫進段落（不改經文，只是包上 <mark>）
