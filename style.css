@@ -297,7 +297,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .srow select{width:auto;max-width:54%;flex:none;text-overflow:ellipsis}.srow input[type=checkbox]{width:24px;height:24px;margin:0 6px;flex:none;accent-color:var(--accent)}label.srow,a.srow{cursor:pointer}
 .srow button{flex:none;min-height:44px;padding:6px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card)}.srow .act{flex:none;color:var(--accent)}
 .sset #loginMsg{border:0}.sset #loginMsg:empty{display:none}.sfocus{margin:0;padding:0 2px 4px}.sfocus label{margin:12px 0}
-.sabout{margin:0;border-top:1px solid var(--line)}.sabout summary{min-height:56px}.sabout p{font-size:15px}.hello p{font-size:17px;line-height:1.8}
+.sabout{margin:0;border-top:1px solid var(--line)}.sabout summary{min-height:56px}.sabout p{font-size:15px}
 /* 今天：接著讀、讀新書。寫 section.now：背誦畫面「現在要背的字」也叫 now，不能連它一起排版 */
 section.now{display:flex;gap:18px;align-items:flex-start;padding-top:6px}.now .cover.lg{width:clamp(112px,34vw,150px)}.nowt{flex:1;min-width:0}.now h1{font:700 24px/1.35 var(--kai)}.nowc{font:18px/1.5 var(--kai);margin-top:6px}
 .nowb{height:5px;border-radius:3px;background:var(--track);margin:12px 0 2px;overflow:hidden}.nowb i{display:block;height:100%;background:var(--accent)}.now .main{margin-top:12px;min-width:112px;min-height:46px}

@@ -200,10 +200,8 @@ function vRecite(m){const b=rcBook(),g=bookGot(b),e=nextSec(b),due=recDue();
   const c=mkEl("section");c.append(mkEl("p","big",`記住 ${g.got}／${g.all} 句`),dots(b));const lg=mkEl("p","legend");Object.keys(DOT).forEach(k=>{const x=mkEl("span");x.append(mkEl("i","dot "+k),DOT[k]);lg.appendChild(x)});c.appendChild(lg);
   const bt=mkEl("div","bt");if(e)bt.appendChild(btn("main",g.got?`接著背第 ${e[0]} 段`:"從頭開始背",()=>rcSection(b.id,e[0])));if(due.length)bt.appendChild(btn("",`複習 ${due.length} 句`,rcReview));c.appendChild(bt);m.appendChild(c);
   m.appendChild(mkEl("h2",null,b.id==="hb"?"點一句經文開始背":"點一段開始背"));toc(m,b,x=>rcSection(b.id,x[0]),e&&e[0],true)}
-// 進站聲明：每台裝置只跳一次；設定的「說明與來源」一直看得到
+// 本站聲明：放在設定的「說明與來源」
 const HELLO="本網頁由個人製作，若有不周全之處，請諸位大德海涵，並歡迎提出建議。";
-function hello(){if(lsGet("dj_hello",0))return;const d=mkEl("dialog","fbd hello"),h=mkEl("h2",null,"歡迎使用"),bt=mkEl("div","bt");d.id="hello";h.id="helloT";d.setAttribute("aria-labelledby","helloT");
-  const ok=btn("main","開始使用",()=>d.close());ok.autofocus=true;bt.append(ok,btn("","提出建議",()=>{d.close();fb.open(false)}));d.append(h,mkEl("p",null,HELLO),bt);d.onclose=()=>{lsSet("dj_hello",1);d.remove()};document.body.append(d);d.showModal()}
 // 設定：一列一個項目，左邊名稱和一句說明，右邊操作。長的說明和來源都收在最下面的「說明與來源」
 function setRow(t,sub,ctl,tag){const r=mkEl(tag||"div","srow"),x=mkEl("span","st");x.append(mkEl("b",null,t));if(sub)x.append(mkEl("small",null,sub));r.append(x);if(ctl)r.append(ctl);return r}
 function setSec(m,t){const s=mkEl("section","sset");s.append(mkEl("h2",null,t));m.append(s);return s}
@@ -260,8 +258,8 @@ if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEa
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
   try{const[a,q]=await Promise.all([fetch("books/index.json?v=2").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
-  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||!!$("hello"),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
-  hello();const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(swInit);
+  window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy(),asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
+  const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(swInit);
   try{await fbGot;firebase.initializeApp(window.FIREBASE_CONFIG);fbAuth=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true});const pp=DB.enablePersistence&&DB.enablePersistence({synchronizeTabs:true});if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}
     fbAuth.getRedirectResult().catch(loginErr);fbAuth.onAuthStateChanged(onUser);if(view==="set")render()}catch(e){}
 })();
