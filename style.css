@@ -461,3 +461,5 @@ body[data-v=ting] .vol{margin-top:0}
 body[data-v=ting] #main>.pt+section:not(.rows):not(:has(.tghost)){margin-top:110px}body[data-v=ting]:has(.tghost) #main>.pt{font-size:clamp(20px,calc((100vw - 42px)/13.2),34px);letter-spacing:0;margin-bottom:70px}
 /* 介紹只引原文，下面標出處 */
 .intro blockquote{margin:0 0 14px;max-width:42em}.intro blockquote p{font:18px/1.75 var(--kai);margin:0 0 4px}.intro cite{display:block;font-style:normal;font-size:14px;color:var(--muted)}
+/* 讀新書：引原文，整句顯示不截斷，下面標是誰說的 */
+.cardi:has(+.cardby){white-space:normal;overflow:visible}.cardby{color:var(--muted);font-size:14px;line-height:1.5}

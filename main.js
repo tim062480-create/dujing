@@ -122,10 +122,11 @@ function tdRecite(m,big){const b=rcBook(),e=nextSec(b),due=recDue(),g=bookGot(b)
   if(l.children.length)m.appendChild(l)}
 // 讀新書：一列一本，左邊封面，右邊書名、一行簡介、標籤；點整列打開書本頁
 const TAGS={lfg:["可背誦","改造命運"],wls:["淨空法師","淨土"],gy:["淨空法師","因果"],dzg:["蔡禮旭老師","生活規範"],sx:["淨空法師","十善"],lf:["淨空法師","改造命運"],wlsg:["可背誦","淨土"],tsg:["可背誦","因果"],hb:["可背誦","註解與故事"],sxg:["可背誦","十善"],qat:["淨空老法師","現場答問"],qe1:["黎澍","因果"],qe2:["宏琳法師","念佛"],qe3:["淨空老法師","教育"]};
-const LEAD={lfg:"四篇家訓原文，每段都連到淨空法師的講解。",wls:"《無量壽經》逐段講解，2010 年起講了 600 集。",gy:"每天早上半小時，講種善得善、造惡得惡的道理。",dzg:"從孝順父母、待人接物講起，輕鬆好入門。",sx:"講十善，學佛做人的根本。",lf:"袁了凡寫給兒子的四篇家訓：命運可以改變。",wlsg:"夏蓮居會集本，全部 48 品原文。",tsg:"「禍福無門，惟人自召」，全文只有一千多字。",hb:"逐句註解，加上古今的靈驗故事。",sxg:"佛在龍宮說十善業，附蕅益大師節要。",qat:"2000 到 2001 年現場問答，照錄音整理。",qe1:"黎澍口述在冥間當判官的見聞，附白話。",qe2:"居士問、法師答，談念佛和修行。",qe3:"談孩子的品德教育，一共 6 則。"};
-const lead=b=>LEAD[b.id]||(b.kind==="qa"?`${b.vols?b.vols.map(v=>v.replace(/^.*、/,"").replace(/篇$/,"")).slice(0,4).join("、")+"等問答":"一問一答"}。`:intro(b));
+// 「讀新書」的短介紹：[原文, 誰說的]，一字不改；用 src/經本介紹/check_lead.py 逐字核對
+const LEAD={"wls":["這部經是佛當年在世多次宣講，那就是非常重要的一部經典。","淨空法師"],"wlsg":["一乘之了義，萬善之總門","梅光羲居士"],"gy":["《感應篇》這一篇文章，是從聖賢立心發願，一直落實到生活處事待人接物。","淨空法師"],"tsg":["禍福無門，惟人自召；善惡之報，如影隨形。","《太上感應篇》經文"],"hb":["彙集古今各家所作之菁華，比次而成。","周邦道居士"],"sx":["這部經雖然佛教初學，但是它直通如來果地。","淨空法師"],"sxg":["這是屬於行，偏重在行門，我們要老老實實去做。","淨空法師"],"dzg":["我們把《弟子規》學好，就是把《小學》的根基扎好。","蔡禮旭老師"],"lf":["這本書是我在二十六歲，剛剛接觸佛法，第一本念的書；它對我的影響非常之大，可以說影響了我一生。","淨空法師"],"lfg":["改造命運，從哪裡改起？從自己的習氣、過失下手。","淨空法師"],"qat":["我每天在這邊給諸位解答一個小時。","淨空法師"],"qe1":["寓勸善懲惡之意，於世道人心大有裨益。","悟道法師"],"qe2":["又簡捷，又方便，好下手的只有淨土持名念佛。","宏琳法師"],"qe3":["聖賢教育沒有別的，無非教我們從習性恢復到本性本善而已。","淨空法師"]};
+const lead=b=>LEAD[b.id]?LEAD[b.id][0]:(b.kind==="qa"?`${b.vols?b.vols.map(v=>v.replace(/^.*、/,"").replace(/篇$/,"")).slice(0,4).join("、")+"等問答":"一問一答"}。`:intro(b));
 function bookCard(b){const c=btn("card","",()=>go("book/"+b.id)),t=mkEl("span","cardt"),g=mkEl("span","tags");c.dataset.id=b.id;
-  [bookLen(b),...(TAGS[b.id]||[b.author])].forEach((x,i)=>g.append(mkEl("i",i?null:"on",x)));t.append(mkEl("b",null,b.name),mkEl("span","cardi",lead(b)),g);c.append(cover(b),t);return c}
+  [bookLen(b),...(TAGS[b.id]||[b.author])].forEach((x,i)=>g.append(mkEl("i",i?null:"on",x)));t.append(mkEl("b",null,b.name),mkEl("span","cardi",lead(b)),...(LEAD[b.id]?[mkEl("span","cardby","—— "+LEAD[b.id][1])]:[]),g);c.append(cover(b),t);return c}
 function tdNew(m){const L=newBooks();if(!L.length)return;const s=mkEl("section","tdnew"),h=mkEl("div","sech");h.append(mkEl("h2",null,"讀新書"));if(L.length>5)h.append(btn("pill","看全部",()=>go("new")));s.append(h);
   const by=k=>L.filter(b=>(b.kind||"talk")===k),pick=[...by("orig").slice(0,2),...by("talk").slice(0,2),...by("qa").slice(0,1)];(pick.length<5?[...new Set([...pick,...L])].slice(0,5):pick).forEach(b=>s.append(bookCard(b)));m.append(s)}
 // 讀新書：還沒讀過的書，一本一張介紹卡
