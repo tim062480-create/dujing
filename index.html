@@ -19,14 +19,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
 // crossOrigin 不能拿掉：沒有它，瀏覽器不會列出下載過的字型檔，就存不進離線檔
-function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);return l}
+function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);if(window.songFont)songFont();return l}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
 <link rel="stylesheet" href="style.css?v=34">
 <link rel="stylesheet" href="looks.css?v=1">
 <script>
-// 網站風格：yue 月映蓮池、zhu 朱絲欄；沒選過就是原本的樣子
-(()=>{let k="";try{k=localStorage.getItem("dj_look")||""}catch(e){}if(k!=="yue"&&k!=="zhu")return;document.documentElement.dataset.look=k;if(k==="yue"){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap";document.head.append(l)}})();
+// 網站風格（設定裡可以選，只記在這台裝置）：yue 月映蓮池（預設）、zhu 朱絲欄；old 是改版前的樣子，只給本機比對用
+// 明體標題：排在楷體後面載，不和經文、登入元件搶網速
+function songFont(){const D=document;if(D.documentElement.dataset.look!=="yue"||!D.getElementById("kai")||D.getElementById("song"))return;const l=D.createElement("link");l.id="song";l.rel="stylesheet";l.crossOrigin="anonymous";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap";D.head.append(l)}
+function lookSet(k){const D=document,z=k==="zhu";D.documentElement.dataset.look=z?"zhu":"yue";D.querySelectorAll("meta[name=theme-color]").forEach((m,i)=>m.content=z?["#f6eedc","#1e1814"][i]:"#0a1f30");
+songFont()}
+(()=>{let k="";try{k=localStorage.getItem("dj_look")}catch(e){}if(k!=="old")lookSet(k)})();
 </script>
 </head>
 <body>
