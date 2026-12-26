@@ -191,6 +191,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rdvidtop{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-size:13px;padding:0 2px 0 max(12px,env(safe-area-inset-left))}.rdvidtop span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdvidtop .rdib{color:#fff;flex:none}
 /* 長書：每段一個方框；.far 是離畫面還遠、先不排版的段 */
 .rdsec{display:flow-root;overflow-anchor:none}.rdsec+.rdsec{padding-top:3em}.rdsec.far{overflow:hidden}.rdsec.far>div{display:none}.rdover{overflow-anchor:none}
+.rdimg{margin:1.6em auto;text-align:center}.rdimg img{width:min(100%,360px);height:auto;background:#fff;border-radius:4px}.rdimg figcaption{color:var(--rdmut);font-size:.78em;margin-top:.5em}
 .rdtext .rdend{text-align:center;text-indent:0;color:var(--rdmut);font-size:.8em;margin:2.5em 0 1em}
 /* ===== 閱讀畫面在這個網站的調整 ===== */
 .rdover,.rcover{--accent:#23566f;--onaccent:#f4f8f8}.rdover[data-theme=night],.rcover[data-theme=night]{--accent:#8fc1d6;--onaccent:#0e2029}
@@ -443,9 +444,8 @@ body[data-v=ask] #top{width:100%}
 .cover:not(.pic,.plus,.talk){background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.1) 4%,transparent 9%,transparent 90%,rgba(0,0,0,.22)),url(covers/jin.webp?v=1) center/cover,var(--c)}
 .cover:not(.pic,.plus,.talk)::after{left:7%;right:auto;width:1px;border:0;background:rgba(0,0,0,.28);box-shadow:1px 0 0 rgba(255,255,255,.1)}
 .slip{background:linear-gradient(90deg,#efe4c8,#f8f1dd 30%,#f3e9cf);color:#2b2118;border-radius:1px;box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 0 0 2px #f6eed8,inset 0 0 0 3px rgba(140,98,40,.7)}
-.cover.talk{overflow:hidden;background:var(--c);container-type:inline-size;display:flex;flex-direction:column}.cover.talk::after{left:0;right:0;top:0;bottom:0;width:auto;border:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 4%,transparent 8%)}
-.cover.talk img{display:block;width:100%;height:auto;aspect-ratio:360/330;object-fit:cover;border-bottom:1.5px solid #d9b871}
-.tkt{flex:1;display:grid;place-items:center;font:700 15.5cqw/1.1 var(--kai);letter-spacing:.04em;color:#f8ebc9;white-space:nowrap;padding-top:3cqw}.cover .tkw{margin:0;display:block;text-align:center;font:9.5cqw/1.2 var(--ui);color:#e6d7ae;padding-bottom:6cqw;white-space:nowrap}.bk .tkt{margin:0}
+.cover.talk{overflow:hidden;background:var(--c)}.cover.talk::after{left:0;right:0;top:0;bottom:0;width:auto;border:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 4%,transparent 8%)}
+.cover.talk img{display:block;width:100%;height:100%;object-fit:cover}
 /* 閱讀工具列：和分頁列同一套線條圖示 */
 .rdctl svg,.rdselbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}.rdctl button b{line-height:1}.rdctl button{gap:4px}.rdctl button small{font-size:12.5px;letter-spacing:.02em}
 .rdselbar button{display:flex;align-items:center;gap:6px}.rdselbar svg{width:19px;height:19px}
@@ -460,6 +460,10 @@ body[data-v=ask] #top{width:100%}
 #tgGo{margin-top:14px;width:100%;max-width:360px}#tgNext,#tgPrev{flex:1;max-width:180px}.vlink.act{color:var(--accent);font-weight:600}
 body[data-v=ting] .vol{margin-top:0}
 body[data-v=ting] #main>.pt+section:not(.rows):not(:has(.tghost)){margin-top:110px}body[data-v=ting]:has(.tghost) #main>.pt{font-size:clamp(20px,calc((100vw - 42px)/13.2),34px);letter-spacing:0;margin-bottom:70px}
+/* 介紹只引原文，下面標出處 */
+.intro blockquote{margin:0 0 14px;max-width:42em}.intro blockquote p{font:18px/1.75 var(--kai);margin:0 0 4px}.intro cite{display:block;font-style:normal;font-size:14px;color:var(--muted)}
+/* 讀新書：引原文，整句顯示不截斷，下面標是誰說的 */
+.cardi:has(+.cardby){white-space:normal;overflow:visible}.cardby{color:var(--muted);font-size:14px;line-height:1.5}
 /* 講經搜尋 */
 body[data-v=ask]{--sky:326px}.qmode{margin:6px 0 12px}.qtalk{display:block;min-height:48px;width:100%;margin:16px 0 8px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);background:var(--card);font-size:17px}
 .qgrp>.qtk.qtk{border-radius:18px}.qtk{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:18px;box-shadow:var(--lift);margin-bottom:12px;padding:14px 18px}.qtk .s{display:block;font-size:14.5px;line-height:1.6;color:var(--muted);margin-bottom:4px}.qtk .n{white-space:nowrap}.qtk .x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;font:18px/1.75 var(--kai);color:var(--ink)}
