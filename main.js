@@ -25,7 +25,7 @@ function bookGot(b){let got=0,all=0;const m=rec[b.id]||{};b.eps.forEach(e=>{cons
 // ---- 書 ----
 const bookOf=id=>rdIdx&&rdIdx.books.find(b=>b.id===id);
 const canRc=b=>!!b&&(b.kind==="orig"||b.kind==="my");
-async function bookData(id){if(rdWholeCache[id])return rdWholeCache[id];{const b=bookOf(id);if(b&&b.kind==="qa")return rdWholeCache[id]=await QA.shelfBook(b)}const r=await fetch(`books/${id}.json?v=3`);if(!r.ok)throw 0;return rdWholeCache[id]=await r.json()}
+async function bookData(id){if(rdWholeCache[id])return rdWholeCache[id];{const b=bookOf(id);if(b&&b.kind==="qa")return rdWholeCache[id]=await QA.shelfBook(b)}const r=await fetch(`books/${id}.json?v=4`);if(!r.ok)throw 0;return rdWholeCache[id]=await r.json()}
 const isScr=j=>j.vol>=1&&j.vol<=4&&!/前言$/.test(j.t);
 // 自己加的文字：2026-12-25 起不再提供新增和修改；以前加過的還可以讀、背、刪除
 let my=[];
@@ -148,10 +148,10 @@ function vShelf(m){const pr=rdPref().prog||{},all=rdIdx.books,kind=b=>b.kind||"t
 let swId=0;const swOn=()=>"serviceWorker" in navigator&&(location.protocol==="https:"||lsRaw("dj_sw")==="1");
 async function swSave(urls,cb){const r=await navigator.serviceWorker.ready,id=++swId+"_"+Date.now();return new Promise(ok=>{const f=e=>{const d=e.data||{};if(d.id!==id)return;if(cb)cb(d);if(d.done>=d.total){navigator.serviceWorker.removeEventListener("message",f);ok(d)}};navigator.serviceWorker.addEventListener("message",f);r.active.postMessage({save:urls,id})})}
 function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/")).concat(new URL("kaichang.webp?v=1",location.href).href,new URL("liantang.webp?v=1",location.href).href,new URL("covers/jin.webp?v=1",location.href).href);
-    const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=3`),BASE+"hb/glyph/xuesou.webp?v=1",BASE+"pinyin.json?v=3",...Object.keys(CIMG).map(coverUrl),...Object.keys(TIMG).map(talkUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
+    const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=4`),BASE+"hb/glyph/xuesou.webp?v=1",BASE+"pinyin.json?v=3",...Object.keys(CIMG).map(coverUrl),...Object.keys(TIMG).map(talkUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
   window.addEventListener("offline",()=>toast("沒有網路，看的是存在這台裝置的內容"))}
 // 書本頁：把整本存下來。經文原本會自動存好；講經一集一個檔案，要按了才下載
-const offUrls=b=>b.kind==="orig"?[`books/${b.id}.json?v=3`].concat(b.id==="hb"?[BASE+"hb/glyph/xuesou.webp?v=1"]:[]):b.kind==="qa"?["books/qa.json?v=2","books/qa-more.json?v=1","books/qa-help.json?v=2"].concat(b.ep?["books/qa-talk.json?v=3"]:[]):b.eps.map(e=>`${BASE}${b.id}/${e[0]}.json?v=1`);
+const offUrls=b=>b.kind==="orig"?[`books/${b.id}.json?v=4`].concat(b.id==="hb"?[BASE+"hb/glyph/xuesou.webp?v=1"]:[]):b.kind==="qa"?["books/qa.json?v=2","books/qa-more.json?v=1","books/qa-help.json?v=2"].concat(b.ep?["books/qa-talk.json?v=3"]:[]):b.eps.map(e=>`${BASE}${b.id}/${e[0]}.json?v=1`);
 function offRow(b){if(!swOn()||b.kind==="my")return null;const k="dj_off_"+b.id,yes=lsRaw(k)||b.kind==="orig"&&lsRaw("dj_off"),mb=b.kind==="talk"||!b.kind?b.eps.reduce((a,e)=>a+(+e[2]||0),0)*2.9/1e6:4;
   if(yes)return mkEl("p","sub off","已存在這台裝置，沒有網路也能讀。");
   const w=mkEl("div","off"),t=mkEl("p","sub",""),x=btn("vlink",`存到這台裝置，沒有網路也能讀（約 ${mb<1?mb.toFixed(1):Math.round(mb)} MB）`,async()=>{x.disabled=true;t.textContent="下載中…";const d=await swSave(offUrls(b),d=>{t.textContent=`下載中… ${Math.round(d.done/d.total*100)}%`});if(d.fail){t.textContent=`有 ${d.fail} 個檔案沒存到，請檢查網路後再按一次。`;x.disabled=false}else{lsPut(k,"1");x.hidden=true;t.textContent="存好了，沒有網路也能讀。"}});
@@ -270,7 +270,7 @@ function dock(){const v=window.visualViewport,r=document.documentElement.style,o
 if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEach(e=>visualViewport.addEventListener(e,dock));["resize","pageshow"].forEach(e=>window.addEventListener(e,dock));["touchstart","touchend","touchcancel"].forEach(e=>window.addEventListener(e,x=>{dkTouch=x.touches.length>0;if(!dkTouch)dock()},{passive:true}));window.addEventListener("focusout",()=>[100,500,1200].forEach(t=>setTimeout(dock,t)));dock()}
 (async()=>{
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
-  try{const[a,q]=await Promise.all([fetch("books/index.json?v=4").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
+  try{const[a,q]=await Promise.all([fetch("books/index.json?v=5").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
   window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||TG.on,asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(()=>{skyOn();swInit()});
