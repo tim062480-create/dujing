@@ -172,3 +172,5 @@ html[data-look=yue] body[data-v=ting]:has(.tghost) #main>.pt{margin-bottom:20px;
 [data-look] .rdset{left:0;right:0;max-width:680px;background:var(--rdbg);border-radius:0;box-shadow:0 14px 24px -8px rgba(30,20,5,.2);border-bottom:1px solid var(--hair);padding:12px 22px 16px}[data-look] :is(.rdrow span,.rdrow button,.rdrow b){font:17px/1.3 var(--kai)}[data-look] .rdrow button{padding-inline:14px}[data-look] .rdrow button.on{font-weight:700}
 [data-look=yue] #tabs a{padding:7px 0 5px}
 @media (max-width:374px){.lookp [data-k=zhu] i::after{display:none}}
+/* 專注提醒的視窗 */
+[data-look] .rdfocus{border-radius:0;background:var(--bg);border:2px solid var(--rule);outline:1px solid var(--rule);outline-offset:-6px;padding:18px 20px;max-height:80vh;overflow-y:auto}[data-look] #rdFocusT{font:600 18px/1.5 var(--head)}[data-look] .rdfocus .sfocus{padding:0}

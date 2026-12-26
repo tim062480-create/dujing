@@ -23,8 +23,10 @@ function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
 <link rel="stylesheet" href="style.css?v=36">
-<link rel="stylesheet" href="looks.css?v=1">
+<link rel="stylesheet" href="looks.css?v=2">
 <script>
+// iPhone 從主畫面打開：整頁不捲、只有內容捲，固定在底部的分頁列就不會跟著浮起來
+if(navigator.standalone===true)document.documentElement.classList.add("app");
 // 網站風格（設定裡可以選，只記在這台裝置）：yue 月映蓮池（預設）、zhu 朱絲欄；old 是改版前的樣子，只給本機比對用
 // 明體標題：排在楷體後面載，不和經文、登入元件搶網速
 function songFont(){const D=document;if(D.documentElement.dataset.look!=="yue"||!D.getElementById("kai")||D.getElementById("song"))return;const l=D.createElement("link");l.id="song";l.rel="stylesheet";l.crossOrigin="anonymous";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap";D.head.append(l)}
@@ -49,7 +51,7 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <div id="rdOver" class="rdover" hidden data-theme="paper">
   <div class="rdtop"><button type="button" id="rdClose" class="rdib" aria-label="回到目錄">‹</button><b id="rdTitle"></b><button type="button" id="rdFindBtn" class="rdib rdfb" aria-label="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></svg></button><button type="button" id="rdSetBtn" class="rdib" aria-label="閱讀設定">Aa</button></div>
   <div id="rdVidBox" class="rdvidbox" role="region" aria-label="影片" hidden><div class="rdvidtop"><span id="rdVidT"></span><button type="button" id="rdVidClose" class="rdib" aria-label="關閉影片">✕</button></div><div id="rdVidPl" class="rdvidpl"></div><p id="rdVidHint" class="rdvidhint" role="status" hidden></p><div id="rdVidErr" class="rdviderr" role="alert" hidden><p>影片沒有載入成功，要有網路才能看。可以關掉再按一次，或是：</p><a id="rdVidOpen" class="rdvidalt" target="_blank" rel="noopener">到 YouTube 看這一段</a></div></div>
-  <div id="rdFocus" class="rdfocus" hidden role="status" aria-live="polite"><span id="rdFocusT"></span><div class="bt"><button type="button" id="rdFocusGo">開專注模式</button><button type="button" id="rdFocusNo" class="ghost">不用</button></div></div>
+  <div id="rdFocus" class="rdfocus" hidden role="status" aria-live="polite"><span id="rdFocusT"></span><div class="bt"><button type="button" id="rdFocusGo">開專注模式</button><button type="button" id="rdFocusNo" class="ghost">不用</button></div><details id="rdFocusSet" class="sfocus form" hidden><summary>沒有打開？設定捷徑名稱</summary><p class="sub">iPhone 會執行同名的「捷徑」，名稱要和手機裡的一樣。</p></details></div>
   <div class="rdset" id="rdSet" hidden>
     <div class="rdrow"><span>亮度</span><input type="range" id="rdBright" min="35" max="100" step="5" aria-label="亮度"><b id="rdBrightV">100%</b></div>
     <div class="rdrow"><span>字級</span><button type="button" id="rdSmaller">A−</button><b id="rdSizeV">19</b><button type="button" id="rdBigger">A＋</button></div>
@@ -107,9 +109,9 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <script src="read.js?v=27"></script>
 <script src="video.js?v=3"></script>
 <script src="listen.js?v=2"></script>
-<script src="ting.js?v=3"></script>
+<script src="ting.js?v=4"></script>
 <script src="feedback.js?v=1"></script>
-<script src="qa.js?v=17"></script>
-<script src="main.js?v=36"></script>
+<script src="qa.js?v=18"></script>
+<script src="main.js?v=37"></script>
 </body>
 </html>

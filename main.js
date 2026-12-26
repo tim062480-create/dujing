@@ -55,8 +55,12 @@ function go(h){if(h.startsWith("book/"))delete scr[h];if(location.hash==="#"+h)r
 // 每一頁記得捲到哪裡：從書回到書架、切換分頁再回來，都停在原來的地方
 const scr={};let pageKey="";
 try{history.scrollRestoration="manual"}catch(e){}
-window.addEventListener("scroll",()=>{if(pageKey&&!document.body.classList.contains("rdlock"))scr[pageKey]=window.scrollY},{passive:true});
-function route(){const k=location.hash.replace(/^#/,"")||"today",[a,b]=k.split("/");view=TABS.includes(a)||a==="book"||a==="new"||a==="find"?a:"today";bookId=b||null;pageKey="";render();window.scrollTo(0,scr[k]||0);pageKey=k}
+// 頁面捲到哪裡：平常是整頁在捲，iPhone 主畫面打開時是 body 自己捲
+const inApp=document.documentElement.classList.contains("app");
+function pgY(){return inApp?document.body.scrollTop:window.scrollY}
+function pgTo(y,how){(inApp?document.body:window).scrollTo({top:y,behavior:how||"auto"})}
+(inApp?document.body:window).addEventListener("scroll",()=>{if(pageKey&&!document.body.classList.contains("rdlock"))scr[pageKey]=pgY()},{passive:true});
+function route(){const k=location.hash.replace(/^#/,"")||"today",[a,b]=k.split("/");view=TABS.includes(a)||a==="book"||a==="new"||a==="find"||a==="faq"?a:"today";bookId=b||null;pageKey="";render();pgTo(scr[k]||0);pageKey=k}
 // 閱讀、背誦畫面打開時多記一筆瀏覽紀錄，按手機的「上一頁」就只關掉那個畫面
 const ov=[];let ovSkip=0;
 function ovPush(fn){ov.push(fn);try{history.pushState({ov:1},"")}catch(e){}}
@@ -68,11 +72,11 @@ const skyOn=()=>{if(document.readyState==="complete")$("sky").classList.add("on"
 function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),same=k===drawn;
   if(same&&view==="ask"&&m.querySelector(".qa")){QA.view(m);return}   // 問答頁不重畫，正在打的字才不會不見
   if(same&&view==="ting"&&TG.on)return;TG.leave();   // 影片播放中不重畫；離開這一頁就停
-  const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const v=view==="book"||view==="find"?"shelf":view==="new"?"today":view;
+  const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const v=view==="book"||view==="find"?"shelf":view==="new"?"today":view==="faq"?"set":view;
   document.body.dataset.v=view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  ({today:vToday,shelf:vShelf,ting:m=>TG.view(m,bookId),book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,new:vNew,find:vFind})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
-  }   // 來源、統計時點和更新日期都在設定的「說明與來源」（使用者 2026-12-25 指定）
+  ({today:vToday,shelf:vShelf,ting:m=>TG.view(m,bookId),book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,new:vNew,find:vFind,faq:vFaq})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
+  }   // 來源、統計時點和更新日期都在設定的「問答集」（使用者 2026-12-26 指定）
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
 const COVER={lfg:"#6b4b36",hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={lfg:"了凡四訓",hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
 // 有原書封面的用原書（covers/，由 src/封面裁切.py 產生），其他維持線裝書
@@ -207,7 +211,7 @@ function vRecite(m){const b=rcBook(),g=bookGot(b),e=nextSec(b),due=recDue();
   const bt=mkEl("div","bt");if(e)bt.appendChild(btn("main",g.got?`接著背第 ${e[0]} 段`:"從頭開始背",()=>rcSection(b.id,e[0])));if(due.length)bt.appendChild(btn("",`複習 ${due.length} 句`,rcReview));c.appendChild(bt);m.appendChild(c);
   m.appendChild(mkEl("h2",null,b.id==="hb"?"點一句經文開始背":"點一段開始背"));toc(tocBox(m),b,x=>rcSection(b.id,x[0]),e&&e[0],true)}
 // 本站聲明：放在設定的「說明與來源」
-const HELLO="本網頁由個人製作，若有不周全之處，請諸位大德海涵，並歡迎提出建議。";
+const HELLO="本網頁由個人製作，若有不周全之處，請諸位大德海涵，歡迎提出建議。";
 // 設定：照 iPhone「設定」的排版。一組一張圓角卡片，每列左邊小圖示、中間名稱、右邊是值或開關。來源和聲明都收在最下面的「說明與來源」
 const SIC={person:["#8a979c",'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6"/>'],cue:["#b5452f",'<rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M8 9h3M9.5 9v6M14 12h3M14 15h3"/>'],moon:["#5b5a8c",'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>'],aa:["#23566f",'<path d="M3.5 18 8 6.5 12.5 18M5 14.3h6M20 18v-6.5M20 14.8a2.9 2.9 0 1 1-5.8 0 2.9 2.9 0 0 1 5.8 0z"/>'],list:["#3f7d62",'<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/>'],who:["#a8782a",'<path d="M4 5.5h16v10.5H11l-4 3.5V16H4z"/>'],clock:["#6b7a80",'<circle cx="12" cy="12" r="7.8"/><path d="M12 7.5V12l3 2"/>'],info:["#23566f",'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>'],mail:["#3f7d62",'<rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4 7.5 8 6 8-6"/>'],book:["#a8782a",'<path d="M12 6.5C10 5 7 4.8 4 5.3v12.5c3-.5 6-.3 8 1.2 2-1.5 5-1.7 8-1.2V5.3c-3-.5-6-.3-8 1.2zM12 6.5V19"/>'],hand:["#5b5a8c",'<path d="M12 4 5 6.5v5c0 4.3 2.9 7.2 7 8.5 4.1-1.3 7-4.2 7-8.5v-5z"/>'],ask:["#3f7d62",'<circle cx="12" cy="12" r="8"/><path d="M9.7 9.8a2.4 2.4 0 1 1 3.3 2.2c-.7.3-1 .8-1 1.5M12 16.3h.01"/>'],seal:["#b5452f",'<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><path d="m8.5 12.2 2.5 2.5 4.7-5.2"/>'],home:["#6b7a80",'<path d="m4 11.5 8-7 8 7M6.5 10v9h11v-9"/>']};
 function setIc(k){const i=mkEl("span","sic");i.style.background=SIC[k][0];i.setAttribute("aria-hidden","true");i.innerHTML=`<svg viewBox="0 0 24 24">${SIC[k][1]}</svg>`;return i}
@@ -225,14 +229,17 @@ function vSet(m){m.appendChild(mkEl("h1","pt spt","設定"));const p=rdPref();
   if(document.documentElement.dataset.look){const w=setSec(m,"網站風格"),g=mkEl("div","lookp");g.setAttribute("role","group");g.setAttribute("aria-label","網站風格");[["yue","月映蓮池"],["zhu","朱絲欄"]].forEach(([k,t])=>{const x=btn("","",()=>{lsPut("dj_look",k);lookSet(k);g.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",String(y===x)))}),i=mkEl("i");i.setAttribute("aria-hidden","true");x.append(i,t);x.dataset.k=k;x.setAttribute("aria-pressed",String(document.documentElement.dataset.look===k));g.append(x)});w.append(g)}   // 網站風格：按了馬上換，記在這台裝置
   const r=setSec(m,"閱讀與背誦"),i=document.createElement("input");i.type="checkbox";i.setAttribute("role","switch");i.checked=!!p.rcCue;i.onchange=()=>rdSet({rcCue:i.checked});r.append(setRow("背誦時留下每句第一個字","剛開始背可以打開，背熟了再關掉。",i,"label","cue"));
   const s=document.createElement("select");s.id="focusMin";s.setAttribute("aria-label","專注提醒");[[0,"不提醒"],[5,"5 分鐘"],[10,"10 分鐘"],[15,"15 分鐘"],[20,"20 分鐘"],[30,"30 分鐘"]].forEach(([v,t])=>{const o=mkEl("option",null,t);o.value=v;o.selected=+(p.focusMin||0)===v;s.appendChild(o)});
-  const g=mkEl("details","form sfocus");g.append(mkEl("summary",null,"捷徑名稱"),mkEl("p","sub","iPhone 會執行同名的「捷徑」，名稱要和手機裡的一樣。"));[["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=p[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.appendChild(x);g.appendChild(l)});
-  g.hidden=!+s.value;s.onchange=()=>{rdSet({focusMin:+s.value});g.hidden=!+s.value};   // 選了時間才出現，平常收起來
-  r.append(setRow("專注提醒","讀經超過多久，問你要不要打開手機的專注模式。",s,"label","moon"),g,setRow("字體、字級和底色","打開一本書，按右上角的「Aa」調整。",null,null,"aa"));
+  s.onchange=()=>rdSet({focusMin:+s.value});   // 捷徑名稱不放在設定：真的按了「開專注模式」才在那裡問
+  r.append(setRow("專注提醒","讀經超過多久，問你要不要打開手機的專注模式。",s,"label","moon"),setRow("字體、字級和底色","打開一本書，按右上角的「Aa」調整。",null,null,"aa"));
   QA.settings(setSec(m,"學佛問答與講經搜尋"),setRow);
-  const o=setSec(m,"說明與來源"),go=(t,sub,h,ic,id)=>{const l=setRow(t,sub,mkEl("span","sgo"),"a",ic);l.href=h;if(id)l.id=id;o.append(l)};
-  o.append(setRow("本站聲明",HELLO,null,null,"info"));const fbk=setRow("提出建議","寫信給我們，或回報錯字。",mkEl("span","sgo"),"button","mail");fbk.type="button";fbk.onclick=()=>window.fb&&fb.open&&fb.open(false);o.append(fbk);
+  const o=setSec(m,"說明與來源"),box=setRow("意見箱","寫信給我們，或回報錯字。",mkEl("span","sgo"),"button","mail");box.type="button";box.id="fbRow";box.onclick=()=>window.fb&&fb.open&&fb.open(false);
+  o.append(setRow("本站聲明",HELLO,null,null,"info"),box,setLink("問答集","資料來源、隱私、驗證報告和開發過程。","#faq","ask","faq"));
+  setSec(m,"其他 app").append(setLink("家庭記帳本","同一個帳號的另一個網站。","/family-ledger/","home"))}
+function setLink(t,sub,h,ic,id){const l=setRow(t,sub,mkEl("span","sgo"),"a",ic);l.href=h;if(id)l.id=id;return l}
+// 問答集：來源、隱私、驗證和開發過程，想看的人再點開
+function vFaq(m){m.append(btn("back","‹ 設定",()=>go("set")),mkEl("h1","pt spt","問答集"));const o=setSec(m,"說明與來源");
   srcAbout(o);QA.about(o);[["srcAbout","book"],["privacy","hand"],["qaAbout","ask"]].forEach(([id,ic])=>o.querySelector(`#${id}>summary`).prepend(setIc(ic)));
-  go("經文驗證報告","怎麼轉成文字、做過哪些核對。","reports/","seal","proof");go("開發過程與對話紀錄","從第一天到現在，怎麼和 AI 一起做出來的。","reports/devlog.html","list","devlog");go("家庭記帳本","同一個帳號的另一個網站。","/family-ledger/","home")}
+  o.append(setLink("經文驗證報告","怎麼轉成文字、做過哪些核對。","reports/","seal","proof"),setLink("開發過程","從第一天到現在，怎麼和 AI 一起做出來的。","reports/devlog.html","list","devlog"))}
 
 // ---- 登入與同步 ----
 async function login(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
@@ -265,12 +272,13 @@ const kaiReady=()=>Promise.race([sleep(12000),new Promise(ok=>{const l=kaiFont()
 // 捲到底回彈時 offsetTop 也會短暫改變，所以手指離開、數值穩定 0.3 秒才補；恢復正常就立刻歸零
 let dkV="",dkAt=0,dkT=0,dkTouch=false;
 function dock(){const v=window.visualViewport,r=document.documentElement.style,ok=navigator.standalone===true&&innerHeight>innerWidth&&v.scale<1.02,low=screen.height-innerHeight;if(ok&&innerHeight-v.height>100)return;   // 鍵盤打開時不動
+  if(ok&&inApp&&!dkTouch&&(window.scrollY||v.offsetTop))window.scrollTo(0,0);   // 鍵盤收起後整頁有時沒有回到原位，推回去
   const top=ok&&v.offsetTop>=8&&v.offsetTop<=130?Math.round(v.offsetTop):0,b=top||(ok&&screen.height/screen.width>2&&low>=72&&low<=130?Math.round(low/2):0),k=b+"/"+top,now=performance.now();
   if(k!==dkV){dkV=k;dkAt=now}if(b&&(dkTouch||now-dkAt<300)){clearTimeout(dkT);dkT=setTimeout(dock,310);return}
   [["--dock",b],["--dockt",top]].forEach(([n,x])=>{if((r.getPropertyValue(n)||"0px")!==x+"px")r.setProperty(n,x+"px")})}
 if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEach(e=>visualViewport.addEventListener(e,dock));["resize","pageshow"].forEach(e=>window.addEventListener(e,dock));["touchstart","touchend","touchcancel"].forEach(e=>window.addEventListener(e,x=>{dkTouch=x.touches.length>0;if(!dkTouch)dock()},{passive:true}));window.addEventListener("focusout",()=>[100,500,1200].forEach(t=>setTimeout(dock,t)));dock()}
 (async()=>{
-  $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)window.scrollTo({top:0,behavior:"smooth"})});
+  $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)pgTo(0,"smooth")});
   try{const[a,q]=await Promise.all([fetch("books/index.json?v=5").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
   window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||TG.on,asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});

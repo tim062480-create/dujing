@@ -4,6 +4,8 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#18272f;--ink:#ece6d8;--muted:#a3aba8;--muted-strong:#b6bdb9;--line:#2b3c45;--accent:#9cc7d8;--onaccent:#0e2029;--red:#ee7a69;--track:#243641;--gold:#d8b673;--lift:0 8px 24px rgba(0,0,0,.25);--cover:#1b3a4b}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
+/* iPhone 主畫面打開（index.html 加 .app）：body 自己捲，整頁不動 */
+html.app{height:100%;overflow:hidden}html.app body{height:100%;min-height:0;overflow:hidden auto;overscroll-behavior-y:contain}html.app body.rdlock.rdlock{position:relative;overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);overflow-wrap:anywhere}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}

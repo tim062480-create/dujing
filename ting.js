@@ -16,7 +16,7 @@ const TG=(()=>{
   async function play(b,n,t){if(!tab){await load();if(!tab)return toast("影片清單讀不到，請檢查網路後再試一次");if(!ui||ui.b!==b)return}
     const v=tab[b.id].v[n-1];if(!v)return;if(cur)save();const me=cur={b,n,d:tab[b.id].d[n-1]};was=false;savedAt=Date.now();
     VP.open({id:v,t:t||0,title:`${b.name}・第 ${n} 集`,host:ui.host,on:tick,end:()=>{if(cur!==me)return;save();cur=null;paint()}});rdSet({watch:{...(rdPref().watch||{}),[b.id]:{n,t:Math.floor(t||0),ts:Date.now()}}});paint();
-    const r=ui.host.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollTo({top:Math.max(0,r.top+scrollY-12),behavior:"instant"})}
+    const r=ui.host.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)pgTo(Math.max(0,r.top+pgY()-12),"instant")}
   const srcs=(m,L)=>m.append(...L.map(x=>mkEl("p","sub",x)));
   function list(m){load();m.append(mkEl("h1","pt","聽經"));
     const last=IDS.filter(id=>has(id)&&seen(id)).sort((x,y)=>(seen(y).ts||0)-(seen(x).ts||0))[0];

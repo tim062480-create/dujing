@@ -101,7 +101,7 @@ const QA=(()=>{
       const m=but("qtmore","",async()=>{m.disabled=true;try{const d=await findTalk({question:q,who:by,book:g.b,at}),l=d.books[0].items;m.before(...await passages(b,l));at+=l.length;left()}catch(e){toast("沒有讀到，請再按一次")}m.disabled=false}),left=()=>{m.hidden=at>=g.total;m.textContent=`再看 ${Math.min(30,g.total-at)} 段`};left();s.append(m);o.push(s)}return o}
   // 切換兩項：各自留著自己的結果和捲到的位置
   const pos={qa:0,talk:0},cur_=()=>mode==="talk"?tlog:log;
-  function turn(m){if(m===mode)return;pos[mode]=scrollY;mode=m;const k=m==="talk";tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));log.hidden=k;tlog.hidden=teach.hidden=!k;ta.setAttribute("aria-label",k?"要找的字詞":"你的問題");ta.placeholder=k?"輸入要找的字詞":"輸入你的問題";tellAi();scrollTo(0,pos[m])}
+  function turn(m){if(m===mode)return;pos[mode]=pgY();mode=m;const k=m==="talk";tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));log.hidden=k;tlog.hidden=teach.hidden=!k;ta.setAttribute("aria-label",k?"要找的字詞":"你的問題");ta.placeholder=k?"輸入要找的字詞":"輸入你的問題";tellAi();pgTo(pos[m])}
   function toTalk(q){turn("talk");ta.value=q;grow();ta.focus();ln.textContent="上面那一題已經放進下面的輸入框。留下要找的字詞，再按送出。"}
   const teachers=()=>teach.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===tkWho()));
   // 換老師：剛才那個詞馬上重找

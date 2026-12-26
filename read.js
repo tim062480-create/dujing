@@ -176,8 +176,8 @@ document.addEventListener("touchmove",rdNoPinch,{passive:false});
 // 打開閱讀時把後面的頁面「釘住」，關掉再回到原本的位置。
 let rdScrollY=0;
 function rdLockBody(on){const b=document.body;
-  if(on){if(b.classList.contains("rdlock"))return;rdScrollY=window.scrollY||0;b.classList.add("rdlock");b.style.top=(-rdScrollY)+"px"}
-  else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";window.scrollTo(0,rdScrollY)}}
+  if(on){if(b.classList.contains("rdlock"))return;rdScrollY=pgY()||0;b.classList.add("rdlock");if(!inApp)b.style.top=(-rdScrollY)+"px"}
+  else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";pgTo(rdScrollY)}}
 // 換書或離開前，把影片、搜尋列、筆記視窗收掉
 function rdTidy(){VP.close();rdMkMode(false);["rdSelBar","rdMkSheet","rdNoteBox"].forEach(k=>$(k).hidden=true);rdFindClose();rdShowMk(false);rdMk=null}
 function closeEp(){rdPeek="";const t=rdBackTo;rdBackTo=null;
@@ -406,4 +406,8 @@ function rdFocusAdd(ms){
 }
 setInterval(()=>{const now=Date.now();if(rdFocusLast&&now-rdFocusLast>10*60000){rdFocusAcc=0;rdFocusShown=false}   // 離開超過 10 分鐘就重新計時
   if(!$("rdOver").hidden&&document.visibilityState!=="hidden"){rdFocusAdd(rdFocusLast&&now-rdFocusLast<60000?now-rdFocusLast:0);rdFocusLast=now}},15000);
-(function(){const go=()=>{const g=$("rdFocusGo");if(!g)return;g.onclick=()=>{$("rdFocus").hidden=true;rdFocusOn=true;rdRunFocus(rdPref().focusName,null)};$("rdFocusNo").onclick=()=>{$("rdFocus").hidden=true}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+(function(){const go=()=>{const g=$("rdFocusGo");if(!g)return;const box=$("rdFocus"),st=$("rdFocusSet"),no=$("rdFocusNo");
+  // iPhone 第一次按：視窗先留著，沒打開就在這裡改捷徑名稱；按「好了」以後就不再問
+  g.onclick=()=>{rdFocusOn=true;const ask=rdIsIOS()&&!rdPref().focusOk;if(ask){if(!st.querySelector("input"))[["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=rdPref()[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.append(x);st.append(l)});
+    st.hidden=false;$("rdFocusT").textContent="專注模式打開了嗎？";g.textContent="再試一次";no.textContent="好了"}else box.hidden=true;rdRunFocus(rdPref().focusName,null)};
+  no.onclick=()=>{box.hidden=true;if(!st.hidden){st.hidden=true;st.open=false;g.textContent="開專注模式";no.textContent="不用";rdSet({focusOk:true})}}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
