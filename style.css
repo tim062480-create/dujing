@@ -464,3 +464,16 @@ body[data-v=ting] #main>.pt+section:not(.rows):not(:has(.tghost)){margin-top:110
 .intro blockquote{margin:0 0 14px;max-width:42em}.intro blockquote p{font:18px/1.75 var(--kai);margin:0 0 4px}.intro cite{display:block;font-style:normal;font-size:14px;color:var(--muted)}
 /* 讀新書：引原文，整句顯示不截斷，下面標是誰說的 */
 .cardi:has(+.cardby){white-space:normal;overflow:visible}.cardby{color:var(--muted);font-size:14px;line-height:1.5}
+/* 閱讀工具列：搜尋在上面；下面是上下一段、上下一頁、重點、聽經 */
+.rdctl{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.rdctl button small{white-space:nowrap}
+.rdfb{display:grid;place-items:center;padding:4px 8px;min-height:40px}.rdfb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#rdListen.on,#rdListen.on small{color:var(--accent);font-weight:700}
+.lsstart button{border-radius:999px;min-height:44px;background:none;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.rdfind{bottom:auto;top:calc(62px + env(safe-area-inset-top));box-shadow:0 8px 24px rgba(0,0,0,.2)}.rdover.vidon .rdfind{margin-top:var(--vid)}
+/* 畫重點 */
+.mking :is(.rdprog,.lsstart,.lsbar,#rdCtl){display:none!important}.mking .rdtext p[data-i]{cursor:pointer}
+.rdmkmode p{text-align:center;color:var(--rdfg);font-size:15px;line-height:1.5;margin:2px 0 8px}#rdMmDone,#rdMmDone small{color:var(--accent);font-weight:700}
+.rdhint{top:calc(70px + env(safe-area-inset-top))}
+.rdmkw{display:block;color:var(--rdmut);font-size:13px;margin:0 0 4px 13px}
+.rdmkshow{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--rdfg) 14%,transparent);font-size:15px;color:var(--rdfg)}.rdmkshow input{width:22px;height:22px;accent-color:var(--accent)}
+.sfocus summary{color:var(--muted-strong);font-weight:500;font-size:15px}

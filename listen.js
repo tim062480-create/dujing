@@ -36,11 +36,12 @@ const LS=(()=>{
   function tick(){if(!cur)return;const t=now(),k=t+.15<cur.b.L[0][0]?-1:at(cur.b,t+.15);
     if(k!==last){const near=mine()&&seen(Math.max(0,last)),sel=getSelection();mark(k);if(k>=0&&near&&!touching&&(!sel||sel.isCollapsed)&&["rdFind","rdMkSheet","rdNoteBox","rdSet"].every(x=>$(x).hidden)&&$("rcOver").hidden)bring(k);last=k}
     paint();if(Date.now()-savedAt>60000&&VP.playing)save();if(was&&!VP.playing)save();was=VP.playing}
-  function update(){const s=$("lsStart"),c=rdCur;if(!s)return;
+  function update(){const s=$("lsStart"),c=rdCur;if(!s)return;const B=$("rdListen");B.classList.toggle("on",!!cur);B.querySelector("small").textContent=cur?"停止聽":"聽經";
     if(!c||!c.whole||c.b.kind!=="orig"){s.hidden=true;return}if(!tab){s.hidden=true;load().then(()=>tab&&rdCur===c&&update());return}
     if(!tab[c.id]){s.hidden=true;return}const h=here(),p=saved(c.id),L=$("lsHere");
     if(cur){const away=mine()&&h&&last>=0&&!seen(last);s.hidden=!away;L.hidden=false;L.textContent="改從這裡聽";$("lsLast").hidden=true;return}
-    s.hidden=!h&&p<5;L.hidden=!h;L.textContent=h&&h.t?"▶ 從這裡聽老法師讀誦":"▶ 聽老法師讀誦";$("lsLast").hidden=p<5;$("lsLast").textContent=`接著聽 ${mmss(p)}`}
+    s.hidden=p<5;L.hidden=true;$("lsLast").hidden=p<5;   // 從這裡開始聽：按工具列的「聽經」
+    $("lsLast").textContent=`接著聽 ${mmss(p)}`}
   function start(t){const c=rdCur;if(!c||!tab||!tab[c.id])return;const b=tab[c.id],name=c.b.name.replace(/（原文）$/,"");cur={id:c.id,b,name:c.b.name};last=-1;was=false;savedAt=Date.now();
     $("lsBar").hidden=false;$("lsStart").hidden=true;$("rdOver").classList.add("lson");
     VP.open({id:b.yt,t,title:`淨空老法師讀誦　${name}`,rate:rate(),on:tick,end:ended});rateT();last=t<b.L[0][0]?-1:at(b,t+.15);mark(last);paint();
@@ -54,6 +55,8 @@ const LS=(()=>{
     $("lsPlay").textContent=on?"❚❚":"▶";$("lsPlay").setAttribute("aria-label",on?"暫停":"播放")}
   function ended(){save();mark(-1);cur=null;last=-1;$("lsBar").hidden=true;$("rdOver").classList.remove("lson");setTimeout(update,0)}   // 影片關掉時
   const stop=()=>{if(cur)VP.close()};
+  // 工具列的「聽經」：從畫面最上面那一句開始聽；正在聽就停止。書後沒有念的地方，接著上次的
+  async function toggle(){if(cur)return stop();if(!tab){await load();if(!tab)return toast("讀誦資料讀不到，請檢查網路後再試一次")}if(!rdCur||!tab[rdCur.id])return;const h=here();h?start(h.t):start(saved(rdCur.id));update()}
   const go=()=>{const o=$("rdOver");
     $("lsHere").onclick=()=>{const h=here();if(h)cur?seek(h.t):start(h.t)};$("lsLast").onclick=()=>{start(saved(rdCur.id));if(last>=0)bring(last,true)};
     $("lsGo").onclick=()=>{const k=at(cur.b,now()+.15);bring(k,true);mark(k);last=k;setTimeout(update,300)};
@@ -64,5 +67,5 @@ const LS=(()=>{
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
   // 閱讀畫面最下面的影片來源
   async function srcLine(id,box){await load();const b=tab&&tab[id];if(!b||!box.isConnected||!rdCur||rdCur.id!==id)return;const p=mkEl("p","rdsrc lssrc",`讀誦影片來源：淨空老法師讀誦，「${b.by}」YouTube 頻道（2026-12-25 核對）`),a=mkEl("a",null,"到 YouTube 看");a.href="https://www.youtube.com/watch?v="+b.yt;a.target="_blank";a.rel="noopener";p.append("　",a);box.append(p)}
-  return{update,stop,srcLine,here,at,start,seek,tick,pause:()=>VP.pause(),get cur(){return cur},get tab(){return tab},get k(){return last}}
+  return{has:id=>["wlsg","sxg","tsg"].includes(id),toggle,update,stop,srcLine,here,at,start,seek,tick,pause:()=>VP.pause(),get cur(){return cur},get tab(){return tab},get k(){return last}}
 })();
