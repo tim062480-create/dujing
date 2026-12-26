@@ -24,13 +24,13 @@ const rdWan=n=>n>=10000?(n/10000).toFixed(1)+" 萬字":n+" 字";
 const RD_INTRO={
  wls:{"q":[["今天是舊曆的清明節，我們選擇在這一天啟講《淨土大經解演義》。這個名稱對一般人來說好像很生疏，佛門的老同修知道，「淨土大經」就是《無量壽經》。《無量壽經》在現在有九種不同的版本，我們所選擇的是夏蓮居老居士會集的本子，依照朝代先後來排列，這是最後，就是第九個本子。「解」是註解，夏老的弟子黃念祖老居士註的。","淨空法師《淨土大經解演義》第 1 集","wls/1"]]},
  gy:{"q":[["《感應篇》這一篇文章，是從聖賢立心發願，一直落實到生活處事待人接物。古德所說，它的功用可以做為超凡入聖的階梯，轉禍為福的關鍵。在中國，過去每一個朝代，依照這篇修學的人很多，所感應的果報非常殊勝。","淨空法師《太上感應篇》第 3 集","gy/3"],["五戒十善要講得圓滿、講得實在，《感應篇》跟《陰騭文》是好教材。","淨空法師《太上感應篇》第 1 集","gy/1"]]},
- wlsg:{"q":[["無量壽經者，如來稱性之極談，眾生本具之化儀；一乘之了義，萬善之總門，淨土群經百數十部之綱要，一大藏教之指歸也。不但統攝事理因果，融會顯密性相，而且詳陳苦樂，照真達俗，是以我佛屢說，諸師競譯，東來最早，譯本獨多。","梅光羲居士〈重印無量壽經五種原譯會集序〉","wlsg#2"],["《無量壽經》在現在有九種不同的版本，我們所選擇的是夏蓮居老居士會集的本子，依照朝代先後來排列，這是最後，就是第九個本子。","淨空法師《淨土大經解演義》第 1 集","wls/1"]],"n":"收錄書前的序和三偈、經文 48 品、書後的跋和《大經合讚》。"},
- tsg:{"q":[["太上感應篇，相傳為晉抱朴子葛洪所作；道藏及宋史藝文志，皆著錄。開宗明義曰：「禍福無門，惟人自召；善惡之報，如影隨形。」蓋彰善癉惡，勸誡世人，知所警惕，而有所趨避取捨也！","周邦道居士〈太上感應篇註講證案彙編序〉","hb#1"]],"n":"文字依 book.bfnn.org 的版本。"},
+ wlsg:{"q":[["無量壽經者，如來稱性之極談，眾生本具之化儀；一乘之了義，萬善之總門，淨土群經百數十部之綱要，一大藏教之指歸也。不但統攝事理因果，融會顯密性相，而且詳陳苦樂，照真達俗，是以我佛屢說，諸師競譯，東來最早，譯本獨多。","梅光羲居士〈重印無量壽經五種原譯會集序〉","wlsg#2"],["《無量壽經》在現在有九種不同的版本，我們所選擇的是夏蓮居老居士會集的本子，依照朝代先後來排列，這是最後，就是第九個本子。","淨空法師《淨土大經解演義》第 1 集","wls/1"]],"n":"收錄書前的序和三偈、經文 48 品、書後的跋和《大經合讚》。有兩個字依專集網的《無量壽經科註》更正：第三十五品「難可具盡」（原檔作「俱」）、第四十八品「得授記法忍」（原檔作「受」）。"},
+ tsg:{"q":[["太上感應篇，相傳為晉抱朴子葛洪所作；道藏及宋史藝文志，皆著錄。開宗明義曰：「禍福無門，惟人自召；善惡之報，如影隨形。」蓋彰善癉惡，勸誡世人，知所警惕，而有所趨避取捨也！","周邦道居士〈太上感應篇註講證案彙編序〉","hb#1"]],"n":"字依專集網的版本。專集網的標點全部是「。」，這裡的標點和分段沿用 book.bfnn.org 的版本。"},
  sxg:{"q":[["《十善業道經》在前清教學，在佛法教化眾生，這是最重要的一部經論。經文不長，普遍流行，利益國家，利益社會。","淨空法師《十善業道經》第 6 集","sx/6"],["所以《十善業道》這部經，在我們佛家常講，經典有四大類：教、理、行、果，這是屬於行，偏重在行門，我們要老老實實去做。","淨空法師《十善業道經》第 7 集","sx/7"]],"n":"依專集網電子版分成三段：雍正皇帝上諭、經文、蕅益大師《十善業道經節要》。"},
  hb:{"q":[["此註講證案彙編，係彙集古今各家所作之菁華，比次而成。","周邦道居士〈太上感應篇註講證案彙編序〉","hb#1"],["《感應篇彙編》為古今注此篇者之冠，文理俱佳，俾熟讀而詳審以行之，則人人可以為良民，人人可以了生死矣。","印光大師〈復四川謝誠明居士書〉，本書書前〈印光大師談《感應篇》〉收錄","hb#5"]],"n":"最前面是原書的兩頁題辭，接著依《感應篇》經文分成 134 段，只放原文。"},
  dzg:{"q":[["清朝的李毓秀夫子，他就是根據《小學》裡面最重要的內容，把它抓出它的綱領，編成這本《弟子規》；離我們的生活是完全相應，沒有一句做不到，而且也把《小學》的重點都包含進來。","蔡禮旭老師《弟子規》第 4 集","dzg/4"]]},
  sx:{"q":[["如果沒有十善業的基礎，念佛是不能往生的。何以見得？佛在《觀無量壽佛經》上告訴我們，未修淨業之前要先修三福，三福是大乘佛法的基礎，像我們蓋房子、蓋大樓，這是打地基，十善業道是基礎。如果沒有這個基礎，無論修學哪一個法門都不能成就，所以它是共同的基礎。","淨空法師《十善業道經》第 7 集","sx/7"],["這部經雖然佛教初學，但是它直通如來果地。","淨空法師《十善業道經》第 8 集","sx/8"]]},
- lfg:{"q":[["了凡先生姓袁，他的名字叫黃，紅黃藍白黑的黃，字坤儀，他是當時江南吳江縣人。他生於明世宗（世宗是明朝第十二代的皇帝）嘉靖十四年，公元一五三五年。","淨空法師《了凡四訓》講記第 1 集","lf/1"],["改造命運，從哪裡改起？從自己的習氣、過失下手。","淨空法師《了凡四訓》講記第 3 集","lf/3"]],"n":"分段參考維基文庫，字沒有改。每段下面的「法師講解」，會打開淨空法師講記裡引這段原文的地方。"},
+ lfg:{"q":[["了凡先生姓袁，他的名字叫黃，紅黃藍白黑的黃，字坤儀，他是當時江南吳江縣人。他生於明世宗（世宗是明朝第十二代的皇帝）嘉靖十四年，公元一五三五年。","淨空法師《了凡四訓》講記第 1 集","lf/1"],["改造命運，從哪裡改起？從自己的習氣、過失下手。","淨空法師《了凡四訓》講記第 3 集","lf/3"]],"n":"分段參考維基文庫。有一個字依專集網的講記更正：「芒刺在肉」（原檔作「剌」），其他字和原檔相同。每段下面的「法師講解」，會打開淨空法師講記裡引這段原文的地方。"},
  lf:{"q":[["這次接受鳳凰衛視的邀請，來跟大家談談《了凡四訓》。這本書是我在二十六歲，剛剛接觸佛法，第一本念的書；它對我的影響非常之大，可以說影響了我一生。這部書，我對它非常愛好，也常常讀誦，也講過不少遍。","淨空法師《了凡四訓》講記第 1 集","lf/1"],["了凡先生姓袁，他的名字叫黃，紅黃藍白黑的黃，字坤儀，他是當時江南吳江縣人。他生於明世宗（世宗是明朝第十二代的皇帝）嘉靖十四年，公元一五三五年。","淨空法師《了凡四訓》講記第 1 集","lf/1"]]},
  qa1:{"q":[["從經典中可以發現，大多數佛經都是由佛的弟子提出疑問，請教釋迦牟尼佛解答。由此觀之，學生有疑問請老師解答，消除疑惑，進一步解決生活中遭遇到的困難，乃是學佛很重要的過程。今有華藏講記組整理上淨下空老和尚為人解答學佛問題，從錄音帶抄錄成文字稿，整理後擬印成書本流通，並提供書展，供養大眾，請末學作序，謹以略言數句，以塞其責。","悟道法師〈序〉，《學佛答問》書前","pdf:qa"]]},
  qa2:{"q":[["從經典中可以發現，大多數佛經都是由佛的弟子提出疑問，請教釋迦牟尼佛解答。由此觀之，學生有疑問請老師解答，消除疑惑，進一步解決生活中遭遇到的困難，乃是學佛很重要的過程。今有華藏講記組整理上淨下空老和尚為人解答學佛問題，從錄音帶抄錄成文字稿，整理後擬印成書本流通，並提供書展，供養大眾，請末學作序，謹以略言數句，以塞其責。","悟道法師〈序〉，《學佛答問》書前","pdf:qa"]]},
@@ -40,7 +40,7 @@ const RD_INTRO={
  qe1:{"q":[["《幽冥問答錄》乃民初法界聞人黎澍先生事跡，自言曾任冥司判官多年，地方大哲編錄先生所言成書，寓勸善懲惡之意，於世道人心大有裨益。","悟道法師〈幽冥問答錄白話註解序〉","pdf:qe1"]]}
 };
 // 文字是從哪個檔案抓的：整本書一個檔案，或每集一個 PDF（專集網下載時才產生）
-const RD_SRC={lfg:"https://www.amtb.tw/pdf/19-16g_word.pdf",hb:"https://www1.amtb.tw/pdf/HZ28-018-01.pdf",wlsg:"https://www.amtb.tw/pdf/02wlsg_word.pdf",sxg:"https://www.amtb.tw/pdf/19-14g_word.pdf",tsg:"https://book.bfnn.org/books/0477.htm",qa1:"https://book.hwadzan.org/books/gdtr/",qa2:"https://book.hwadzan.org/books/cvyf/",qa3:"https://book.hwadzan.org/books/zyyl/",qa4:"https://book.hwadzan.org/books/zhln/",qa5:"https://book.hwadzan.org/books/cysl/",qe1:"https://book.hwadzan.org/books/cfxy/",qe2:"https://www.amtb.tw/pdf/eb59-20-01.pdf",qe3:"https://www.amtb.tw/pdf/21-236jiangji.pdf"};
+const RD_SRC={lfg:"https://www.amtb.tw/pdf/19-16g_word.pdf",hb:"https://www1.amtb.tw/pdf/HZ28-018-01.pdf",wlsg:"https://www.amtb.tw/pdf/02wlsg_word.pdf",sxg:"https://www.amtb.tw/pdf/19-14g_word.pdf",tsg:"https://www.amtb.tw/pdf/19-12g_word.pdf",qa1:"https://book.hwadzan.org/books/gdtr/",qa2:"https://book.hwadzan.org/books/cvyf/",qa3:"https://book.hwadzan.org/books/zyyl/",qa4:"https://book.hwadzan.org/books/zhln/",qa5:"https://book.hwadzan.org/books/cysl/",qe1:"https://book.hwadzan.org/books/cfxy/",qe2:"https://www.amtb.tw/pdf/eb59-20-01.pdf",qe3:"https://www.amtb.tw/pdf/21-236jiangji.pdf"};
 const rdEpSrc=(b,n)=>/^\d\d-\d{3}$/.test(b.code||"")?`https://ft.amtb.tw/ft.php?sn=${b.code}-${String(n).padStart(4,"0")}&docstype=pdf`:"";
 // 經文原本對照講記：talk 是 [集, 從第幾段, 到第幾段, 引文起字, 迄字]（由 make_lfg.py 產生）；點了打開那一集，停在法師引這句原文的地方
 function rdTalkLine(tid,talk){const p=mkEl("p","rdtalk","法師講解：");talk.forEach(([ep,a,z,s,e])=>{const x=mkEl("button",null,`第 ${ep} 集`);x.type="button";x.onclick=ev=>{ev.stopPropagation();rdFlush();rdBackTo={id:rdCur.id,...rdSecPos(),peek:rdPeek===rdCur.id};rdTidy();openHit(tid,ep,a,s||0,e||0)};p.appendChild(x)});return p}
@@ -71,7 +71,8 @@ async function openWhole(b,id,n){
   rdMk={key:`${id}_all`,j:flat,items:rdMkLocalWhole(id,offs)};rdPaint();rdMkLoad(rdMk.key);
   const pr=rdPref().prog||{},last=at&&at.id===id?at:pr[id],pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
-  rdTouched=false;rdGoal=()=>rdJump(n,pos);requestAnimationFrame(()=>{rdJump(n,pos);setTimeout(()=>{rdJump(n,pos);rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
+  const back=()=>rdJump(n,pos);   // 中途改成要停在別處（例如搜尋找到的那一段），就不再拉回來
+  rdTouched=false;rdGoal=back;requestAnimationFrame(()=>{if(rdGoal===back)back();setTimeout(()=>{rdRestoring=false;if(rdGoal!==back)return;back();if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
   if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
 const rdTopY=()=>{const t=document.querySelector(".rdtop");return Math.max(VP.bottom(),t&&!t.hidden?t.getBoundingClientRect().bottom:0)};
@@ -148,7 +149,7 @@ async function openEp(id,n){
   const pr=rdPref().prog||{},last=pr[id];const pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
   const go=()=>{rdKeep=Date.now();o.scrollTop=pos*(o.scrollHeight-o.clientHeight);rdProg()};
-  rdTouched=false;rdGoal=go;requestAnimationFrame(()=>{go();setTimeout(()=>{go();rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
+  rdTouched=false;rdGoal=go;requestAnimationFrame(()=>{if(rdGoal===go)go();setTimeout(()=>{rdRestoring=false;if(rdGoal!==go)return;go();if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
   if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
 let rdLsTm=0;
