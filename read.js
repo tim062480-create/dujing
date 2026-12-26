@@ -71,7 +71,8 @@ async function openWhole(b,id,n){
   rdMk={key:`${id}_all`,j:flat,items:rdMkLocalWhole(id,offs)};rdPaint();rdMkLoad(rdMk.key);
   const pr=rdPref().prog||{},last=at&&at.id===id?at:pr[id],pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
-  rdTouched=false;rdGoal=()=>rdJump(n,pos);requestAnimationFrame(()=>{rdJump(n,pos);setTimeout(()=>{rdJump(n,pos);rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
+  const back=()=>rdJump(n,pos);   // 中途改成要停在別處（例如搜尋找到的那一段），就不再拉回來
+  rdTouched=false;rdGoal=back;requestAnimationFrame(()=>{if(rdGoal===back)back();setTimeout(()=>{rdRestoring=false;if(rdGoal!==back)return;back();if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
   if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
 const rdTopY=()=>{const t=document.querySelector(".rdtop");return Math.max(VP.bottom(),t&&!t.hidden?t.getBoundingClientRect().bottom:0)};
@@ -148,7 +149,7 @@ async function openEp(id,n){
   const pr=rdPref().prog||{},last=pr[id];const pos=last&&last.n===n?last.pos||0:0;
   rdRestoring=true;o.scrollTop=0;
   const go=()=>{rdKeep=Date.now();o.scrollTop=pos*(o.scrollHeight-o.clientHeight);rdProg()};
-  rdTouched=false;rdGoal=go;requestAnimationFrame(()=>{go();setTimeout(()=>{go();rdRestoring=false;if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
+  rdTouched=false;rdGoal=go;requestAnimationFrame(()=>{if(rdGoal===go)go();setTimeout(()=>{rdRestoring=false;if(rdGoal!==go)return;go();if(pos>0.01){const m=$("rdResume");m.textContent=`接著上次的地方（${Math.round(pos*100)}%）`;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2500)}},250)});
   if(rdPeek!==id)rdSet({prog:{...pr,[id]:{n,pos,ts:Date.now()}}});
 }
 let rdLsTm=0;
