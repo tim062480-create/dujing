@@ -1,9 +1,9 @@
-// ---- 聽經：在網站裡看四部講經的 YouTube 影片，記住看到哪一集、哪一分鐘；不對照經文 ----
+// ---- 聽經：在網站裡看五部講經的 YouTube 影片，記住看到哪一集、哪一分鐘；不對照經文 ----
 // books/video.json：每一集的影片代號和長度（由專案的 src/讀誦錄音/export_video.py 從播放清單整理，集數和長度都核對過）
 const TG=(()=>{
-  const IDS=["wls","sx","gy","dzg"],ORIG=["wlsg","sxg","tsg"],LIST={wls:"PLj3-6Dw0D3Q4LAmJ7x70Vf9u28UNIlgQ8",sx:"PLj3-6Dw0D3Q70HliQ7hzTAoVdYCd9FdkT",gy:"PLj3-6Dw0D3Q4KrFdPBEjx9HkikG1OePDX",dzg:"PLj3-6Dw0D3Q6gtkQ7K6chU3M3cidBKF8N"};
+  const IDS=["wls","sx","gy","dzg","lf"],ORIG=["wlsg","sxg","tsg"],LIST={wls:"PLj3-6Dw0D3Q4LAmJ7x70Vf9u28UNIlgQ8",sx:"PLj3-6Dw0D3Q70HliQ7hzTAoVdYCd9FdkT",gy:"PLj3-6Dw0D3Q4KrFdPBEjx9HkikG1OePDX",dzg:"PLj3-6Dw0D3Q6gtkQ7K6chU3M3cidBKF8N",lf:"PLj3-6Dw0D3Q6Ok_Ap7yuC-cT4fm88HlTw"};
   let goal=null,tab=null,wait=null,cur=null,ui=null,savedAt=0,was=false;
-  const load=()=>wait=wait||fetch("books/video.json?v=1").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{Object.values(j.books).forEach(b=>{b.v=b.v.split(" ")});tab=j.books}).catch(()=>{wait=null});
+  const load=()=>wait=wait||fetch("books/video.json?v=2").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{Object.values(j.books).forEach(b=>{b.v=b.v.split(" ")});tab=j.books}).catch(()=>{wait=null});
   const mmss=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
   const seen=id=>(rdPref().watch||{})[id]||null,has=id=>IDS.includes(id)&&!!bookOf(id);
   const where=p=>`第 ${p.n} 集`+(p.t>=5?`，${mmss(p.t)}`:"");
@@ -27,7 +27,7 @@ const TG=(()=>{
   function series(m,b){load();const h=mkEl("section"),host=mkEl("div","tghost"),nav=mkEl("div","bt"),st=mkEl("p","sub"),p=seen(b.id);st.setAttribute("role","status");
     const goB=btn("main","",()=>{const s=seen(b.id);play(b,s?s.n:1,s?s.t:0)}),prev=btn("","‹ 上一集",()=>play(b,cur.n-1)),next=btn("","下一集 ›",()=>play(b,cur.n+1));goB.id="tgGo";prev.id="tgPrev";next.id="tgNext";nav.append(prev,next);
     m.append(btn("back","‹ 聽經",()=>go("ting")),mkEl("h1","pt",b.name));h.append(mkEl("p","sub",`主講：${b.author}。共 ${b.total} 集`),host,goB,nav,st);m.append(h,mkEl("h2",null,"選一集"));
-    toc(tocBox(m),b,e=>{const s=seen(b.id);if(cur&&cur.n===e[0])return host.scrollIntoView({block:"center"});play(b,e[0],!cur&&s&&s.n===e[0]?s.t:0)},p&&p.n,false);const s=mkEl("p","sub from"),a=mkEl("a",null,"到 YouTube 看播放清單");a.href="https://www.youtube.com/playlist?list="+LIST[b.id];a.target="_blank";a.rel="noopener noreferrer";s.append("影片來源：YouTube 播放清單（2026-12-25 核對集數和長度）。要有網路才能看。",a);m.append(s);
+    toc(tocBox(m),b,e=>{const s=seen(b.id);if(cur&&cur.n===e[0])return host.scrollIntoView({block:"center"});play(b,e[0],!cur&&s&&s.n===e[0]?s.t:0)},p&&p.n,false);const s=mkEl("p","sub from"),a=mkEl("a",null,"到 YouTube 看播放清單");a.href="https://www.youtube.com/playlist?list="+LIST[b.id];a.target="_blank";a.rel="noopener noreferrer";s.append("影片來源：「淨空老法師專集網」YouTube 頻道的播放清單（2026-12-26 逐集和專集網原檔核對過長度）。要有網路才能看。",a);m.append(s);
     ui={b,m,host,go:goB,nav,prev,next,st,k:p&&p.n};paint();if(goal&&goal.id===b.id){const n=goal.n;goal=null;play(b,n,p&&p.n===n?p.t:0)}}
   // 從講記按「聽經」：關掉閱讀，到聽經頁播同一集。等瀏覽器退回上一頁之後再換頁
   function from(id,n){load();goal={id,n};rdBackTo=null;let done=false;const f=()=>{if(done)return;done=true;setTimeout(()=>go("ting/"+id),0)};addEventListener("popstate",f,{once:true});setTimeout(f,400);closeEp()}
