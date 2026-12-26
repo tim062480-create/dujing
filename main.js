@@ -168,7 +168,7 @@ function vFind(m){m.append(btn("back","‹ 書架",()=>go("shelf")),mkEl("h1","p
   const f=mkEl("form","ffind"),i=document.createElement("input"),bar=mkEl("div","cats fcats"),out=mkEl("section","fout");i.type="search";i.id="fQ";i.value=fq;i.maxLength=40;i.placeholder="記得的一句或幾個字";i.setAttribute("aria-label","要找的字");i.enterKeyHint="search";
   const g=btn("main","搜尋",null);g.type="submit";g.onclick=null;f.append(i,g);bar.setAttribute("role","group");bar.setAttribute("aria-label","在哪裡找");
   const run=async()=>{const tok=++fTok,q=fStrip(fq);bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===fs)));out.textContent="";const w=mkEl("p","sub","");w.setAttribute("role","status");out.append(w);
-    if(!q){w.textContent=`在${FS[fs][1]}裡找。標點不用打；講經版本還不能找。`;return}if([...q].length<2){w.textContent="請至少打兩個字。";return}
+    if(!q){w.textContent=`在${FS[fs][1]}裡找。標點不用打；講經請到「問答」的「講經搜尋」找。`;return}if([...q].length<2){w.textContent="請至少打兩個字。";return}
     w.textContent=fs==="qa"&&!fIdx.qa1?"第一次找問答的書，要先下載文字…":"正在找…";let all=0,miss=0;
     for(const b of rdIdx.books.filter(b=>b.kind===fs)){let L;try{L=await fBook(b)}catch(e){miss++;continue}if(tok!==fTok)return;
       const H=[];L.forEach(r=>{const k=r.x.indexOf(q);if(k>=0)H.push([r,k])});if(!H.length)continue;all+=H.length;
@@ -178,7 +178,8 @@ function vFind(m){m.append(btn("back","‹ 書架",()=>go("shelf")),mkEl("h1","p
   Object.entries(FS).forEach(([k,[t]])=>{const x=btn("",t,()=>{fs=k;run()});x.dataset.k=k;bar.append(x)});
   f.onsubmit=e=>{e.preventDefault();fq=i.value.trim();i.blur();run()};m.append(f,bar,out);run()}
 // 從搜尋結果打開：停在那一句。這本書原本讀到的地方不變
-async function openHit(id,n,i,a,z){const had=(rdPref().prog||{})[id];rdPeek=had?id:"";await openEp(id,n);if(!rdCur||rdCur.id!==id)return;
+async function openHit(id,n,i,a,z,look){const had=(rdPref().prog||{})[id];rdPeek=had||look?id:"";   // look：從講經搜尋來的，沒讀過的書也不算開始讀
+  await openEp(id,n);if(!rdCur||rdCur.id!==id)return;
   const p=$("rdText").querySelector(`p[data-i="${rdCur.whole?rdCur.offs[n]+i:i}"]`);if(!p)return;rdHit(p,a,z);if(had)toast("只是打開看看，你原本讀到的地方不會變")}
 function vBook(m){const b=bookOf(bookId);if(!b)return vShelf(m);const p=(rdPref().prog||{})[b.id],u=rdU(b),rcOk=canRc(b);
   m.appendChild(btn("back","‹ 書架",()=>go("shelf")));
@@ -226,7 +227,7 @@ function vSet(m){m.appendChild(mkEl("h1","pt spt","設定"));const p=rdPref();
   const g=mkEl("div","form sfocus");g.append(mkEl("p","sub","iPhone 會執行同名的「捷徑」，名稱要和手機裡的一樣。"));[["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=p[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.appendChild(x);g.appendChild(l)});
   g.hidden=!+s.value;s.onchange=()=>{rdSet({focusMin:+s.value});g.hidden=!+s.value};   // 選了時間才需要填捷徑名稱
   r.append(setRow("專注提醒","讀經超過多久，問你要不要打開手機的專注模式。",s,"label","moon"),g,setRow("字體、字級和底色","打開一本書，按右上角的「Aa」調整。",null,null,"aa"));
-  QA.settings(setSec(m,"問答"),setRow);
+  QA.settings(setSec(m,"學佛問答與講經搜尋"),setRow);
   const o=setSec(m,"說明與來源"),go=(t,sub,h,ic,id)=>{const l=setRow(t,sub,mkEl("span","sgo"),"a",ic);l.href=h;if(id)l.id=id;o.append(l)};
   o.append(setRow("本站聲明",HELLO,null,null,"info"));const fbk=setRow("提出建議","寫信給我們，或回報錯字。",mkEl("span","sgo"),"button","mail");fbk.type="button";fbk.onclick=()=>window.fb&&fb.open&&fb.open(false);o.append(fbk);
   srcAbout(o);QA.about(o);[["srcAbout","book"],["privacy","hand"],["qaAbout","ask"]].forEach(([id,ic])=>o.querySelector(`#${id}>summary`).prepend(setIc(ic)));
