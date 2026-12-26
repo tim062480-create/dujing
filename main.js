@@ -234,7 +234,7 @@ function vSet(m){m.appendChild(mkEl("h1","pt spt","設定"));const p=rdPref();
   QA.settings(setSec(m,"學佛問答與講經搜尋"),setRow);
   const o=setSec(m,"說明與來源"),box=setRow("意見箱","寫信給我們，或回報錯字。",mkEl("span","sgo"),"button","mail");box.type="button";box.id="fbRow";box.onclick=()=>window.fb&&fb.open&&fb.open(false);
   o.append(setRow("本站聲明",HELLO,null,null,"info"),box,setLink("問答集","資料來源、隱私、驗證報告和開發過程。","#faq","ask","faq"));
-  setSec(m,"其他 app").append(setLink("家庭記帳本","同一個帳號的另一個網站。","/family-ledger/","home"))}
+  setSec(m,"其他 app").append(setLink("家庭記帳本","記事、記帳，家中大小事都有地方放。","/family-ledger/","home"))}
 function setLink(t,sub,h,ic,id){const l=setRow(t,sub,mkEl("span","sgo"),"a",ic);l.href=h;if(id)l.id=id;return l}
 // 問答集：來源、隱私、驗證和開發過程，想看的人再點開
 function vFaq(m){m.append(btn("back","‹ 設定",()=>go("set")),mkEl("h1","pt spt","問答集"));const o=setSec(m,"說明與來源");
