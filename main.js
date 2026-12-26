@@ -78,9 +78,9 @@ const COVER={lfg:"#6b4b36",hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a7
 // 有原書封面的用原書（covers/，由 src/封面裁切.py 產生），其他維持線裝書
 const HW="https://www.hwadzan.com/archives/",FLIP="https://book.hwadzan.org/books/",CIMG={hb:["《太上感應篇註講證案彙編》","https://www1.amtb.tw/pdf/HZ28-018-01.pdf"],qe1:["《冥報記／幽冥問答錄白話註解》合刊",HW+"100923"],qa1:["《學佛答問（一）》",FLIP+"gdtr/"],qa2:["《學佛答問（二）》",FLIP+"cvyf/"],qa3:["《學佛答問（三）》",FLIP+"zyyl/"],qa4:["《學佛答問（四）》",FLIP+"zhln/"],qa5:["《學佛答問（五）》",FLIP+"cysl/"]};
 // 講經的封面用第 1 集影片開場的標題畫面（covers/t_*.webp，由讀經專案 src/書封/影片開場.py 裁成書封，不另外加字）
-const TIMG={wls:"qbKQX0sNe3s",gy:"5uct2tqrVM8",sx:"i9iqgeDvJkI",lf:"SrWJfmlBKHw",dzg:"w42JnNZzprw"};
+const TIMG={wls:"qbKQX0sNe3s",gy:"5uct2tqrVM8",sx:"i9iqgeDvJkI",lf:"SrWJfmlBKHw",dzg:"U4q9Fb91wVU"};
 const coverUrl=id=>`covers/${id}.webp?v=${id==="hb"?2:1}`;
-const talkUrl=id=>`covers/t_${id}.webp?v=2`;
+const talkUrl=id=>`covers/t_${id}.webp?v=3`;
 function talkCover(b,cls){const d=mkEl("span","cover talk"+(cls?" "+cls:"")),i=document.createElement("img");d.style.setProperty("--c",COVER[b.id]);d.setAttribute("aria-hidden","true");i.alt="";i.width=360;i.height=504;i.decoding="async";i.src=talkUrl(b.id);i.onerror=()=>d.replaceWith(plain(b,cls));d.append(i);return d}
 function cover(b,cls){if(TIMG[b.id])return talkCover(b,cls);if(CIMG[b.id]){const d=mkEl("span","cover pic"+(cls?" "+cls:"")),i=document.createElement("img");d.style.setProperty("--c",COVER[b.id]);d.setAttribute("aria-hidden","true");i.alt="";i.width=300;i.height=420;i.decoding="async";i.src=coverUrl(b.id);i.onerror=()=>d.replaceWith(plain(b,cls));d.append(i);return d}return plain(b,cls)}
 function plain(b,cls){const d=mkEl("span","cover"+(cls?" "+cls:""));d.style.setProperty("--c",COVER[b.id]||"#4d5a5e");d.setAttribute("aria-hidden","true");d.appendChild(mkEl("span","slip",(SLIP[b.id]||b.name).slice(0,7)));return d}
