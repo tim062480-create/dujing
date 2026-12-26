@@ -23,6 +23,11 @@ function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
 <link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="looks.css?v=1">
+<script>
+// 網站風格：yue 月映蓮池、zhu 朱絲欄；沒選過就是原本的樣子
+(()=>{let k="";try{k=localStorage.getItem("dj_look")||""}catch(e){}if(k!=="yue"&&k!=="zhu")return;document.documentElement.dataset.look=k;if(k==="yue"){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap";document.head.append(l)}})();
+</script>
 </head>
 <body>
 <div id="kaichang" aria-hidden="true" hidden><div class="kcpic"><i class="kcsun"></i></div><i class="kcdark"></i><i class="kcfog"></i><i class="kcfog kcfog2"></i><p><b>覺</b><b>光</b><b>常</b><b>照</b></p></div>
