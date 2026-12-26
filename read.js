@@ -53,7 +53,7 @@ async function openWhole(b,id,n){
   const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok,at=rdAt;rdAt=null;
   if(rdCur&&rdCur.whole&&rdCur.id===id&&!o.hidden){rdJump(n,0,true);return}   // 已經打開這本：直接跳過去
   if(o.hidden)ovPush(closeEp);o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;rdChLabel(b);
-  rdCur=null;$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  rdCur=null;rdTit(b,n);tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let js=rdWholeCache[id];
   if(!js){try{js=await bookData(id)}catch(e){if(tok===rdOpenTok){tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這本書，請檢查網路後再試一次。"))}return}}
   if(tok!==rdOpenTok||o.hidden)return;
@@ -117,8 +117,10 @@ function rdJump(n,pos,user){if(!rdCur||!rdCur.whole)return;if(!rdCur.secs.includ
 function rdSecPos(){const o=$("rdOver"),ot=o.getBoundingClientRect().top,line=o.scrollTop+Math.max(0,rdTopY()-ot)+12;let n=rdCur.secs[0];
   for(const s of rdCur.secs){const r=rdSecBox(s);if(r&&r.top<=line)n=s;else break}
   const r=rdSecBox(n);return{n,pos:r?Math.max(0,Math.min(1,(line-r.top)/r.h)):0}}
+// 上面的書名和第幾段分開放：手機排兩行，書名太長只縮短書名，第幾段一定看得到
+function rdTit(b,n){$("rdTitle").replaceChildren(mkEl("span","rdtn",b.name),mkEl("span","rdts","・"),mkEl("span","rdtp",rdNo(n,b)))}
 function rdWholeSec(force){if(!rdCur||!rdCur.whole)return;const n=force?rdCur.n:rdSecPos().n;if(!force&&n===rdCur.n&&$("rdTitle").dataset.n==n)return;rdCur.n=n;
-  const b=rdCur.b,i=rdCur.secs.indexOf(n);$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;$("rdTitle").dataset.n=n;
+  const b=rdCur.b,i=rdCur.secs.indexOf(n);rdTit(b,n);$("rdTitle").dataset.n=n;
   $("rdChPrev").disabled=i<=0;$("rdChNext").disabled=i>=rdCur.secs.length-1}
 // ---- 閱讀畫面 ----
 // 明體選了才下載（iPhone 沒有內建）；黑體用每台裝置自己的，不用下載
@@ -133,7 +135,7 @@ async function openEp(id,n){
   if(rdWhole(b))return openWhole(b,id,n);
   const tok=++rdOpenTok;rdChLabel(b);if(o.hidden)ovPush(closeEp);
   o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;
-  rdCur=null;$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  rdCur=null;rdTit(b,n);tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let j;try{if(b.kind==="qa")j=await QA.episode(n);else{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}}catch(e){if(tok!==rdOpenTok||o.hidden)return;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
   if(tok!==rdOpenTok||o.hidden)return;   // 等資料時已經關掉或改開別本
   rdCur={id,n,b};tx.innerHTML="";setTimeout(LS.update,0);
