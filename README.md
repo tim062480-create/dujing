@@ -2,7 +2,7 @@
 
 讀經與語音背誦。靜態網頁；「問答」另外呼叫 Cloud Run 後端請 AI 挑選，連不上時在瀏覽器裡比對字詞。網址：https://tim062480-create.github.io/dujing/
 
-- `shelf.js` 探索（`#today`）和書架（`#shelf`）：存下來的書和影片、閱覽／聽經／背誦記錄，還有問答的書（`#qbooks`，從問答分頁打開）；`main.js` 書本頁／搜尋／背誦／設定、登入與同步；`read.js` 閱讀畫面（由家庭記帳本移來）；`recite.js` 語音背誦與複習間隔
+- `shelf.js` 書架（`#shelf`）和探索（`#today`）：存過書的人打開網站先到書架，還沒存的先到探索；存下來的書和影片、閱覽／聽經／背誦記錄，還有問答的書（`#qbooks`，從問答分頁打開）；`main.js` 書本頁／搜尋／背誦／設定、登入與同步；`read.js` 閱讀畫面（由家庭記帳本移來）；`recite.js` 語音背誦與複習間隔
 - `qa.js` 學佛答問：搜尋、紀錄、照目錄看。資料 `books/qa*.json`（五冊、現場逐字稿、電子書、書架、求助規則）由專案的 `src/學佛問答/export_site.py` 產生
 - `feedback.js` 意見信箱、累積 3 小時邀請一次（學佛答問也用這個檔案）；意見寫進 Firebase 的 `feedback`
 - `reports/` 來源與驗證報告，由 `node tools/reports.js` 從專案的 `output/` 產生，不手動改；目錄頁內容在 `tools/reports-index.html`

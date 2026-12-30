@@ -60,7 +60,7 @@ const inApp=document.documentElement.classList.contains("app");
 function pgY(){return inApp?document.body.scrollTop:window.scrollY}
 function pgTo(y,how){(inApp?document.body:window).scrollTo({top:y,behavior:how||"auto"})}
 (inApp?document.body:window).addEventListener("scroll",()=>{if(pageKey&&!document.body.classList.contains("rdlock"))scr[pageKey]=pgY()},{passive:true});
-function route(){const k=location.hash.replace(/^#/,"")||"today",[a,b]=k.split("/");view=TABS.includes(a)||a==="book"||a==="find"||a==="faq"||a==="qbooks"?a:"today";bookId=b||null;SH.leave();if($("toast").querySelector("button"))$("toast").hidden=true;if(["today","shelf","qbooks"].includes(view))home=view;   // 舊的 #new（讀新書）併進探索
+function route(){const k=location.hash.replace(/^#/,"")||(SH.any()?"shelf":"today"),[a,b]=k.split("/");view=TABS.includes(a)||a==="book"||a==="find"||a==="faq"||a==="qbooks"?a:"today";bookId=b||null;SH.leave();if($("toast").querySelector("button"))$("toast").hidden=true;if(["today","shelf","qbooks"].includes(view))home=view;   // 打開網站先到書架；還沒存書的先到探索，才不會是空的。舊的 #new（讀新書）併進探索
   pageKey="";render();pgTo(scr[k]||0);pageKey=k}
 // 閱讀、背誦畫面打開時多記一筆瀏覽紀錄，按手機的「上一頁」就只關掉那個畫面
 const ov=[];let ovSkip=0;

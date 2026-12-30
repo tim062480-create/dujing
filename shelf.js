@@ -33,9 +33,9 @@ const SH=(()=>{
   function grid(L){const g=mkEl("div","shelf mine");L.forEach(x=>g.append(tile(x,total(x.b),()=>openFav(x))));return g}
   const kind=k=>rdIdx.books.filter(b=>(b.kind||"talk")===k).map(b=>item(b.id));
 
-  // ===== 探索 =====  上面是書，下面是聽經的影片（使用者 2026-12-30 指定：不放接著讀、背誦和問答）
+  // ===== 探索 =====  最上面推薦聽經的影片，下面是書（使用者 2026-12-30 指定：不放接著讀、背誦和問答）
   function explore(m){m.append(mkEl("h1","pt","探索"));const f=btn("xfind","搜尋經文",()=>go("find"));f.id="fGo";m.append(f);
-    [["orig","經文",kind("orig")],["talk","講經",kind("talk")],["my","我的",kind("my")],["ting","聽經",kind("talk").filter(x=>TG.has(x.k)).map(x=>item("v_"+x.k))]].forEach(([k,t,L])=>{if(!L.length)return;const s=mkEl("section","xs");s.dataset.k=k;s.append(mkEl("h2",null,t),grid(L));m.append(s)})}
+    [["ting","推薦聽經",kind("talk").filter(x=>TG.has(x.k)).map(x=>item("v_"+x.k))],["orig","經文",kind("orig")],["talk","講經",kind("talk")],["my","我的",kind("my")]].forEach(([k,t,L])=>{if(!L.length)return;const s=mkEl("section","xs");s.dataset.k=k;s.append(mkEl("h2",null,t),grid(L));m.append(s)})}
   // 問答的書：從「問答」分頁打開
   function qbooks(m){m.append(btn("back","‹ 問答",()=>go("ask")),mkEl("h1","pt","問答的書"));const s=mkEl("section","xs");s.append(grid(kind("qa")));m.append(s)}
 
@@ -62,5 +62,6 @@ const SH=(()=>{
     m.append(bar,box);if(L.length)(fav?favs:logs)(box,L);else fav?empty(box,log()):box.append(mkEl("p","sub",PAGE[tab][1]));
     if(sel){const f=mkEl("div","shbar"),all=sel.size===L.length,d=btn("main",(fav?"移出書架":"刪除記錄")+(sel.size?`（${sel.size}）`:""),()=>{const X=L.filter(x=>sel.has(x.k));sel=null;fav?drop(X.map(x=>x.k)):forget(X);render()});d.id="shDel";d.disabled=!sel.size;
       const s=btn("",all?"取消全選":"全選",()=>{sel=new Set(all?[]:L.map(x=>x.k));render()});s.id="shSel";f.append(s,d);m.append(f)}}
-  return{explore,qbooks,shelf,bind,text,paintAll,has,log,item,leave(){sel=null}}
+  const any=()=>Object.keys(map("fav")).some(has);   // 有沒有存過東西（書單還沒載入也能用）
+  return{any,explore,qbooks,shelf,bind,text,paintAll,has,log,item,leave(){sel=null}}
 })();
