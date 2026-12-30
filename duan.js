@@ -2,7 +2,7 @@
 // duan/list.json 是清單：type＝video／music／image，quote 是原文引文（測試會和經文逐字比對），book、n 是按鈕要打開的那一段，demo＝示範資料。清單是空的，就不出現入口。一直往下接：最後一則後面再從頭接起，沒有結尾頁。愛心和收藏記在使用者的設定裡（read.js 的 RD_TS：dyl、dys），登入後跟著帳號走。
 // 只用三個播放器輪流：眼前這一則和前後各一則，其他的不下載。影片和音樂都不存進離線檔（sw.js、main.js 有擋）。
 const DY=(()=>{
-  const I={back:'<path d="M14.5 5l-7 7 7 7"/>',off:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>',on:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',play:'<path d="M8 5.5v13l11-6.5z"/>',heart:'<path d="M12 20S4 15.2 4 9.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 8 2.2C20 15.2 12 20 12 20z"/>',save:'<path d="M6.5 4h11v16.2L12 16l-5.5 4.2z"/>',book:'<path d="M12 6.5C9.8 4.9 7 4.6 4 5v13.5c3-.4 5.8-.1 8 1.5 2.2-1.6 5-1.9 8-1.5V5c-3-.4-5.8-.1-8 1.5zM12 6.5V20"/>',up:'<path d="M6 14.5l6-6 6 6"/>',down:'<path d="M6 9.5l6 6 6-6"/>'};
+  const I={back:'<path d="M14.5 5l-7 7 7 7"/>',off:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>',on:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',play:'<path d="M8 5.5v13l11-6.5z"/>',heart:'<path d="M12 20S4 15.2 4 9.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 8 2.2C20 15.2 12 20 12 20z"/>',save:'<path d="M6.5 4h11v16.2L12 16l-5.5 4.2z"/>',book:'<path d="M12 6.5C9.8 4.9 7 4.6 4 5v13.5c3-.4 5.8-.1 8 1.5 2.2-1.6 5-1.9 8-1.5V5c-3-.4-5.8-.1-8 1.5zM12 6.5V20"/>',next:'<path d="M5 5.5v13l9-6.5zM18.5 5.5v13"/>',up:'<path d="M6 14.5l6-6 6 6"/>',down:'<path d="M6 9.5l6 6 6-6"/>'};
   const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`,icon=(k,cls,label,fn)=>{const b=btn(cls,"",fn);b.innerHTML=svg(k);b.setAttribute("aria-label",label);return b};
   const mmss=s=>{s=Math.max(0,Math.floor(s||0));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
   let wait=null,ALL=[],L=[],mode="all",meta={},ui=null,at=-1,sound=false,held=false,last="";   // sound：這次打開有沒有開聲音；held：使用者自己按了暫停
@@ -14,7 +14,7 @@ const DY=(()=>{
   const got=(f,id)=>!!((rdPref()[f]||{})[id]||{}).on,flip=(f,id)=>rdSet({[f]:{...rdPref()[f],[id]:{on:got(f,id)?0:1,ts:Date.now()}}});
 
   // ===== 播放 =====
-  const pool=()=>ui.pool||(ui.pool=[0,1,2].map(()=>{const v=mkEl("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.disablePictureInPicture=true;v.addEventListener("timeupdate",()=>{if(v===now()&&v.duration)bar(v.currentTime/v.duration)});["play","pause"].forEach(e=>v.addEventListener(e,paint));v.addEventListener("error",()=>{if(v.getAttribute("src")&&v.parentElement)v.closest(".dyi").classList.add("bad")});return v}));
+  const pool=()=>ui.pool||(ui.pool=[0,1,2].map(()=>{const v=mkEl("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.disablePictureInPicture=true;v.addEventListener("timeupdate",()=>{if(v===now()&&v.duration)bar(v.currentTime/v.duration)});["play","pause"].forEach(e=>v.addEventListener(e,paint));v.addEventListener("ended",()=>{if(v===now())next()});v.addEventListener("error",()=>{if(v.getAttribute("src")&&v.parentElement)v.closest(".dyi").classList.add("bad")});return v}));
   const vid=i=>{const v=isV(X(i))?pool()[i%3]:null;return v&&+v.dataset.i===i?v:null};
   const now=()=>isM(X(at))?ui.au:vid(at);
   const bar=f=>{const s=ui.ss[at],b=s&&s.querySelector(".dybar i");if(b)b.style.transform=`scaleX(${f})`};
@@ -23,9 +23,12 @@ const DY=(()=>{
     pool().forEach(v=>{if(v.dataset.i!=null&&Math.abs(+v.dataset.i-at)>1){v.pause();v.removeAttribute("src");v.load();v.remove();delete v.dataset.i}})}
   // iPhone 不讓網頁自己放出聲音：靜音可以自動播，開聲音一定要使用者點。不給播就停在畫面上，等使用者點
   async function play(){const u=ui,i=at,x=X(i);if(!u||reading()||document.hidden)return;if(isM(x)&&!sound)return paint();const m=now();if(!m)return paint();
-    if(isM(x)){if(m.dataset.i!==String(i)){m.dataset.i=i;m.src=url(x.src)}m.muted=false;session(x)}else m.muted=!sound;
+    if(isM(x)){if(m.dataset.i!==String(i)){m.dataset.i=i;m.src=url(x.src)}m.muted=false;session(x)}else{m.muted=!sound;m.loop=!auto()}
     try{await m.play()}catch(e){if(ui!==u||at!==i||e.name==="AbortError")return;if(isV(x)&&!m.muted){m.muted=true;sound=false;try{await m.play()}catch(_){}}}
     if(ui!==u||at!==i)m.pause();else paint()}
+  // 連播（使用者自己開）：播完換下一則；沒開就重播同一則
+  const auto=()=>!!rdPref().dyNext;
+  function next(){if(ui.ss[at+1])to(at+1);else{const m=now();m.currentTime=0;play()}}
   function stop(){if(!ui)return;(ui.pool||[]).forEach(v=>v.pause());ui.au.pause()}
   // 使用者點的當下，把其他播放器也一起「准許」，下一則才能直接有聲音
   function allow(){[...(ui.pool||[]),ui.au].forEach(m=>{if(m===now())return;m.muted=true;const p=m.getAttribute("src")?m.play():(m.load(),null);if(p)p.then(()=>{if(m!==now())m.pause()}).catch(()=>{})})}
@@ -40,7 +43,7 @@ const DY=(()=>{
   // ===== 畫面 =====
   function paint(){if(!ui)return;const x=X(at),m=now(),run=!!m&&!m.paused,av=isV(x)||isM(x);
     ui.snd.hidden=!av;ui.snd.innerHTML=svg(sound?"on":"off")+`<span>${sound?"聲音開":"開聲音"}</span>`;ui.snd.setAttribute("aria-pressed",String(sound));ui.snd.setAttribute("aria-label",sound?"關掉聲音":"打開聲音");
-    ui.ss.forEach((s,i)=>s.classList.toggle("run",i===at&&run));ui.up.disabled=at<=0;ui.dn.disabled=at>=ui.ss.length-1;
+    ui.ss.forEach((s,i)=>{s.classList.toggle("run",i===at&&run);s.classList.toggle("held",i===at&&held&&!run)});ui.up.disabled=at<=0;ui.dn.disabled=at>=ui.ss.length-1;
     if(isM(x)){const s=ui.ss[at],a=ui.au,mine=a.dataset.i===String(at),d=mine&&isFinite(a.duration)&&a.duration||x.sec||0,t=mine?a.currentTime:0,r=s.querySelector("input");s.querySelector(".dyplay").textContent=run?"暫停":"播放音樂";r.max=d;if(!ui.drag)r.value=t;r.setAttribute("aria-valuetext",`${mmss(t)}，共 ${mmss(d)}`);s.querySelector(".dyt").textContent=`${mmss(ui.drag?+r.value:t)}／${mmss(d)}`}}
   function see(i){if(!ui||i<0||i===at)return;const u=ui;at=i;held=false;last=X(i)?X(i).id:"";stop();if(i>=ui.ss.length-2)more();if(!isM(X(i)))unsession();fill();paint();if(ui===u&&!u.calm)play();
     try{history.replaceState(history.state,"","#duan"+(last?"/"+last:""))}catch(e){}}
@@ -49,7 +52,7 @@ const DY=(()=>{
   function read(x){stop();if((rdPref().prog||{})[x.book])rdPeek=x.book;openEp(x.book,x.n)}
   function slide(x){const s=mkEl("section","dyi "+x.type),v=mkEl("div","dyv"),c=mkEl("div","dyc"),b=x.book&&bookOf(x.book);s.dataset.id=x.id;s.setAttribute("aria-label",x.title);
     if(x.poster){const i=mkEl("img");i.src=url(x.poster);i.alt=x.alt||"";i.decoding="async";i.loading="lazy";v.append(i)}
-    if(x.type!=="image"){const p=mkEl("span","dybig");p.innerHTML=svg("play");v.append(p,mkEl("p","dybad","影片沒有載入，請檢查網路，或先往上滑看下一則。"));v.onclick=tap}
+    if(x.type!=="image"){const p=mkEl("span","dybig");p.innerHTML=svg("play")+"<span>已暫停，點一下繼續</span>";v.append(p,mkEl("p","dybad","影片沒有載入，請檢查網路，或先往上滑看下一則。"));v.onclick=tap}
     c.append(x.quote?mkEl("blockquote",null,x.quote):mkEl("h2",null,x.title));
     {const p=mkEl("p","dyby");[x.by,x.ai,x.demo?"示範資料":""].filter(Boolean).forEach(t=>p.append(mkEl("span",null,t)," "));c.append(p)}
     if(x.type==="music"){const r=mkEl("input"),g=mkEl("div","dyseek");r.type="range";r.min=0;r.step=1;r.value=0;r.setAttribute("aria-label","播放進度");r.oninput=()=>{ui.drag=true;paint()};r.onchange=()=>{ui.drag=false;if(ui.au.dataset.i===String(at))ui.au.currentTime=+r.value;paint()};g.append(btn("dyplay","播放音樂",tap),r,mkEl("span","dyt"));c.append(g)}
@@ -57,15 +60,16 @@ const DY=(()=>{
     const n=mkEl("div","dyact"),mark=(k,f,t,say)=>{const a=icon(k,"dyb",t,()=>{flip(f,x.id);marks();if(say&&got(f,x.id))toast("收藏了，按最上面的「收藏」就找得到")});a.dataset.f=f;a.append(mkEl("span",null,t));return a};
     n.append(mark("heart","dyl","愛心"),mark("save","dys","收藏",true));
     if(b){const g=icon("book","dyb dygo",`讀這一段：${b.name}第 ${x.n} ${rdU(b)}`,()=>read(x));g.append(mkEl("span",null,"讀這段"));n.append(g)}
+    {const a=icon("next","dyb dynext","看完自動換下一支",()=>{const o=!auto();rdSet({dyNext:o});const v=now();if(isV(X(at))&&v)v.loop=!o;marks();toast(o?"看完會自動換下一支":"看完會重播同一支")});a.append(mkEl("span",null,"連播"));n.append(a)}
     if(x.type==="video"){const t=mkEl("div","dybar");t.append(mkEl("i"));c.append(t)}
     s.append(v,c,n);return s}
-  function marks(){ui.ss.forEach(s=>s.querySelectorAll("[data-f]").forEach(a=>a.setAttribute("aria-pressed",String(got(a.dataset.f,s.dataset.id)))))}
+  function marks(){ui.ss.forEach(s=>s.querySelectorAll("[data-f]").forEach(a=>a.setAttribute("aria-pressed",String(got(a.dataset.f,s.dataset.id)))));ui.el.querySelectorAll(".dynext").forEach(a=>a.setAttribute("aria-pressed",String(auto())))}
   // 再接一輪；只有一則就不重複
   function more(){if(L.length<2&&ui.ss.length)return;const a=L.map(slide);ui.ss.push(...a);ui.box.append(...a);if(ui.io)a.forEach(x=>ui.io.observe(x));marks()}
   function view(m,id){if(ui)return resume();const el=mkEl("div","dy"),top=mkEl("div","dytop"),box=mkEl("div","dybox"),au=mkEl("audio");el.id="dy";box.tabIndex=0;box.setAttribute("aria-label","短影音與音樂，上下滑動換一則");au.preload="none";
     const u=ui={el,box,au,ss:[],calm:matchMedia("(prefers-reduced-motion:reduce)").matches,snd:btn("dysnd","",()=>setSound(!sound)),tabs:["all","fav"].map((k,i)=>{const b=btn("dytab",["全部","收藏"][i],()=>{if(mode!==k)pick(k)});b.dataset.k=k;return b}),up:icon("up","dyup","上一則",()=>to(at-1)),dn:icon("down","dydn","下一則",()=>to(at+1))};
     top.append(icon("back","dyback","離開短影音",()=>go(typeof home==="string"?home:"today")),...u.tabs,u.snd);const nav=mkEl("div","dynav");nav.append(u.up,u.dn);u.snd.hidden=true;box.append(mkEl("p","dyload","載入中…"));el.append(box,top,nav,au);m.append(el);
-    ["timeupdate","play","pause","loadedmetadata"].forEach(e=>au.addEventListener(e,paint));au.addEventListener("ended",()=>{held=true;paint()});
+    ["timeupdate","play","pause","loadedmetadata"].forEach(e=>au.addEventListener(e,paint));au.addEventListener("ended",()=>{if(auto())return next();held=true;paint()});
     el.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const d={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(d){e.preventDefault();to(at+d)}else if(e.key===" "&&e.target===box){e.preventDefault();tap()}});
     mode="all";load().then(()=>{if(ui===u)fresh(id||last)})}
   // 全部／收藏：換清單就重新排一次
