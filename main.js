@@ -60,7 +60,7 @@ const inApp=document.documentElement.classList.contains("app");
 function pgY(){return inApp?document.body.scrollTop:window.scrollY}
 function pgTo(y,how){(inApp?document.body:window).scrollTo({top:y,behavior:how||"auto"})}
 (inApp?document.body:window).addEventListener("scroll",()=>{if(pageKey&&!document.body.classList.contains("rdlock"))scr[pageKey]=pgY()},{passive:true});
-function route(){const k=location.hash.replace(/^#/,"")||(SH.any()?"shelf":"today"),[a,b]=k.split("/");view=TABS.includes(a)||a==="book"||a==="find"||a==="faq"||a==="qbooks"?a:"today";bookId=b||null;SH.leave();if($("toast").querySelector("button"))$("toast").hidden=true;if(["today","shelf","qbooks"].includes(view))home=view;   // 打開網站先到書架；還沒存書的先到探索，才不會是空的。舊的 #new（讀新書）併進探索
+function route(){const k=location.hash.replace(/^#/,"")||(SH.any()?"shelf":"today"),[a,b]=k.split("/");view=TABS.includes(a)||a==="book"||a==="find"||a==="faq"||a==="qbooks"||a==="duan"?a:"today";bookId=b||null;SH.leave();if($("toast").querySelector("button"))$("toast").hidden=true;if(["today","shelf","qbooks"].includes(view))home=view;   // 打開網站先到書架；還沒存書的先到探索，才不會是空的。舊的 #new（讀新書）併進探索
   pageKey="";render();pgTo(scr[k]||0);pageKey=k}
 // 閱讀、背誦畫面打開時多記一筆瀏覽紀錄，按手機的「上一頁」就只關掉那個畫面
 const ov=[];let ovSkip=0;
@@ -73,10 +73,11 @@ const skyOn=()=>{if(document.readyState==="complete")$("sky").classList.add("on"
 function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),same=k===drawn;
   if(same&&view==="ask"&&m.querySelector(".qa")){QA.view(m);return}   // 問答頁不重畫，正在打的字才不會不見
   if(same&&view==="ting"&&TG.on)return;TG.leave();   // 影片播放中不重畫；離開這一頁就停
-  const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const at=view==="book"?home:view,v={find:"today",faq:"set",qbooks:"ask"}[at]||at;
+  if(same&&view==="duan"&&DY.on)return DY.view();DY.leave();   // 短影音不重畫，從經文回來接著播
+  const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const at=view==="book"?home:view,v={find:"today",duan:"today",faq:"set",qbooks:"ask"}[at]||at;
   document.body.dataset.v=view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  ({today:SH.explore,qbooks:SH.qbooks,shelf:SH.shelf,ting:m=>TG.view(m,bookId),book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,find:vFind,faq:vFaq})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
+  ({today:SH.explore,qbooks:SH.qbooks,shelf:SH.shelf,ting:m=>TG.view(m,bookId),book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,find:vFind,faq:vFaq,duan:m=>DY.view(m,bookId)})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
   }   // 來源、統計時點和更新日期都在設定的「問答集」（使用者 2026-12-26 指定）
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
 const COVER={lfg:"#6b4b36",hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={lfg:"了凡四訓",hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
@@ -103,7 +104,7 @@ function dots(b){const d=mkEl("div","dots");d.setAttribute("role","img");const c
 // ---- 沒有網路也能讀 ----  sw.js 把看過的存在這台裝置；網頁打開後先存好 5 部經文和讀音
 let swId=0;const swOn=()=>"serviceWorker" in navigator&&(location.protocol==="https:"||lsRaw("dj_sw")==="1");
 async function swSave(urls,cb){const r=await navigator.serviceWorker.ready,id=++swId+"_"+Date.now();return new Promise(ok=>{const f=e=>{const d=e.data||{};if(d.id!==id)return;if(cb)cb(d);if(d.done>=d.total){navigator.serviceWorker.removeEventListener("message",f);ok(d)}};navigator.serviceWorker.addEventListener("message",f);r.active.postMessage({save:urls,id})})}
-function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/")).concat(new URL("kaichang.webp?v=1",location.href).href,new URL("liantang.webp?v=1",location.href).href,new URL("covers/jin.webp?v=1",location.href).href);
+function swInit(){if(!swOn())return;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async()=>{const got=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/^https:\/\/(fonts\.|www\.gstatic\.com\/firebasejs)/.test(u)||u.startsWith(location.origin)&&!u.includes("/api/")&&!u.includes("/duan/")).concat(new URL("kaichang.webp?v=1",location.href).href,new URL("liantang.webp?v=1",location.href).href,new URL("covers/jin.webp?v=1",location.href).href);
     const d=await swSave([...new Set([location.pathname,...got,...FB_JS,"manifest.webmanifest","icon-192.png?v=2",...rdIdx.books.filter(b=>b.kind==="orig").map(b=>`books/${b.id}.json?v=5`),BASE+"hb/glyph/xuesou.webp?v=1",BASE+"pinyin.json?v=3",...Object.keys(CIMG).map(coverUrl),...Object.keys(TIMG).map(talkUrl)])]);if(!d.fail)lsPut("dj_off","1")}).catch(()=>{});
   window.addEventListener("offline",()=>toast("沒有網路，看的是存在這台裝置的內容"))}
 // 書本頁：把整本存下來。經文原本會自動存好；講經一集一個檔案，要按了才下載
@@ -172,7 +173,7 @@ function setSec(m,t){const s=mkEl("section","sset"),c=mkEl("div","scard");s.appe
 // 每一本的文字和封面從哪裡來
 function srcAbout(o){const d=mkEl("details","intro sabout"),lk=(t,u)=>{const a=mkEl("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";return a},P=(...x)=>{const p=mkEl("p");p.append(...x);d.append(p)};d.id="srcAbout";d.append(mkEl("summary",null,"經文、講經和封面的來源"));
   P("經文來源：",lk("淨空老法師專集網 amtb.tw","https://www.amtb.tw/"),"、",lk("book.bfnn.org","https://book.bfnn.org/"),"、",lk("華藏淨宗弘化網","https://www.hwadzan.com/"));
-  const B=rdIdx.books.filter(b=>b.kind!=="my"),q=B.filter(b=>b.kind==="qa").length;P(`收錄經文與講經 ${B.length-q} 部，統計到 ${DATA_AT}${q?`；學佛問答 ${q} 部，統計到 ${QA_AT}`:""}。頁面更新：${UPDATED}`);
+  const B=rdIdx.books.filter(b=>b.kind!=="my"),q=B.filter(b=>b.kind==="qa").length;P(`收錄經文與講經 ${B.length-q} 部，統計到 ${DATA_AT}${q?`；學佛問答 ${q} 部，統計到 ${QA_AT}`:""}。頁面更新：${UPDATED}`);if(DY.about())P(DY.about());
   B.forEach(b=>{const u=RD_SRC[b.id],c=CIMG[b.id];P(mkEl("b",null,`《${b.name}》`),`${b.srcName||"淨空老法師專集網 amtb.tw"}${b.code?`（${b.code}）`:""}。`,...(u?["和原檔逐字核對過。",lk("對照原檔",u),"。"]:rdEpSrc(b,1)?["講座每集的逐字稿，",lk("打開第 1 集的原檔",rdEpSrc(b,1)),"，每集最下面也有連結。"]:[]),...(c?["封面：",lk(c[0],c[1]),c[1].includes("amtb")?"，淨空老法師專集網。":"，華藏淨宗弘化網。"]:TIMG[b.id]?["封面：",lk("YouTube 講經影片第 1 集的開場畫面","https://www.youtube.com/watch?v="+TIMG[b.id]),"，裁成書封大小。"]:["封面：織錦圖案由 ChatGPT 生成。"]))});o.append(d)}
 function vSet(m){m.appendChild(mkEl("h1","pt spt","設定"));const p=rdPref();
   const a=setSec(m,"帳號"),av=mkEl("span","sav");av.setAttribute("aria-hidden","true");

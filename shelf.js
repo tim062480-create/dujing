@@ -37,7 +37,7 @@ const SH=(()=>{
   const kind=k=>rdIdx.books.filter(b=>(b.kind||"talk")===k).map(b=>item(b.id));
 
   // ===== 探索 =====  最上面推薦聽經的影片，下面是書（使用者 2026-12-30 指定：不放接著讀、背誦和問答）
-  function explore(m){m.append(mkEl("h1","pt","探索"));const f=btn("xfind","搜尋經文",()=>go("find"));f.id="fGo";m.append(f);
+  function explore(m){m.append(mkEl("h1","pt","探索"));const f=btn("xfind","搜尋經文",()=>go("find"));f.id="fGo";m.append(f);DY.doors(m,()=>{const x=m.querySelector(".xs[data-k=orig]");if(x)x.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
     [["ting","推薦聽經",kind("talk").filter(x=>TG.has(x.k)).map(x=>item("v_"+x.k))],["orig","經文",kind("orig")],["talk","講經",kind("talk")],["my","我的",kind("my")]].forEach(([k,t,L])=>{if(!L.length)return;const s=mkEl("section","xs");s.dataset.k=k;s.append(mkEl("h2",null,t),grid(L));m.append(s)})}
   // 問答的書：從「問答」分頁打開
   function qbooks(m){m.append(btn("back","‹ 問答",()=>go("ask")),mkEl("h1","pt","問答的書"));const s=mkEl("section","xs");s.append(grid(kind("qa")));m.append(s)}
