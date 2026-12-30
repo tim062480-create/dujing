@@ -206,3 +206,6 @@ html[data-look=yue] body[data-v=ting]:has(.tghost) #main>.pt{margin-bottom:20px;
 .doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;margin:0 0 24px}.door{display:block;min-width:0;padding:0;color:var(--ink);background:none;border:0;border-radius:0;box-shadow:none;text-align:left}.door img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 28%;border-radius:2px;background:var(--track)}.door b{display:block;padding-top:8px;font:600 18px/1.4 var(--head)}
 /* 提示放上面、手指可以穿過去，不擋住往上滑 */
 [data-look] body:has(.dy) #toast{pointer-events:none;bottom:auto;top:calc(64px + env(safe-area-inset-top))}
+/* 推薦聽經的橫列：一部一行，細細的 */
+.xs{position:relative}[data-look] .xs.xs>.more.more{position:absolute;right:0;top:-8px;min-height:44px;min-width:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;text-align:right;font:600 16px/1.4 var(--head);color:var(--accent)}[data-look] .xs+.xs.xs>.more.more{top:10px}.xs>h2:has(~.tl){margin-bottom:4px}
+.tl .hgo{padding:6px 0;min-height:54px}.tl .hgo .cover{width:30px}.tl .hgo small{font-size:14.5px}.tl .svi{color:var(--accent);margin-right:-10px}.tl .svi svg{width:23px;height:23px}.tl .svi[aria-pressed=true] .pl{display:none}
