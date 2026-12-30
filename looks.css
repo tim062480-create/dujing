@@ -181,3 +181,6 @@ html[data-look=yue] body[data-v=ting]:has(.tghost) #main>.pt{margin-bottom:20px;
 @media (max-width:374px){[data-look] body .cats.shtab{gap:6px}[data-look] body .cats.shtab button{font-size:16px;letter-spacing:0}.mine{gap:20px 18px}.mine.mine small{font-size:14px;letter-spacing:-.02em;white-space:nowrap}}
 .xs{margin-top:0}.xs>h2{margin:0 0 14px}.xs+.xs{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
 .ld{margin:18px 0 14px;font:18px/1.7 var(--kai)}.ld p{margin:0}.ld cite{font:normal 15px/1.6 var(--kai);color:var(--muted)}
+/* 封面下面的書籤：存到書架的快捷鍵 */
+.cell{position:relative;display:flex;flex-direction:column}.cell .bk small{padding-right:30px;min-height:24px}.cell>.svi{position:absolute;right:-4px;bottom:-11px;width:44px;height:46px;min-height:0;margin:0;color:var(--accent)}.cell>.svi svg{width:23px;height:23px}.cell>.svi[aria-pressed=true] .pl{display:none}.cell .bk{flex:1}.cell .bk small{margin-top:auto}
+@media (max-width:759px){.mine .cell>.svi{right:4px}}

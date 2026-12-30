@@ -24,13 +24,16 @@ const SH=(()=>{
   function paint(x){const on=has(x.dataset.k);x.setAttribute("aria-pressed",String(on));if(x.dataset.on)x.textContent=on?x.dataset.on:x.dataset.off}
   const paintAll=()=>document.querySelectorAll(".sv").forEach(paint);
   function tap(k){if(has(k))drop([k]);else{set([k],true);toast("已存到書架")}paintAll()}
-  function bind(x,b){x.dataset.k=b.id;x.setAttribute("aria-label",`存到書架：${b.name}`);x.onclick=()=>tap(b.id);paint(x)}
+  function bind(x,b,k){k=k||b.id;x.dataset.k=k;x.setAttribute("aria-label",`存到書架：${b.name}${k===b.id?"":"（影片）"}`);x.onclick=()=>tap(k);paint(x)}
+  // 快捷鍵：封面下面的書籤，看到想要的書按一下就存，不用先打開（加號變成填滿）
+  const MARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.6-6 4.6z"/><path class="pl" d="M12 6.8v6M9 9.8h6"/></svg>';
+  function quick(a,b,k){const c=mkEl("div","cell"),x=btn("sv svi","");x.innerHTML=MARK;bind(x,b,k);c.append(a,x);return c}
   function text(k,off,on){const x=btn("sv","",()=>tap(x.dataset.k));Object.assign(x.dataset,{k,off,on});paint(x);return x}
 
   // 一本書：封面、書名、一行小字。探索和書架共用，一排三本
   function tile(x,sub,fn){const a=btn("bk","",fn),c=mkEl("span","cv");a.dataset.id=x.k;c.append(cover(x.b));if(x.vid)c.append(mkEl("span","vt","影片"));a.append(c,mkEl("b",null,x.b.name),mkEl("small",null,sub));return a}
   const total=b=>`${b.total} ${rdU(b)}`,openFav=x=>x.vid?(x.n?TG.open(x.b.id,x.n):go("ting/"+x.b.id)):go("book/"+x.b.id);
-  function grid(L){const g=mkEl("div","shelf mine");L.forEach(x=>g.append(tile(x,total(x.b),()=>openFav(x))));return g}
+  function grid(L){const g=mkEl("div","shelf mine");L.forEach(x=>g.append(quick(tile(x,total(x.b),()=>openFav(x)),x.b,x.k)));return g}
   const kind=k=>rdIdx.books.filter(b=>(b.kind||"talk")===k).map(b=>item(b.id));
 
   // ===== 探索 =====  最上面推薦聽經的影片，下面是書（使用者 2026-12-30 指定：不放接著讀、背誦和問答）
@@ -51,7 +54,7 @@ const SH=(()=>{
       const li=mkEl("li"),a=btn("hgo","",flip(x,resume)),t=mkEl("span","tx");li.dataset.id=x.k;t.append(mkEl("b",null,x.b.name),mkEl("small",null,where(x)));a.append(cover(x.b),t);li.append(a);
       if(sel)pick(a,x.k);else{const r=btn("hdel","刪除",()=>{forget([x]);render()});r.setAttribute("aria-label",`刪除記錄：${x.b.name}`);li.append(r)}u.append(li)});
     if(!sel)box.append(mkEl("p","sub hnote",PAGE[tab][2]))}
-  function empty(box,L){const p=mkEl("p","sub","還沒有存書。打開想讀的書，按「存到書架」，就會放在這裡；聽經的影片也可以存。"),b=mkEl("div","bt");box.append(p);
+  function empty(box,L){const p=mkEl("p","sub","還沒有存書。看到想要的書，按封面下面的書籤，就會放在這裡；聽經的影片也可以存。"),b=mkEl("div","bt");box.append(p);
     if(L.length){const n=btn("","把讀過的放進來",()=>{set(L.map(x=>x.k).reverse(),true);toast("已存到書架");render()});n.id="shAll";b.append(n)}b.append(btn("","去探索找書",()=>go("today")));box.append(b)}
   // 書架的四頁：[名稱, 沒有東西時的說明, 清單下面的說明]
   const PAGE={fav:["書架"],log:["閱覽記錄","還沒有閱覽記錄。讀過的書會列在這裡。","刪除只會清掉這裡的記錄。讀到哪裡、重點和筆記都會留著。"],ting:["聽經記錄","還沒有聽經記錄。看過的講經影片會列在這裡。","刪除只會清掉這裡的記錄。看到哪一集、哪一分鐘都會留著。"],rec:["背誦記錄","還沒有背誦記錄。背過的經文會列在這裡。","刪除只會清掉這裡的記錄。記住了幾句、什麼時候複習都會留著。"]};
@@ -63,5 +66,5 @@ const SH=(()=>{
     if(sel){const f=mkEl("div","shbar"),all=sel.size===L.length,d=btn("main",(fav?"移出書架":"刪除記錄")+(sel.size?`（${sel.size}）`:""),()=>{const X=L.filter(x=>sel.has(x.k));sel=null;fav?drop(X.map(x=>x.k)):forget(X);render()});d.id="shDel";d.disabled=!sel.size;
       const s=btn("",all?"取消全選":"全選",()=>{sel=new Set(all?[]:L.map(x=>x.k));render()});s.id="shSel";f.append(s,d);m.append(f)}}
   const any=()=>Object.keys(map("fav")).some(has);   // 有沒有存過東西（書單還沒載入也能用）
-  return{any,explore,qbooks,shelf,bind,text,paintAll,has,log,item,leave(){sel=null}}
+  return{any,quick,explore,qbooks,shelf,bind,text,paintAll,has,log,item,leave(){sel=null}}
 })();

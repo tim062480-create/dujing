@@ -21,9 +21,9 @@ const TG=(()=>{
   function list(m){load();m.append(mkEl("h1","pt","聽經"));
     const last=IDS.filter(id=>has(id)&&seen(id)).sort((x,y)=>(seen(y).ts||0)-(seen(x).ts||0))[0];
     if(last){const s=mkEl("section","rows");s.append(row("",`接著看 ${bookOf(last).name}`,where(seen(last)),"打開",()=>go("ting/"+last)));m.append(s)}
-    const grid=(ids,note,fn)=>{const g=mkEl("div","shelf");ids.forEach(id=>{const b=bookOf(id);if(!b)return;const a=btn("bk","",()=>fn(b));a.dataset.id=id;a.append(cover(b),mkEl("b",null,b.name),mkEl("small",null,note(b)));g.append(a)});return g};
-    const s1=mkEl("section"),s2=mkEl("section");s1.append(mkEl("h2",null,"講經影片"),mkEl("p","sub","每一集都有影片和聲音，會記住看到哪裡。"),grid(IDS,b=>seen(b.id)?`看到第 ${seen(b.id).n} 集`:`${b.total} 集`,b=>go("ting/"+b.id)));
-    s2.append(mkEl("h2",null,"老法師讀誦"),mkEl("p","sub","打開經文，按下面的「聽經」，念到哪一句就標到哪一句。"),grid(ORIG,()=>"影片和經文對照",b=>openEp(b.id,((rdPref().prog||{})[b.id]||{n:b.eps[0][0]}).n)));m.append(s1,s2)}
+    const grid=(ids,note,fn,pre)=>{const g=mkEl("div","shelf");ids.forEach(id=>{const b=bookOf(id);if(!b)return;const a=btn("bk","",()=>fn(b));a.dataset.id=id;a.append(cover(b),mkEl("b",null,b.name),mkEl("small",null,note(b)));g.append(SH.quick(a,b,pre+id))});return g};
+    const s1=mkEl("section"),s2=mkEl("section");s1.append(mkEl("h2",null,"講經影片"),mkEl("p","sub","每一集都有影片和聲音，會記住看到哪裡。"),grid(IDS,b=>seen(b.id)?`第 ${seen(b.id).n} 集`:`${b.total} 集`,b=>go("ting/"+b.id),"v_"));
+    s2.append(mkEl("h2",null,"老法師讀誦"),mkEl("p","sub","打開經文，按下面的「聽經」，念到哪一句就標到哪一句。"),grid(ORIG,()=>"影片和經文對照",b=>openEp(b.id,((rdPref().prog||{})[b.id]||{n:b.eps[0][0]}).n),""));m.append(s1,s2)}
   function series(m,b){load();const h=mkEl("section"),host=mkEl("div","tghost"),nav=mkEl("div","bt"),st=mkEl("p","sub"),p=seen(b.id);st.setAttribute("role","status");
     const goB=btn("main","",()=>{const s=seen(b.id);play(b,s?s.n:1,s?s.t:0)}),prev=btn("","‹ 上一集",()=>play(b,cur.n-1)),next=btn("","下一集 ›",()=>play(b,cur.n+1)),keep=SH.text("v_"+b.id,"把這一套存到書架","這一套已在書架"),one=SH.text(`v_${b.id}_1`,"存這一集","已在書架");goB.id="tgGo";prev.id="tgPrev";next.id="tgNext";keep.id="tgKeep";one.id="tgOne";keep.classList.add("svt");nav.append(prev,next,one);
     m.append(btn("back","‹ 聽經",()=>go("ting")),mkEl("h1","pt",b.name));h.append(mkEl("p","sub",`主講：${b.author}。共 ${b.total} 集`),host,goB,nav,st,keep);m.append(h,mkEl("h2",null,"選一集"));
