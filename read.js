@@ -13,9 +13,10 @@ function rdGlyph(p,bid){bid=bid||(rdCur&&rdCur.id);const gn=+(p.dataset.n||(rdCu
   ns.forEach(t=>{if(t.parentElement&&t.parentElement.classList.contains("rdgl"))return;const v=t.nodeValue;if(!v.includes("□"))return;
     const f=document.createDocumentFragment();v.split("□").forEach((x,k)=>{if(k){const g=mkEl("span","rdgl","□");g.style.backgroundImage=`url("${BASE}${bid}/${src}")`;g.title="原書字形（電子版缺字）";f.appendChild(g)}if(x)f.appendChild(document.createTextNode(x))});t.replaceWith(f)})}
 const RD_THEMES=[["paper","米黃"],["white","白"],["green","護眼綠"],["night","夜間"]];
+// 一項一項比時間、新的算數的設定：prog 讀到哪裡、fav 存到書架的、hid 從閱覽記錄刪掉的（後兩個見 shelf.js）
+const RD_TS=["prog","fav","hid"],rdNewer=(a,b)=>{const o={...(a||{})};for(const k in b||{})if(!o[k]||(b[k].ts||0)>(o[k].ts||0))o[k]=b[k];return o};
 const rdPref=()=>{const c=(curPrefs&&curPrefs.read)||{};let l={};try{l=JSON.parse(localStorage.getItem("fl_read_"+myId)||"{}")||{}}catch(e){}
-  const prog={...(c.prog||{})};for(const k in (l.prog||{}))if(!prog[k]||(l.prog[k].ts||0)>(prog[k].ts||0))prog[k]=l.prog[k];
-  return Object.assign({size:19,lh:1.9,theme:"paper"},l,c,{prog})};
+  const o=Object.assign({size:19,lh:1.9,theme:"paper"},l,c);RD_TS.forEach(f=>{o[f]=rdNewer(c[f],l[f])});return o};
 function rdFlush(){clearTimeout(rdSaveT);rdSaveT=null;const r=rdPref();try{localStorage.setItem("fl_read_"+myId,JSON.stringify(r))}catch(e){}if(prefsRef&&prefsOk)prefsRef.set({read:r},{merge:true}).catch(()=>{})}   // 雲端設定還沒讀回來就不寫，免得用預設值蓋掉
 async function rdSet(patch){const r={...rdPref(),...patch};curPrefs={...(curPrefs||{}),read:r};try{localStorage.setItem("fl_read_"+myId,JSON.stringify(r))}catch(e){}clearTimeout(rdSaveT);rdSaveT=setTimeout(rdFlush,600)}
 const rdWan=n=>n>=10000?(n/10000).toFixed(1)+" 萬字":n+" 字";
@@ -48,7 +49,7 @@ function rdSrcLine(t,u){const p=mkEl("p","rdsrc",t);if(u){const a=mkEl("a",null,
 // ---- 經文原本：整本書連成一篇，從頭一路往下讀；目錄點一段就跳到那裡 ----
 const rdWhole=b=>!!b&&(b.kind==="orig"||b.kind==="my"||b.kind==="qa"&&!b.ep);
 const rdWholeCache={};let rdOpenTok=0;
-function rdChLabel(b){$("rdFindQ").placeholder=rdWhole(b)?"在這本書裡找…":"在這一集裡找…";$("rdFindBtn").setAttribute("aria-label",rdWhole(b)?"在這本書裡找":"在這一集裡找");$("rdListen").hidden=!(LS.has(b.id)||TG.has(b.id));const u=rdU(b);$("rdChPrev").querySelector("small").textContent="上一"+u;$("rdChNext").querySelector("small").textContent="下一"+u}
+function rdChLabel(b){SH.bind($("rdKeep"),b);$("rdFindQ").placeholder=rdWhole(b)?"在這本書裡找…":"在這一集裡找…";$("rdFindBtn").setAttribute("aria-label",rdWhole(b)?"在這本書裡找":"在這一集裡找");$("rdListen").hidden=!(LS.has(b.id)||TG.has(b.id));const u=rdU(b);$("rdChPrev").querySelector("small").textContent="上一"+u;$("rdChNext").querySelector("small").textContent="下一"+u}
 async function openWhole(b,id,n){
   const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok,at=rdAt;rdAt=null;
   if(rdCur&&rdCur.whole&&rdCur.id===id&&!o.hidden){rdJump(n,0,true);return}   // 已經打開這本：直接跳過去

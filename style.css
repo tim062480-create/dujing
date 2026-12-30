@@ -28,12 +28,6 @@ button:disabled{opacity:.45}
 #tabs{position:fixed;left:0;right:0;bottom:calc(0px - var(--dock));z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 60px 0 0 var(--card)}
 #tabs a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font:20px/1 var(--kai);padding:17px 0 15px;border-top:3px solid transparent;margin-top:-1px}
 #tabs a[aria-current]{color:var(--ink);border-color:var(--red);font-weight:700}
-/* 今天：直排的一句經文 */
-.hero{background:var(--cover);color:var(--coverink);border-radius:4px;display:flex;justify-content:space-between;gap:20px;min-height:min(56vh,430px);padding:26px 26px 26px 22px;margin-inline:-6px;position:relative}
-.vert{margin:0;writing-mode:vertical-rl;font-family:var(--kai);font-size:clamp(21px,calc(46px - var(--n,12)*.6px),38px);line-height:1.6;letter-spacing:.08em;height:min(calc(56vh - 52px),378px);flex:none;max-width:62%}
-@media (max-width:359px){.vert{font-size:clamp(17px,calc(30px - var(--n,12)*.3px),25px)}.hero{padding-inline:18px;gap:12px}}
-.heroside{align-self:flex-end;min-width:0;flex:1}.heroside h1{font:600 18px/1.45 var(--ui)}.heroside p{font-size:14px;opacity:.82;margin:4px 0 16px}
-.hero .main{background:var(--coverink);border-color:var(--coverink);color:#17313f;min-width:112px}
 .rows{border-top:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 2px;border-bottom:1px solid var(--line);min-height:62px}
 .row .tx{flex:1;min-width:0;display:flex;flex-direction:column}.row b{font-weight:600}.row small{color:var(--muted);font-size:14px}.row .act{color:var(--accent);font-weight:600;white-space:nowrap}
@@ -63,7 +57,7 @@ select,.form input,.form textarea{width:100%;min-height:46px;font-size:16px;colo
 .form textarea{font:18px/1.8 var(--kai);resize:vertical}.form{margin-top:12px;max-width:560px}
 .chk{display:flex;gap:12px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;background:#17242b;color:#fff;padding:10px 18px;border-radius:6px;font-size:15px;max-width:90vw;width:max-content}
-@media (min-width:760px){#tabs{position:static;box-shadow:none;max-width:860px;margin:0 auto;border:0;background:none;gap:28px;padding:0 20px}#tabs a{flex:none;padding:10px 2px;border-top:0;border-bottom:3px solid transparent}#top{padding-top:28px}#main{padding-top:22px;padding-bottom:60px}.hero{margin-inline:0;padding:34px 44px 34px 34px}.shelf{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:26px}.slip{font-size:17px}}
+@media (min-width:760px){#tabs{position:static;box-shadow:none;max-width:860px;margin:0 auto;border:0;background:none;gap:28px;padding:0 20px}#tabs a{flex:none;padding:10px 2px;border-top:0;border-bottom:3px solid transparent}#top{padding-top:28px}#main{padding-top:22px;padding-bottom:60px}.shelf{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:26px}.slip{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ===== 閱讀畫面（由家庭記帳本移過來）===== */
@@ -306,14 +300,7 @@ label.srow,a.srow{cursor:pointer}div.srow button{flex:none;min-height:44px;paddi
 .srow:focus-visible,.sabout>summary:focus-visible{outline-offset:-3px;border-radius:20px}
 .scard #loginMsg{padding:0 16px 12px}.scard #loginMsg:empty{display:none}.sfocus{margin:0;padding:0 16px 12px 60px}.sfocus label{margin:12px 0}
 .sabout{margin:0}.sabout>summary{font-size:17px}.sabout p{padding:0 16px 0 60px;font-size:15px;max-width:none}
-/* 今天：接著讀、讀新書。寫 section.now：背誦畫面「現在要背的字」也叫 now，不能連它一起排版 */
-section.now{display:flex;gap:18px;align-items:flex-start;padding-top:6px}.now .cover.lg{width:clamp(112px,34vw,150px)}.nowt{flex:1;min-width:0}.now h1{font:700 24px/1.35 var(--kai)}.nowc{font:18px/1.5 var(--kai);margin-top:6px}
-.nowb{height:5px;border-radius:3px;background:var(--track);margin:12px 0 2px;overflow:hidden}.nowb i{display:block;height:100%;background:var(--accent)}.now .main{margin-top:12px;min-width:112px;min-height:46px}
-.sech{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.sech h2{margin:0}.pill{min-height:44px;padding:0 2px;color:var(--accent);font-size:15px}.pill::after{content:" ›"}.swap{min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.card{display:flex;gap:14px;width:100%;padding:11px 0;text-align:left;align-items:flex-start}.card>.cover{width:66px;flex:none}.card .slip{font-size:10.5px;padding:5px 3px}.card>.cover.pic{border-radius:4px}
-section>.card.card:not(.row){padding:11px 0;border:0;background:none;border-radius:0}.cardt{flex:1;min-width:0;display:flex;flex-direction:column;min-height:92px}.card b{font:700 19px/1.35 var(--kai);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cardi{color:var(--muted);font-size:15px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:7px;height:33px;overflow:hidden}.tags i{font-style:normal;font-size:13px;line-height:1;padding:6px 8px;border-radius:5px;background:var(--track);color:var(--muted-strong);white-space:nowrap}.tags .on{color:var(--accent);font-weight:600}
-@media (min-width:760px){.now .cover.lg{width:170px}.tdnew,.cardgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.tdnew .sech{grid-column:1/-1}}
+.swap{min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 /* 搜尋全部經文 */
 .fgo{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted);text-align:left}.fgo .act{color:var(--accent);font-weight:600}
 .ffind{display:flex;gap:10px}.ffind input{flex:1;min-width:0;min-height:48px;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 12px}.fcats button{font-size:17px}
@@ -400,14 +387,6 @@ h2{letter-spacing:.03em}
 /* 今天 */
 body[data-v=today]{--sky:270px;--sun:112px}
 body[data-v=today] #main{padding-top:112px}
-section.now{background:var(--card);border-radius:22px;padding:20px 18px;box-shadow:var(--lift)}.now .cover.lg{width:clamp(96px,29vw,128px);margin-top:4px}.now h1{font-size:23px}.now .sub:first-child{color:var(--gold);font-weight:600}
-.nowb{height:6px}.nowb i{border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--gold))}.now .main{width:100%}
-body[data-v=today]:has(.hero){--sky:620px;--sun:380px}body[data-v=today]:has(.hero) #main{padding-top:8px}
-.hero{background:none;margin-inline:0;padding:18px 4px 40px;min-height:min(66vh,500px);color:#fbf1d6}.vert{text-shadow:0 1px 14px rgba(8,22,30,.75)}
-.heroside{text-shadow:0 1px 8px rgba(8,22,30,.8)}.heroside p{opacity:1}.hero .main{background:#f8ebc9;border-color:#f8ebc9;color:#17313f;text-shadow:none;box-shadow:0 6px 18px rgba(8,22,30,.35)}
-.tdnew,.cardgrid,body[data-v=new] #main>section{background:var(--card);border-radius:20px;padding:16px 18px 8px;box-shadow:var(--lift)}
-section>.card.card:not(.row){padding:14px 0;position:relative}.card+.card::before{content:"";position:absolute;top:0;left:80px;right:0;border-top:1px solid var(--line)}
-.tags i{border-radius:999px;padding:6px 10px}
 /* 書架 */
 .fgo{min-height:54px;border:0;border-radius:999px;padding:8px 20px;box-shadow:var(--lift);margin-bottom:18px}
 .cats{gap:0;padding:4px;border-radius:999px;background:var(--track);margin-top:4px}.cats button{border:0;border-radius:999px;min-height:44px;background:none;color:var(--muted-strong)}.cats button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(74,56,24,.18)}
@@ -416,7 +395,7 @@ section>.card.card:not(.row){padding:14px 0;position:relative}.card+.card::befor
 body[data-v=book]{--sky:352px;--sun:64px;--dx:112px}body[data-v=book] #sky::after{background:linear-gradient(rgba(15,33,43,.66),rgba(15,33,43,.5) 70%,rgba(15,33,43,.1))}
 body[data-v=book] .bookhd{min-height:236px;margin-bottom:26px;color:#fbf1d6}.bookhd h1{font-size:27px;color:#f8ebc9;text-shadow:0 1px 10px rgba(10,25,33,.55)}body[data-v=book] .bookhd .sub{color:#e9e0c8;margin-top:4px}
 body[data-v=book] .bookhd .bt button:not(.main){background:rgba(255,253,248,.14);border-color:rgba(248,235,201,.6);color:#fbf1d6}body[data-v=book] .bookhd .main{background:#f8ebc9;border-color:#f8ebc9;color:#17313f}
-body[data-v=find],body[data-v=new]{--sky:250px;--sun:100px}
+body[data-v=find]{--sky:250px;--sun:100px}
 .trow{border-top-color:var(--line)}
 /* 表單、問答 */
 select,.form input,.form textarea,.ffind input,.qform textarea{border-radius:14px}body[data-v=recite] .pickb{background:var(--card);border-radius:20px;padding:14px 18px;box-shadow:var(--lift)}
@@ -424,7 +403,7 @@ select,.form input,.form textarea,.ffind input,.qform textarea{border-radius:14p
 .qf{border:0;border-radius:18px;box-shadow:var(--lift);margin-bottom:12px}.qnone{border:0;border-radius:18px;box-shadow:var(--lift)}.qform{border-top:0;bottom:calc(56px + env(safe-area-inset-bottom) - var(--dock))}.qform textarea{border-radius:23px;padding-inline:18px}.qme{border-radius:18px 18px 4px 18px}
 .spt.spt.spt{font-family:var(--kai)}.sset>h2{color:var(--muted-strong)}
 @media (min-width:760px){#sky{height:calc(var(--sky,236px) + 40px)}#sky i{--h:max(calc(var(--sun,95px)/var(--f)),calc((var(--sky,236px) + 40px - var(--sun,95px))/(1 - var(--f))),48vw)}#sky i::before,#sky i::after{content:"";position:absolute;top:0;bottom:0;width:100%;transform:scaleX(-1)}#sky i::before{right:calc(100% - 1px)}#sky i::after{left:calc(100% - 1px)}
-#tabs{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}#tabs a{flex-direction:row;gap:7px;font-size:16px;color:#e9e0c8;border:0;padding:12px 2px}#tabs svg{width:21px;height:21px}#tabs a[aria-current]{color:#ffe9b0;border-bottom:2px solid #f0cd84}#tabs a[aria-current] svg{fill:none}.qform{bottom:env(safe-area-inset-bottom)}.now .cover.lg{width:150px}.now .main{width:auto}}
+#tabs{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}#tabs a{flex-direction:row;gap:7px;font-size:16px;color:#e9e0c8;border:0;padding:12px 2px}#tabs svg{width:21px;height:21px}#tabs a[aria-current]{color:#ffe9b0;border-bottom:2px solid #f0cd84}#tabs a[aria-current] svg{fill:none}.qform{bottom:env(safe-area-inset-bottom)}}
 @media (max-width:359px){#tabs a{font-size:12.5px}}
 /* 第一組就是帳號卡，像 iPhone 一樣不用再寫小標；給螢幕報讀器留著 */
 .spt+.sset>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -433,14 +412,11 @@ select,.form input,.form textarea,.ffind input,.qform textarea{border-radius:14p
 #main>.intro{background:var(--card);border-radius:20px;box-shadow:var(--lift);padding:6px 18px}
 .dot{border-color:color-mix(in srgb,var(--muted) 45%,transparent)}.dot.all,.dot.due{border-color:var(--red)}.dot.some{border-color:var(--red) var(--line) var(--line) var(--red)}
 @media (prefers-color-scheme:dark){.srow input[type=checkbox]:not(:checked){background:#46575f}}
-.heroside p{text-wrap:balance}
 /* 問答：像聊天一樣，輸入框固定在最下面 */
 body[data-v=ask]{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}body[data-v=ask] #main{flex:1;display:flex;width:100%;padding-bottom:calc(56px + env(safe-area-inset-bottom))}body[data-v=ask] .qa{flex:1;min-width:0;display:flex;flex-direction:column}body[data-v=ask] .qform{margin-top:auto;padding:12px 0;background:linear-gradient(transparent,var(--bg) 14px)}body[data-v=ask] .qlog{padding-bottom:16px}
 @media (min-width:760px){body[data-v=ask] #main{padding-bottom:0}body[data-v=ask] .qform{padding-bottom:22px}}
 .qextra{margin-top:30px!important}.qextra h2{margin:0 4px 10px}
 body[data-v=ask] #top{width:100%}
-@media (min-width:760px){.now .main{display:block;margin-top:14px}.tdnew{margin-inline:0;width:auto;max-width:100%;box-sizing:border-box}}
-@media (min-width:760px){.tdnew,.cardgrid,body[data-v=new] #main>section{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tdnew .sech{width:auto;margin-inline:0}}
 
 /* 書封：織錦底布（一張透明花紋，底色各書不同）、題簽；講經用影片畫面 */
 .cover:not(.pic,.plus,.talk){background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.1) 4%,transparent 9%,transparent 90%,rgba(0,0,0,.22)),url(covers/jin.webp?v=1) center/cover,var(--c)}
@@ -455,8 +431,7 @@ body[data-v=ask] #top{width:100%}
 /* 開發紀錄 */
 .dls{display:flex;gap:12px;margin:18px 0}.dls span{flex:1;text-align:center;background:var(--card);border-radius:16px;padding:12px 6px;box-shadow:var(--lift);font-size:14px;color:var(--muted-strong)}.dls b{display:block;font:700 24px/1.3 var(--kai);color:var(--accent)}
 .dlog article{padding:14px 0;border-top:1px solid var(--line)}.dlog h3{font-size:16px;margin:0 0 8px}.dlog h3 small{font-weight:400;color:var(--muted)}.dlq{background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:4px 16px 16px 16px;padding:10px 14px}.dlq p,.dlog dd p{margin:0 0 4px;overflow-wrap:anywhere}.dlog article details{margin-top:8px}.dlog article summary{color:var(--accent);min-height:44px;display:flex;align-items:center;cursor:pointer}.dlog dt{font-weight:700;margin-top:10px}.dlog dd{margin:2px 0 0;font-size:16px}.dlog code{font-size:.9em;overflow-wrap:anywhere}
-@media (max-width:759px){body[data-v=today]:has(.hero){--sun:205px;--dx:-52px}}
-@media (min-width:760px){body[data-v][data-v]{--dx:200px}body[data-v=today][data-v]:has(.hero){--dx:0px}}
+@media (min-width:760px){body[data-v][data-v]{--dx:200px}}
 /* 聽經：影片放在頁面裡，不是固定在最上面 */
 .tghost{margin:12px 0 0}.tghost .rdvidbox{position:static;width:auto;display:block;padding:0;border-radius:16px;overflow:hidden}.tghost .rdvidpl{max-height:max(200px,70vh)}
 #tgGo{margin-top:14px;width:100%;max-width:360px}#tgNext,#tgPrev{flex:1;max-width:180px}.vlink.act{color:var(--accent);font-weight:600}
@@ -464,8 +439,6 @@ body[data-v=ting] .vol{margin-top:0}
 body[data-v=ting] #main>.pt+section:not(.rows):not(:has(.tghost)){margin-top:110px}body[data-v=ting]:has(.tghost) #main>.pt{font-size:clamp(20px,calc((100vw - 42px)/13.2),34px);letter-spacing:0;margin-bottom:70px}
 /* 介紹只引原文，下面標出處 */
 .intro blockquote{margin:0 0 14px;max-width:42em}.intro blockquote p{font:18px/1.75 var(--kai);margin:0 0 4px}.intro cite{display:block;font-style:normal;font-size:14px;color:var(--muted)}
-/* 讀新書：引原文，整句顯示不截斷，下面標是誰說的 */
-.cardi:has(+.cardby){white-space:normal;overflow:visible}.cardby{color:var(--muted);font-size:14px;line-height:1.5}
 /* 閱讀工具列：搜尋在上面；下面是上下一段、上下一頁、重點、聽經 */
 .rdctl{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.rdctl button small{white-space:nowrap}
 .rdfb{display:grid;place-items:center;padding:4px 8px;min-height:40px}.rdfb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}

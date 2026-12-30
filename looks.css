@@ -6,26 +6,19 @@ html[data-look=zhu]{--bg:#f6eedc;--card:#f6eedc;--ink:#2e241e;--muted:#675543;--
 html[data-look=yue]{--bg:#0f1e26;--card:#0f1e26;--ink:#ede6d4;--muted:#a5b1ad;--muted-strong:#bcc6c1;--line:#2f434c;--accent:#a3cddc;--onaccent:#0e2029;--red:#ee8f7f;--track:#1c313b;--gold:#dcb878;--rule:#8fa5a8}
 html[data-look=zhu]{--bg:#1e1814;--card:#1e1814;--ink:#ece0ca;--muted:#b5a48c;--muted-strong:#c9b99f;--line:#463a2f;--accent:#ec9582;--onaccent:#271511;--red:#ec9582;--track:#30261f;--gold:#ec9582;--rule:#ec9582;--col:rgba(236,149,130,.42)}}
 /* ===== 共用：內容直接放在紙上，用線分組 ===== */
-[data-look] :is(h2,.pt,.now h1,.bookhd h1){font-family:var(--head)}
-[data-look] body :is(.panel,.tdnew,.cardgrid,.now,.intro),[data-look] body #main>:is(.rows,.panel,.intro),[data-look] body[data-v=new] #main>section,[data-look] body[data-v=recite] .pickb{background:none;border-radius:0;box-shadow:none;padding-inline:0}
+[data-look] :is(h2,.pt,.bookhd h1){font-family:var(--head)}
+[data-look] body :is(.panel,.intro),[data-look] body #main>:is(.rows,.panel,.intro),[data-look] body[data-v=recite] .pickb{background:none;border-radius:0;box-shadow:none;padding-inline:0}
 [data-look] #main>.rows{border:0;margin-bottom:0}
 [data-look] .rows .row{padding:13px 0;min-height:64px}[data-look] .rows .row+.row::before{left:0;right:0}
 [data-look] .row b{font:600 19px/1.4 var(--head)}[data-look] .row small{font-size:15px}
-[data-look] .row .act,[data-look] .pill{background:none;padding:0;border-radius:0;font:600 16px/1.4 var(--head);color:var(--accent)}[data-look] .row .act::after,[data-look] .pill::after{content:"";display:inline-block;width:.46em;height:.46em;border:solid;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 2px .1em .35em}
-[data-look] :is(.main,.bt button,section>button:not(.row):not(.card)){border-radius:2px;font-family:var(--head)}
+[data-look] .row .act{background:none;padding:0;border-radius:0;font:600 16px/1.4 var(--head);color:var(--accent)}[data-look] .row .act::after{content:"";display:inline-block;width:.46em;height:.46em;border:solid;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 2px .1em .35em}
+[data-look] :is(.main,.bt button,section>button:not(.row)){border-radius:2px;font-family:var(--head)}
 [data-look] .main.main{box-shadow:none;outline:1px solid var(--onaccent);outline-offset:-5px;letter-spacing:.12em;min-height:50px}[data-look] .main.main:focus-visible{outline:3px dashed var(--onaccent);outline-offset:-6px}
 [data-look] .sub,[data-look] .row small,[data-look] .bk small{color:var(--muted)}[data-look] .sub{font-size:15px}
 [data-look] .cover{box-shadow:0 1px 0 rgba(40,28,8,.35),0 3px 7px -2px rgba(40,28,8,.35)}[data-look] .cover.plus{box-shadow:none}
 /* 換一大段：上面一條粗線 */
-[data-look] body #main>:is(.tdnew,.panel){border-top:2px solid var(--rule);padding:12px 0 0;margin-top:26px}
+[data-look] body #main>.panel{border-top:2px solid var(--rule);padding:12px 0 0;margin-top:26px}
 [data-look] body #main>.rows+.rows{border-top:1px solid var(--line)}
-[data-look] section.now{padding:0 0 20px}[data-look] body #main>.now{margin-bottom:0}[data-look] body #main>.now+.rows{border-top:1px solid var(--line)}
-[data-look] .now .sub:first-child{color:var(--gold);font-weight:600}
-[data-look] .nowb{height:3px;border-radius:0;background:var(--line);overflow:visible}[data-look] .nowb i{border-radius:0;background:var(--accent);position:relative}[data-look] .nowb i::after{content:"";position:absolute;right:-4px;top:-3px;width:9px;height:9px;background:var(--accent);transform:rotate(45deg)}
-/* 讀新書：引文、出處、一行小字，不用膠囊標籤 */
-[data-look] section>.card.card:not(.row){padding:18px 0}[data-look] .card+.card::before{left:0}[data-look] .card>.cover{width:84px}[data-look] .card{gap:18px}
-[data-look] .card b{font:600 20px/1.4 var(--head);white-space:normal}[data-look] .cardi{font:17px/1.65 var(--kai);color:var(--ink);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}[data-look] .cardby{font:15px/1.6 var(--kai)}
-[data-look] .tags{height:auto;gap:0;padding-top:6px}[data-look] .tags i,[data-look] .tags .on{background:none;padding:0;border-radius:0;font:15px/1.5 var(--kai);color:var(--muted)}[data-look] .tags i+i::before{content:"・"}
 /* 書架 */
 [data-look] .fgo{border:0;border-bottom:1px solid var(--muted);border-radius:0;box-shadow:none;background:none;padding:6px 0;min-height:50px;font-family:var(--kai);font-size:17px;margin-bottom:10px}
 [data-look] .cats{background:none;border-radius:0;padding:0;margin:0 0 4px;border-bottom:1px solid var(--line)}[data-look] .cats button{border-radius:0;position:relative;min-height:50px;font:18px/1 var(--head);color:var(--muted);letter-spacing:.1em}
@@ -42,8 +35,6 @@ html[data-look=yue] body[data-v][data-v]{--hd:calc(56px + env(safe-area-inset-to
 [data-look=yue] body[data-v] #main>.back{display:block;height:44px;margin:0}[data-look=yue] body[data-v] #main>.back+.pt{height:calc(var(--ban) - var(--hd) - 44px)}[data-look=yue] body[data-v] #main>.back:not(:has(+.pt)){margin-bottom:calc(var(--ban) - var(--hd) - 44px + 24px)}
 [data-look=yue] body[data-v=book] .bookhd,[data-look=yue] body[data-v=book] .bookhd h1,[data-look=yue] body[data-v=book] .bookhd .sub{color:var(--ink);text-shadow:none;min-height:0}[data-look=yue] body[data-v=book] .bookhd .bt button:not(.main){color:var(--accent);background:none;border-color:var(--line)}[data-look=yue] body[data-v=book] .bookhd .main{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 [data-look=yue] body[data-v=ask] .qhead{height:calc(var(--ban) - var(--hd));align-items:flex-end;margin:0 0 14px;padding-bottom:10px}[data-look=yue] body[data-v=ask] .qa .pt{font:600 30px/1.3 var(--song);margin:0}[data-look=yue] body[data-v=ask] .qa .qline{color:var(--muted);text-shadow:none;min-height:0}
-[data-look=yue] .hero{color:var(--ink);padding:4px 0 26px;min-height:min(58vh,440px)}[data-look=yue] .vert{text-shadow:none;border-right:1px solid var(--gold);padding-right:14px}[data-look=yue] .heroside{text-shadow:none}[data-look=yue] .heroside h1{font-family:var(--song)}[data-look=yue] .hero .main{background:var(--accent);border-color:var(--accent);color:var(--onaccent);box-shadow:none}
-[data-look=yue] .now h1{font:600 26px/1.4 var(--song)}
 [data-look=yue] #tabs{background:var(--bg);box-shadow:0 60px 0 0 var(--bg),0 -1px 0 var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}[data-look=yue] #tabs a{font:14px/1.2 var(--kai);position:relative}[data-look=yue] #tabs a[aria-current]{color:var(--accent)}[data-look=yue] #tabs a[aria-current] svg{fill:none;stroke-width:1.8}[data-look=yue] #tabs a[aria-current]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:#b98d42}
 /* ===== 二、朱絲欄：沒有圖，抄經紙的紅色直線 ===== */
 [data-look=zhu] #sky{display:none}
@@ -53,19 +44,9 @@ html[data-look=yue] body[data-v][data-v]{--hd:calc(56px + env(safe-area-inset-to
 @media (max-width:899px){[data-look=zhu] #main{margin-inline:20px;padding-inline:0}}
 [data-look=zhu] body[data-v] #main :is(.pt){color:var(--ink);text-shadow:none;font:700 30px/1.3 var(--kai);letter-spacing:.14em;margin:0 0 12px}
 [data-look=zhu] body[data-v=book] .bookhd,[data-look=zhu] body[data-v=book] .bookhd h1,[data-look=zhu] body[data-v=book] .bookhd .sub,[data-look=zhu] body[data-v=ask] .qa .qline{color:var(--ink);text-shadow:none;min-height:0}[data-look=zhu] body[data-v=book] .bookhd .bt button:not(.main){color:var(--accent);background:none;border-color:var(--accent)}[data-look=zhu] body[data-v=book] .bookhd .main{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
-/* 接著讀：書封、紅線之間的直排書名、朱色小籤 */
-[data-look=zhu] section.now{display:grid;grid-template-columns:auto 1fr 34px;column-gap:20px;align-items:start}[data-look=zhu] .nowt{display:contents}
-[data-look=zhu] .now .cover.lg{width:clamp(112px,34vw,146px);margin:0;grid-row:1;grid-column:1}
-[data-look=zhu] .now h1{--L:46px;grid-row:1;grid-column:2;writing-mode:vertical-rl;justify-self:center;height:calc(clamp(112px,34vw,146px)*1.4);margin:0;font:700 28px/var(--L) var(--kai);letter-spacing:.1em;padding-top:10px;border-left:1px solid var(--col);background:repeating-linear-gradient(to left,var(--col) 0 1px,transparent 1px var(--L));border-block:1px solid var(--col)}
-[data-look=zhu] .now .nowt>.sub:first-child{grid-row:1;grid-column:3;writing-mode:vertical-rl;background:var(--accent);color:var(--onaccent);font:18px/34px var(--kai);letter-spacing:.24em;padding:12px 0 12px;width:34px}
-[data-look=zhu] .nowt>:not(h1):not(.sub:first-child){grid-column:1/-1}[data-look=zhu] .nowt>.sub:nth-child(3){margin-top:16px;font-size:17px;color:var(--ink)}[data-look=zhu] .now .main{width:100%;margin-top:14px}
 [data-look=zhu] .main.main{font-size:19px}[data-look=zhu] .row b{font-weight:700;font-size:20px}
-[data-look=zhu] body #main>:is(.tdnew,.panel){border-top:4px double var(--rule)}
-[data-look=zhu] .rows .row+.row::before,[data-look=zhu] .card+.card::before{border-top-style:dashed}
-/* 背誦的那一句：真的寫在紅線格裡 */
-[data-look=zhu] .hero{color:var(--ink);padding:4px 0 24px;min-height:min(58vh,440px)}[data-look=zhu] .heroside{text-shadow:none}[data-look=zhu] .hero .main{background:var(--accent);border-color:var(--accent);color:var(--onaccent);box-shadow:none}
-[data-look=zhu] .vert{--L:calc(clamp(21px,calc(46px - var(--n,12)*.6px),38px)*1.6);text-shadow:none;line-height:var(--L);padding:10px 0;border:1px solid var(--col);border-width:1px 0 1px 1px;background:repeating-linear-gradient(to left,var(--col) 0 1px,transparent 1px var(--L));outline:1px solid var(--accent);outline-offset:4px;margin:5px}
-@media (max-width:359px){[data-look=zhu] .vert{--L:calc(clamp(17px,calc(30px - var(--n,12)*.3px),25px)*1.6)}}
+[data-look=zhu] body #main>.panel{border-top:4px double var(--rule)}
+[data-look=zhu] .rows .row+.row::before{border-top-style:dashed}
 /* 分頁列：古書版框 */
 [data-look=zhu] #tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 60px 0 0 var(--bg);padding:6px 12px calc(8px + env(safe-area-inset-bottom))}[data-look=zhu] #tabs::before{content:"";position:absolute;inset:6px 12px calc(8px + env(safe-area-inset-bottom));border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px;pointer-events:none}
 [data-look=zhu] #tabs svg{display:none}[data-look=zhu] #tabs a{font:19px/1 var(--kai);color:var(--ink);min-height:50px;justify-content:center;margin:5px 0}[data-look=zhu] #tabs a:first-child{margin-left:5px}[data-look=zhu] #tabs a:last-child{margin-right:5px}[data-look=zhu] #tabs a+a{border-left:1px solid var(--line)}[data-look=zhu] #tabs a[aria-current]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
@@ -104,27 +85,24 @@ html[data-look=yue] body[data-v][data-v]{--hd:calc(56px + env(safe-area-inset-to
 [data-look=zhu] .rdmk{border-top-style:dashed}
 /* ===== 電腦 ===== */
 @media (min-width:760px){html[data-look=yue] body[data-v][data-v]{--hd:122px;--ban:250px;--sun:112px;--dx:220px}[data-look=yue] #top{height:72px}[data-look=yue] #tabs{height:50px;background:none;box-shadow:none}[data-look=yue] #tabs a{font-size:17px}[data-look=yue] #tabs a[aria-current]{color:#ffe9b0}[data-look=yue] #tabs a[aria-current]::before{top:auto;bottom:0;left:0;right:0;height:2px}
-[data-look=zhu] #tabs{padding:0 20px 14px}[data-look=zhu] #tabs::before{inset:0 20px 14px}[data-look=zhu] #tabs{position:relative;gap:0}[data-look=zhu] #tabs a{flex:1}[data-look=zhu] section.now{grid-template-columns:auto auto 34px 1fr}[data-look=zhu] .nowt>:not(h1):not(.sub:first-child){grid-column:1/4}[data-look=zhu] .shelf{gap:30px 26px}
-[data-look] .now .cover.lg{width:146px}[data-look=yue] .now .main{width:auto;min-width:220px}}
+[data-look=zhu] #tabs{padding:0 20px 14px}[data-look=zhu] #tabs::before{inset:0 20px 14px}[data-look=zhu] #tabs{position:relative;gap:0}[data-look=zhu] #tabs a{flex:1}[data-look=zhu] .shelf{gap:30px 26px}
+}
 @media (min-width:900px){[data-look=zhu] #main{padding-inline:0;max-width:820px}}
 /* ===== 細修 ===== */
-[data-look] :is(.now h1,.bk b,.card b,.row b,.bookhd h1){word-break:keep-all;overflow-wrap:anywhere}
-[data-look=yue] :is(.sub,.row small,.bk small,.nowb+small,.heroside p){font-family:var(--kai)}[data-look] .bk small{font-size:15px}
+[data-look] :is(.bk b,.row b,.bookhd h1){word-break:keep-all;overflow-wrap:anywhere}
+[data-look=yue] :is(.sub,.row small,.bk small){font-family:var(--kai)}[data-look] .bk small{font-size:15px}
 [data-look=yue] body[data-v]:has(#main>.pt,#main>.qa) #sky::after{background:linear-gradient(90deg,rgba(6,20,34,.86),rgba(6,20,34,.62) 24%,rgba(6,20,34,0) 52%),linear-gradient(rgba(6,20,34,.42),rgba(6,20,34,.06) 45%,rgba(6,20,34,.35))}
-[data-look] .hero{min-height:0}[data-look=yue] .vert{height:max-content;max-height:min(56vh,378px);min-height:200px}[data-look=zhu] .vert{height:max-content;max-height:min(56vh,378px);min-height:300px}[data-look] .heroside p{font-size:15px}
-[data-look=zhu] section.now{row-gap:0}[data-look=zhu] .now .nowc{margin-top:2px;font-size:19px}[data-look=zhu] .nowb{margin:14px 0 6px}
 [data-look] .rdmk:first-child{border-top:0}[data-look] .rdmkq{min-height:44px}
 [data-look] #rdNoteT:focus-visible{outline-width:2px;outline-offset:-1px}
 [data-look] #toast{border-radius:2px;font:17px/1.4 var(--kai);background:var(--ink);color:var(--bg);box-shadow:0 0 0 1px var(--bg)}[data-look] body.rdlock #toast{bottom:auto;top:calc(76px + env(safe-area-inset-top))}[data-look] .rdresume{border-radius:2px;font:16px/1.4 var(--kai);bottom:calc(136px + env(safe-area-inset-bottom))}
 @media (max-width:899px){[data-look=zhu] body[data-v=ask] #main{width:calc(100% - 40px)}}
 html[data-look] body[data-v=ting] #main>.pt+section:not(.rows):not(:has(.tghost)){margin-top:0}
 [data-look] body #main>h2{margin:30px 0 8px}[data-look] body #main>h2+.panel{border-top:0;padding-top:0;margin-top:0}
-[data-look] .tags i+i::before{content:none}[data-look] .tags i:not(:last-child)::after{content:"・"}
 html[data-look=yue] body[data-v=ask] #main>.qa .pt{font:600 30px/1.3 var(--song);letter-spacing:.12em}[data-look=yue] .qhead button{text-shadow:0 1px 5px #06141f,0 0 10px #06141f}
 [data-look] #brand{white-space:nowrap}
 @media (max-width:759px){[data-look=zhu] body[data-v=ask] .qform{bottom:calc(72px + env(safe-area-inset-bottom) - var(--dock))}[data-look=zhu] body[data-v=ask] #main{padding-bottom:calc(72px + env(safe-area-inset-bottom))}[data-look=zhu] body[data-v=ask] .qa .qform{padding-bottom:8px}}
-@media (max-width:374px){[data-look=zhu] #slogan{font-size:14.5px!important}[data-look=zhu] section.now{column-gap:12px;grid-template-columns:auto 1fr 28px}[data-look=zhu] .now h1{--L:38px;font-size:22px;letter-spacing:.04em;padding-top:8px}[data-look=zhu] .now .nowt>.sub:first-child{width:28px;line-height:28px;font-size:16px}}
-@media (min-width:760px){[data-look] #tabs{width:100%}[data-look=zhu] #tabs{box-shadow:none}[data-look=zhu] body[data-v] #main{border-top:0;padding-top:12px}html[data-look=yue] body[data-v][data-v]{--dx:230px}[data-look] .sech+.card+.card::before{content:none}}
+@media (max-width:374px){[data-look=zhu] #slogan{font-size:14.5px!important}}
+@media (min-width:760px){[data-look] #tabs{width:100%}[data-look=zhu] #tabs{box-shadow:none}[data-look=zhu] body[data-v] #main{border-top:0;padding-top:12px}html[data-look=yue] body[data-v][data-v]{--dx:230px}}
 
 /* ===== 其他頁 ===== */
 [data-look] :is(select,.form input,.form textarea,.ffind input,.qform textarea){border-radius:2px;background-color:transparent;border-color:color-mix(in srgb,var(--muted) 55%,transparent);font-family:var(--kai);font-size:17px}[data-look] option{background:var(--bg);color:var(--ink)}
@@ -174,3 +152,38 @@ html[data-look=yue] body[data-v=ting]:has(.tghost) #main>.pt{margin-bottom:20px;
 @media (max-width:374px){.lookp [data-k=zhu] i::after{display:none}}
 /* 專注提醒的視窗 */
 [data-look] .rdfocus{border-radius:0;background:var(--bg);border:2px solid var(--rule);outline:1px solid var(--rule);outline-offset:-6px;padding:18px 20px;max-height:80vh;overflow-y:auto}[data-look] #rdFocusT{font:600 18px/1.5 var(--head)}[data-look] .rdfocus .sfocus{padding:0}
+/* ===== 探索和書架（shelf.js） ===== 列表學小說 App：左邊小書封，右邊書名、一句引文、一行小字 */
+#main{position:relative}
+.xfind{position:absolute;right:max(20px,env(safe-area-inset-right));top:18px;min-height:44px;font:600 17px/1.4 var(--head);color:var(--accent)}[data-look=zhu] .xfind{right:0}
+[data-look=yue] .xfind{top:calc(var(--ban) - var(--hd) - 56px);padding:0 12px;background:rgba(6,20,34,.62);color:#f3e6c4;text-shadow:0 1px 5px #06141f,0 0 10px #06141f}
+body #main>.recent{margin:0;border-bottom:1px solid var(--line)}[data-look=yue] body[data-v] #main>.pt:has(~:is(.recent,.shtab)){margin-bottom:8px}.recent>.sub{padding:10px 0}
+body[data-look] .recent>.rcgo,[data-look] .recent>.rcgo.rcgo{display:flex;align-items:center;gap:12px;width:100%;min-height:0;padding:8px 0;border:0;background:none;text-align:left;font-family:inherit}
+.rcgo .cover{width:34px;flex:none}.rcgo .tx,.hgo .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.rcgo b,.hgo b{font:600 17px/1.4 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcgo small,.hgo small{font:15px/1.4 var(--kai);color:var(--muted)}
+.rcgo .act{font:600 16px/1.4 var(--head);color:var(--accent);white-space:nowrap}.rcgo .act::after{content:"";display:inline-block;width:.46em;height:.46em;border:solid;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 2px .1em .35em}
+.rcline{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;font:16px/1.4 var(--kai);color:var(--muted)}.rcline b{font:600 16px/1.4 var(--head);color:var(--ink)}.rcline .sgo{margin-left:auto}
+/* 小書封上的題簽 */
+:is(.bi,.rcgo,.hgo,.mine) .slip{letter-spacing:0;padding:3px 2px;box-shadow:0 1px 2px rgba(0,0,0,.35)}.bi .slip{font-size:9.5px}.mine .slip{font-size:12px;padding:5px 3px}:is(.rcgo,.hgo) .slip{font-size:6.5px;padding:2px 1px}
+.xlist>h2{margin:22px 0 0;padding-top:12px;border-top:2px solid var(--rule)}[data-look=zhu] .xlist>h2{border-top:4px double var(--rule)}
+.bl,.hl{list-style:none;margin:0;padding:0}.bi{display:flex;align-items:flex-start}.bi+.bi,.hl li+li{border-top:1px solid var(--line)}[data-look=zhu] :is(.bi+.bi,.hl li+li){border-top-style:dashed}
+.bigo{flex:1;min-width:0;display:flex;gap:14px;align-items:flex-start;padding:11px 0;text-align:left}.bi .cover{width:56px;flex:none;margin-top:2px}.bi .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.bi b{font:600 18px/1.4 var(--head);word-break:keep-all;overflow-wrap:anywhere}.biq{font:16px/1.45 var(--kai);color:var(--muted-strong);margin-top:2px}
+.big3{display:flex;flex-wrap:wrap;height:1.6em;overflow:hidden;font:14.5px/1.6 var(--kai);color:var(--muted);margin-top:2px}.big3>*{font-style:normal;white-space:nowrap}.big3>*+*::before{content:"・";color:var(--muted);font-weight:400}.big3 .on{color:var(--accent);font-weight:700}
+/* 存到書架：書籤圖示；存了就填滿 */
+.svi{flex:none;width:44px;min-height:48px;margin-right:-11px;display:grid;place-items:center;color:var(--muted)}.svi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.svi[aria-pressed=true]{color:var(--gold)}.svi[aria-pressed=true] svg{fill:currentColor}
+.rdtop .svi{width:auto;margin:0;color:inherit}.rdtop .svi[aria-pressed=true]{color:var(--accent)}[data-look] .bt .sv[aria-pressed=true]:not(.main){color:var(--muted-strong);border-color:var(--line)}
+[data-look] section>.svt.svt{display:block;border:0;background:none;padding:0;margin-top:8px;color:var(--accent);font:600 16px/1.4 var(--head)}[data-look] section>.svt[aria-pressed=true]{color:var(--muted-strong)}
+/* 書架 */
+.cats.shtab{gap:26px;max-width:none}[data-look] .cats.shtab button{flex:none;padding:0;min-width:44px}[data-look=zhu] .cats.shtab button+button::before{content:none}[data-look] .cats.shtab .shman{margin-left:auto;font:600 16px/1.4 var(--head);color:var(--accent);letter-spacing:0}
+.shbox{padding-top:6px}.mine{gap:22px 26px;grid-template-columns:repeat(3,minmax(0,1fr))}.mine .cv{position:relative;display:block;max-width:86px}.mine.mine .bk b{margin-top:9px;font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.mine.mine small{font-size:14.5px}.mine .bk{position:relative}
+.vt{position:absolute;right:0;bottom:0;background:var(--ink);color:var(--bg);font:13px/1 var(--kai);padding:4px 5px}
+.shbox>h2{margin:18px 0 2px;font-size:17px;color:var(--muted-strong)}.shbox>h2:first-child{margin-top:8px}.hl li{display:flex;align-items:center}.hgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 0;text-align:left;min-height:60px}.hgo .cover{width:38px;flex:none}
+.hdel{flex:none;min-width:44px;min-height:48px;color:var(--muted);font:16px/1.4 var(--kai);text-align:right}.hnote{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+/* 管理：選起來的打勾，動作列貼在分頁列上面 */
+.ck{flex:none;width:24px;height:24px;border:1.5px solid var(--muted);border-radius:50%;background:var(--bg);position:relative}[aria-pressed=true]>.ck{background:var(--accent);border-color:var(--accent)}[aria-pressed=true]>.ck::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid var(--onaccent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+[data-v=ting] .bt .sv{white-space:nowrap}[data-v=ting] .bt:has(.sv){gap:8px;flex-wrap:nowrap}[data-v=ting] .bt:has(.sv) button{flex:1;padding-inline:4px;white-space:nowrap}
+.mine .ck{position:absolute;left:-6px;top:-8px}.shbar{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom) - var(--dock));display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--bg);border-top:1px solid var(--line);margin-inline:-8px;padding:10px 8px;box-shadow:0 20px 0 0 var(--bg);z-index:5}[data-look=zhu] .shbar{bottom:calc(74px + env(safe-area-inset-bottom) - var(--dock))}.shbar>button{min-height:44px}.shbar>button:first-child{color:var(--accent);font:600 17px/1.4 var(--head)}.shbar .main.main{min-height:46px;font-size:17px;letter-spacing:.04em}
+#toast button{margin-left:16px;min-height:32px;padding:4px 2px;font-weight:700;text-decoration:underline;text-underline-offset:4px}#toast:has(button){display:flex;align-items:center;white-space:nowrap}
+@media (min-width:760px){.bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px}.bi+.bi:nth-child(2){border-top:0}.mine{grid-template-columns:repeat(auto-fill,110px);gap:26px 30px}.mine .cv{max-width:none}.shbar,[data-look=zhu] .shbar{bottom:0}}
+@media (max-width:374px){.rdtop{gap:2px}.rdtop .rdib{min-width:40px;padding-inline:6px}}
+@media (max-width:359px){.mine{gap:20px 18px}.bigo{gap:11px}.bi .cover{width:50px}}
