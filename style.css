@@ -214,7 +214,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rctext,.rchelp,.rcfoot>*{max-width:640px;margin-left:auto;margin-right:auto}
 .rctext{font-size:calc(var(--rdsize)*1.12);line-height:var(--rdlh);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rcover[data-font=serif] .rctext{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:500}
-.rctext p{margin:0 0 1em}.rctext i{font-style:normal}
+.rctext p{margin:0 0 1em}.rctext.long p{content-visibility:auto;contain-intrinsic-size:auto 600px}.rctext i{font-style:normal}
 .rctext .rcscr{font-size:1.2em;margin-bottom:.55em}
 .rctext .rclab{font:14px/1.4 var(--ui);color:var(--rdmut);margin:0 0 2px}
 .rctext .rcs{cursor:pointer;border-radius:4px;opacity:.5;transition:opacity .15s}
@@ -227,7 +227,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 @keyframes quan{0%{transform:scale(3.2);opacity:0}60%{transform:scale(.85);opacity:1}100%{transform:none}}
 .rctext .h{color:transparent;background:linear-gradient(var(--rdmut),var(--rdmut)) 50% 88%/62% 1px no-repeat}
 .rctext .h.cue{color:var(--rdmut);background:none}
-.rctext .now{background:color-mix(in srgb,var(--accent) 34%,transparent);border-radius:3px}
+.rctext .now,.rctext .h.cue.now{background:color-mix(in srgb,var(--accent) 34%,transparent);border-radius:3px}.rctext .hint.now{background:none;box-shadow:inset 0 0 0 2px var(--accent)}
 .rctext .near,.rcnear{text-decoration:underline dotted;text-underline-offset:.25em}
 .rctext .hint,.rchint{color:var(--rchint)}.rctext .miss,.rcmiss{color:var(--rcmiss)}.rctext .pass{color:var(--rdmut)}
 
@@ -243,13 +243,17 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rchints button,.rcctl button{min-height:46px;border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent);border-radius:6px;font-size:15px;white-space:nowrap}
 .rcctl{display:flex;gap:8px}.rcctl button{flex:1;padding:0 4px;border-color:transparent;color:var(--rdmut)}
 .rcctl #rcMic{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}.rcctl #rcMic.rec{background:var(--accent);color:var(--onaccent);border-color:transparent}
-.fin .rchints,.fin #rcMic,.fin #rcKbBtn,.fin textarea{display:none!important}.fin .rcctl button{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}
-.rcfoot textarea{display:block;width:100%;font-size:16px;border-radius:6px;padding:8px 10px;background:var(--rdbg);color:var(--rdfg);border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent)}
+.fin .rchints,.fin #rcMic,.fin #rcKbBtn{display:none!important}.fin .rcctl button{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}
+/* 輸入框放在經文上面：iPhone 才不會為了露出輸入框把整頁往上推，鍵盤也只會蓋到還沒背到的地方 */
+#rcKb{flex:none;display:block;width:calc(100% - 32px);max-width:640px;height:64px;margin:4px auto 0;resize:none;font-size:16px;line-height:1.5;border-radius:6px;padding:7px 10px;background:var(--rdbg);color:var(--rdfg);border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent)}#rcKb[hidden],.rcdone #rcKb{display:none}#rcKb::placeholder{color:var(--rdmut);opacity:1}#rcEnd2{display:none}#rcKb:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.kbmode .rcheard{display:none}.kbmode .rcscroll{padding-top:14px}
 @media (max-width:360px){.rchints button,.rcctl button,.rcrange button{font-size:13.5px}}
 /* 說明卡跟著閱讀底色，夜間不會跳出一塊亮的 */
 .rcover .fbd{--card:var(--rdbar);--ink:var(--rdfg);--line:color-mix(in srgb,var(--rdfg) 25%,transparent)}
 /* 鍵盤打開時少留空白，讓經文多露出一點 */
-.rcover.kbup .rctop,.rcover.kbup .rcheard{display:none}.rcover.kbup .rcscroll{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:110px}.rcover.kbup .rcscroll::after{height:0}.rcover.kbup .rcfoot{padding:6px 12px}.rcover.kbup .rchints{margin:6px 0 0}.rcover.kbup .rchints button{min-height:42px}.rcover.kbup #rcLive:not(.fin) .rcctl{display:none}
+.rcover.kbup .rctop,.rcover.kbup .rcheard{display:none}.rcover.kbup #rcKb{margin-top:calc(6px + env(safe-area-inset-top))}.rcover.kbup .rcscroll{padding-top:10px}.rcover.kbup .rcfoot{padding:4px 12px 6px;box-shadow:none;border-top:1px solid color-mix(in srgb,var(--rdfg) 20%,transparent)}.rcover.kbup,[data-look] .rcover.kbup{box-shadow:0 0 0 100vmax var(--rdbg)}.rcover.kbup .rchints .h3{display:none}.rcover.kbup #rcEnd2{display:block}.rcover.kbup .rcmsg{min-height:0}.rcover.kbup .rchints{margin:4px 0 0}.rcover.kbup .rchints button{min-height:44px}.rcover.kbup #rcLive:not(.fin) .rcctl{display:none}
+/* 橫放又開鍵盤：輸入框和提示放同一排，其餘都給經文 */
+.rcover.kbtiny{display:grid;grid-template:auto 1fr/minmax(0,2fr) minmax(0,3fr);column-gap:10px}.rcover.kbtiny #rcKb{height:44px;width:auto;margin:4px 0 0 max(12px,env(safe-area-inset-left));white-space:nowrap;overflow:hidden}.rcover.kbtiny .rcfoot{grid-row:1;grid-column:2;padding:0 max(12px,env(safe-area-inset-right)) 0 0;border:0}.rcover.kbtiny .rcfoot .rcmsg{display:none}.rcover.kbtiny .rchints{margin:4px 0 0}.rcover.kbtiny .rcscroll{grid-row:2;grid-column:1/-1}
 /* 驗證報告頁（reports/，由 tools/reports.js 產生） */
 .rep #main{padding-bottom:40px}.rep h1{font:700 28px/1.35 var(--kai);margin:6px 0 16px}.rep h2{margin:32px 0 8px}.rep h3{font-size:17px;margin:22px 0 6px}.rep p{margin:0 0 12px}.rep li{margin-bottom:7px}.rep ul,.rep ol{padding-left:24px;margin:0 0 14px}
 .rep .tw{overflow-x:auto;margin:0 0 16px}.rep table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}.rep th,.rep td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;min-width:5.5em}.rep code{font-size:.92em;background:var(--track);padding:1px 5px;border-radius:4px}.rep pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;font:15px/1.7 var(--ui)}.rep blockquote{margin:0 0 12px;padding-left:12px;border-left:3px solid var(--line)}.rep hr{border:0;border-top:1px solid var(--line);margin:22px 0}
@@ -277,7 +281,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 /* 手機橫放：避開瀏海；背誦的按鈕排成一列 */
 @supports (padding:max(0px)){#top,#main,#tabs{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}@media (max-width:759px){#tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
 .rdtext{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}.rdtop,.rctop{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.rdfoot{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.rcscroll{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}.rcfoot{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
-@media (max-height:480px) and (orientation:landscape){.rcfoot{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.rcheard{display:none}#rcReady:not([hidden]){display:grid;grid-template-columns:1.5fr auto 1fr;gap:12px;align-items:center;max-width:none}.rcrange{margin:0}.rcfoot .main{min-height:46px}.rchints{margin:4px 0}.rchints button,.rcctl button{min-height:44px}}
+@media (max-height:480px) and (orientation:landscape){#rcKb{height:44px}.kbmode .rcmsg{min-height:0}.kbmode:not(.kbup) #rcLive:not([hidden]):not(.fin){display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:center;max-width:none}.rcfoot{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.rcheard{display:none}#rcReady:not([hidden]){display:grid;grid-template-columns:1.5fr auto 1fr;gap:12px;align-items:center;max-width:none}.rcrange{margin:0}.rcfoot .main{min-height:46px}.rchints{margin:4px 0}.rchints button,.rcctl button{min-height:44px}}
 @media (min-width:760px){.qform{bottom:env(safe-area-inset-bottom)}}
 /* 閱讀畫面的小按鈕放大到好按 */
 .rdrow button,.rdmke,.rdx,.rdfind button,.rdselbar button{min-height:44px}.rdx{min-width:44px}.rdover[data-theme=night] .rdmkdel:not([data-armed]){color:#ee7a69}
