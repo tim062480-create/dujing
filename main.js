@@ -16,6 +16,10 @@ const recLoadLocal=()=>{rec=lsGet("dj_rc_"+myId,{})};
 const recLv=(id,k)=>((rec[id]||{})[k]||[0])[0];
 function recMark(id,k,good,snip){const b=rec[id]||(rec[id]={});b[k]=rcGrade(b[k],good,todayN(),snip);lsSet("dj_rc_"+myId,rec);clearTimeout(recT[id]);recT[id]=setTimeout(()=>recPush(id),1200)}
 function recPush(id){clearTimeout(recT[id]);delete recT[id];const d=curPrefs&&cdoc("recite/"+id);if(d)d.set({s:rec[id]||{},ts:Date.now()}).catch(()=>{})}
+// 沒登入時背的併進帳號：只會加，不會把帳號裡比較高的級數蓋低；背對了就從帳號的級數重排下次複習
+function recGuest(a,g){const o={...a};for(const k in g){const x=o[k],y=g[k];if(!x||y[0]>=x[0])o[k]=x&&x[2]>y[2]?[y[0],Math.max(x[1],y[1]),x[2],x[3]]:y;else if(y[0]>0&&y[2]>x[2])o[k]=[x[0],y[2]+RC_GAP[x[0]-1],y[2],y[3]]}return o}
+// 同一個瀏覽器開兩個分頁時，一邊背了，另一邊跟著更新，才不會互相蓋掉
+window.addEventListener("storage",e=>{if(e.key==="dj_rc_"+myId)recLoadLocal()});
 function recMerge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!x||y[2]>x[2]||(y[2]===x[2]&&y[0]>x[0]))o[k]=y}return o}
 function recDue(){const t=todayN(),out=[];for(const id in rec){const b=bookOf(id);if(!b)continue;const N=new Map(b.eps.map(e=>[e[0],e[4]||0]));for(const k in rec[id]){const r=rec[id][k];if(r[1]<=t){const[n,i]=k.split("_").map(Number);if(N.size&&!(i<N.get(n)))continue;out.push({id,k,n,i,due:r[1],snip:r[3]||""})}}}
   return out.sort((a,b)=>a.due-b.due||(a.id<b.id?-1:a.id>b.id?1:0)||a.n-b.n||a.i-b.i)}
@@ -253,7 +257,7 @@ async function onUser(u){
   try{const[pf,rs,ms]=await Promise.all([prefsRef.get(),DB.collection(`users/${myId}/recite`).get(),DB.collection(`users/${myId}/mytexts`).get()]);if(myId!==u.uid)return;
     curPrefs=pf.exists?pf.data():{};prefsOk=true;
     const cloud={};rs.docs.forEach(d=>{cloud[d.id]=(d.data()||{}).s||{}});const ids=new Set([...Object.keys(cloud),...Object.keys(rec),...Object.keys(g.rec)]);
-    ids.forEach(id=>{const o=recMerge(recMerge(cloud[id]||{},rec[id]||{}),g.rec[id]||{}),ch=JSON.stringify(o)!==JSON.stringify(cloud[id]||{});rec[id]=o;if(ch)recPush(id)});lsSet("dj_rc_"+myId,rec);
+    ids.forEach(id=>{const o=recGuest(recMerge(cloud[id]||{},rec[id]||{}),g.rec[id]||{}),ch=JSON.stringify(o)!==JSON.stringify(cloud[id]||{});rec[id]=o;if(ch)recPush(id)});lsSet("dj_rc_"+myId,rec);
     const by={};ms.docs.forEach(d=>{by[d.id]=d.data()});g.my.forEach(x=>{if(!by[x.id]){by[x.id]=x;DB.doc(`users/${myId}/mytexts/${x.id}`).set(x).catch(()=>{})}});my=Object.values(by).sort((a,b)=>a.ts-b.ts);lsSet("dj_my_"+myId,my);mySync();
     if(g.read){const c=(pf.exists&&pf.data().read)||{},ex={};for(const k in g.read)if(k!=="prog"&&c[k]===undefined)ex[k]=g.read[k];if(Object.keys(ex).length)rdSet(ex)}   // 訪客時選的設定，雲端沒有的就帶過去
     if(g.read&&g.read.prog){const pr={...(rdPref().prog||{})};let ch=false;for(const k in g.read.prog)if(!pr[k]||g.read.prog[k].ts>(pr[k].ts||0)){pr[k]=g.read.prog[k];ch=true}if(ch)rdSet({prog:pr})}

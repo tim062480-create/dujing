@@ -25,8 +25,8 @@ const rcClean=t=>[...String(t||"").replace(/(\d),(?=\d{3})/g,"$1").replace(/\d+/
 // 回傳 {pos, st}：新的位置，和新顯示的每個字的狀態（ok 背對／near 聽起來不太一樣／miss 漏掉）
 function rcMatch(T,pos,heard,base){
   let H=Array.isArray(heard)?heard:rcClean(heard);if(!H.length||pos>=T.length)return{pos,st:[]};
-  const cut=H.length>90;if(cut)H=H.slice(-90);
-  const lo=Math.max(0,cut?pos-110:Math.min(base,pos)-24),hi=Math.min(T.length,pos+H.length+12),n=H.length,m=hi-lo,W=m+1;
+  const cut=H.length>50;if(cut)H=H.slice(-50);
+  const lo=Math.max(0,cut?pos-70:Math.min(base,pos)-24),hi=Math.min(T.length,pos+H.length+12),n=H.length,m=hi-lo,W=m+1;
   const S=new Float64Array((n+1)*W),B=new Uint8Array((n+1)*W);   // B：1 對到、2 漏掉經文、3 多講的字
   for(let j=1;j<=m;j++){S[j]=lo+j<=pos?0:S[j-1]-1;B[j]=lo+j<=pos?0:2}
   for(let i=1;i<=n;i++){const r=i*W;
@@ -46,20 +46,24 @@ function rcMatch(T,pos,heard,base){
   return{pos:end,st}}
 // 跳過幾個字、從後面接著背：聽到的最後幾個字，和後面哪裡的經文連續吻合。skip 是漏掉的字數
 // 跳得越遠，要對上越多字才算；剛背過的地方也對得上（重複念）就不跳。brk：第 k 個字是不是一小句的開頭
-function rcJump(T,pos,H,brk){let best=null;const far=Math.min(T.length,pos+120);
-  const run=(h,e,lo)=>{let good=0,bad=0,g=0,from=e;   // 從最後一個字往前對，每錯一個字，前後要多對三個字
-    for(let k=0;h-k>=0&&e-k>=lo&&k<24;k++){if(rcSim(H[h-k],T[e-k])>=0.8){good++;if(good>=bad*4){g=good-bad;from=e-k}}else if(++bad>3||k===0)break}return[g,from]};
-  for(let drop=0;drop<3&&drop<H.length;drop++){const h=H.length-1-drop;let back=0;
-    for(let e=Math.max(0,pos-120);e<pos;e++)back=Math.max(back,run(h,e,0)[0]);
-    for(let e=pos;e<far;e++){const[g,a]=run(h,e,pos),d=a-pos;if(d<0||g<=back)continue;
-      const need=d<=2?2:d<=6?3:d<=24?(brk&&brk(a)?3:4):d<=60?5:7;if(g<need+(drop?1:0))continue;
-      if(!best||g>best.g+(a-best.a>24?1:0)){if(best&&g===best.g)continue;best={g,a,e,h}}}
-    if(best)break}
-  if(!best)return null;const st=[];for(let k=best.a;k<=best.e;k++)st.push(rcSim(H[best.h-(best.e-k)],T[k])>=0.8?"ok":"near");
-  return{pos:best.e+1,skip:best.a-pos,st}}
+// 回傳的 from：接上的那幾個字，是從聽到的第幾個字開始
+function rcJump(T,pos,H,brk){let best=null;const far=Math.min(T.length,pos+120),ok=(h,e)=>h>=0&&e>=0&&rcSim(H[h],T[e])>=0.8;
+  // 從最後一個字往前對。錯一個字、少一個字、多一個字都算一次錯，每次要多對三個字才抵得過
+  const run=(h0,e0,lo)=>{if(!ok(h0,e0))return null;let h=h0,e=e0,good=0,bad=0,r=null;const on=[];
+    while(h>=0&&e>=lo&&good+bad<24){if(ok(h,e)){good++;on.push(e);if(good>=bad*3+1)r={g:good-bad,a:e,h,n:on.length};h--;e--;continue}
+      if(++bad>4)break;const sub=ok(h-1,e-1)+ok(h-2,e-2),less=ok(h,e-1)+ok(h-1,e-2),more=ok(h-1,e)+ok(h-2,e-1);
+      if(less>sub&&less>=more)e--;else if(more>sub)h--;else{h--;e--}}
+    if(r)r.on=on.slice(0,r.n);return r};
+  for(let drop=0;drop<3&&drop<H.length&&!best;drop++){const h=H.length-1-drop;let back=0;
+    for(let e=Math.max(0,pos-120);e<pos;e++){const r=run(h,e,0);if(r&&r.g>back)back=r.g}
+    for(let e=pos;e<far;e++){const r=run(h,e,pos);if(!r||r.g<=back)continue;const d=r.a-pos;
+      let need=d<=2?2:d<=6?3:d<=24?(brk&&brk(r.a)?3:4):d<=60?5:7;if(e===T.length-1&&!drop&&d<=60)need=Math.min(need,d<=24?2:4);   // 背到最後：剩幾個字就對幾個字
+      if(r.g>=need+(drop?1:0)&&(!best||r.g>best.g+(r.a-best.a>24?1:0)))best={...r,e}}}
+  if(!best)return null;const st=new Array(best.e-best.a+1).fill("near");best.on.forEach(e=>{st[e-best.a]="ok"});
+  return{pos:best.e+1,skip:best.a-pos,st,from:best.h,at:best.a}}
 // 先照順序比對，接不上再看是不是跳過了幾個字
 function rcFollow(T,pos,heard,base,brk){const H=Array.isArray(heard)?heard:rcClean(heard),r=rcMatch(T,pos,H,base),j=rcJump(T,r.pos,H,brk);
-  return j?{pos:j.pos,skip:j.skip,st:r.st.concat(new Array(j.skip).fill("miss"),j.st)}:{...r,skip:0}}
+  return j?{pos:j.pos,skip:j.skip,from:j.from,at:j.at,st:r.st.concat(new Array(j.skip).fill("miss"),j.st)}:{...r,skip:0}}
 // 是不是跳到後面去了：最後聽到的幾個字和更後面的經文連續吻合
 function rcAhead(T,pos,heard){const H=rcClean(heard).slice(-6);if(H.length<6)return 0;
   for(let k=pos+2;k+6<=Math.min(T.length,pos+400);k++){let c=0;for(let x=0;x<6;x++)if(rcSim(H[x],T[k+x])>=0.8)c++;if(c>=6)return k-pos}return 0}
@@ -71,8 +75,9 @@ const rcSents=t=>rcSplit(t).filter(s=>[...s].some(rcIsHan));
 // ===== 記憶進度：每一句 [第幾級, 哪天該複習, 上次背的日子, 開頭幾個字] =====
 // 背得出九成就升一級，下次間隔拉長；背不出來就回到明天再背
 const RC_GAP=[1,2,4,7,15,30,60];
-function rcGrade(old,good,today,snip){const lv0=old?old[0]:0;if(!good)return[0,today+1,today,snip];
-  if(old&&old[2]===today&&lv0>0)return old;                    // 同一天重複背，不重複升級
+function rcGrade(old,good,today,snip){const lv0=old?old[0]:0;
+  if(old&&old[2]===today&&lv0>0)return old;                    // 今天背對過了：同一天再背，不重複升級，背不好也不歸零
+  if(!good)return[0,today+1,today,snip];
   const lv=Math.min(RC_GAP.length,lv0+1);return[lv,today+RC_GAP[lv-1],today,snip]}
 if(typeof module!=="undefined")module.exports={rcPyLoad,rcMatch,rcJump,rcFollow,rcAhead,rcClean,rcSim,rcNum,rcSplit,rcSents,rcGrade};
 
@@ -85,25 +90,27 @@ function rcInit(){const o=$("rcOver");
   // 手機鍵盤打開時，把畫面縮到鍵盤上方，經文才看得到
   // 從主畫面打開時，iPhone 的 innerHeight 會跟著鍵盤一起縮小，不能拿來比；改成和這個寬度看過的最大高度比
   if(window.visualViewport){const vv=visualViewport,full={};
-    const fit=()=>{const w=innerWidth,z=vv.scale>1.05;if(!z)full[w]=Math.max(full[w]||0,vv.height,innerHeight);
-      const sc=Math[w<=Math.min(screen.width,screen.height)?"max":"min"](screen.width,screen.height),H=Math.max(full[w]||0,document.activeElement===$("rcKb")&&matchMedia("(pointer:coarse)").matches?sc*0.85:0);
+    let was="";
+    const fit=()=>{const w=innerWidth,z=vv.scale>1.05,foc=document.activeElement===$("rcKb"),up=w<=Math.min(screen.width,screen.height);if(z&&foc)return;   // 放大來看時，版面不動
+      const now=Math.max(vv.height,innerHeight);if(!z&&(up||now<w))full[w]=Math.max(full[w]||0,now);
+      const sc=Math[up?"max":"min"](screen.width,screen.height),H=Math.max(full[w]||0,foc&&matchMedia("(pointer:coarse)").matches?sc*0.9:0);
       const kb=!o.hidden&&!z&&H-vv.height>150;o.classList.toggle("kbup",kb);o.classList.toggle("kbtiny",kb&&vv.height<260);
       o.style.height=kb?vv.height+"px":"";o.style.top=kb?vv.offsetTop+"px":"";o.style.bottom=kb?"auto":"";
-      if(kb&&rc&&rc.on&&!rc.done)setTimeout(()=>{if(rc&&rc.ch[rc.pos])rcSee(rc.ch[rc.pos])},60)};
-    fit();vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);["focus","blur"].forEach(e=>$("rcKb").addEventListener(e,()=>[80,350,700].forEach(t=>setTimeout(fit,t))))}
+      const k=w+"/"+(kb?vv.height:0);if(k!==was){was=k;if(rc)setTimeout(()=>{if(!rc||rc.done)return;const x=rc.on?rc.ch[rc.pos]:rc.sents[rc.sel]&&rc.sents[rc.sel].el;if(x)rcSee(x)},60)}};
+    fit();vv.addEventListener("resize",fit);window.addEventListener("resize",fit);vv.addEventListener("scroll",fit);["focus","blur"].forEach(e=>$("rcKb").addEventListener(e,()=>[80,350,700].forEach(t=>setTimeout(fit,t))))}
   // 按提示時不要讓鍵盤收起來
   o.querySelectorAll(".rchints button").forEach(b=>b.addEventListener("mousedown",e=>{if(document.activeElement===$("rcKb"))e.preventDefault()}));
   $("rcClose").onclick=rcClose;$("rcHelpBtn").onclick=()=>{const h=$("rcHelp");h.hidden=!h.hidden;if(!h.hidden)$("rcScroll").scrollTop=0};
-  $("rcText").onclick=e=>{const s=e.target.closest("[data-s]");if(!s||!rc)return;if(rc.on){if(!rc.done)rcSay("要換一句，請先按「結束」");return}rcPick(+s.dataset.s)};
+  $("rcText").onclick=e=>{const s=e.target.closest("[data-s]");if(!s||!rc)return;if(rc.on&&!rc.done){rcSay("要換一句，請先按「結束」");return}if(rc.on)rcStop(true);rcPick(+s.dataset.s)};
   $("rcRange").querySelectorAll("button").forEach(b=>b.onclick=()=>{rc.range=b.dataset.r;rdSet({rcRange:rc.range});rcPaintPick()});
   $("rcCue").onchange=e=>{rc.cue=e.target.checked;rdSet({rcCue:rc.cue})};
   $("rcSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!rc||rc.seg===b.dataset.k)return;const s=rc.sents[rc.sel],n=s?s.n:rc.n;rcStop(true);b.dataset.k==="scr"?rcScripture(rc.id,n):rcSection(rc.id,n,"all")});
   $("rcStart").onclick=()=>rcStart();
   o.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>rcHint(b.dataset.h));
-  $("rcPass").onclick=rcPassSent;$("rcAgain").onclick=()=>rcStart();$("rcEnd").onclick=()=>rcStop();
+  $("rcPass").onclick=rcPassSent;$("rcAgain").onclick=()=>rcStart();$("rcEnd").onclick=$("rcEnd2").onclick=()=>rcStop();
   $("rcMic").onclick=()=>{if(!rc||rc.done)return;if(rcMicOn())rcMicStop("已暫停，按「繼續」再背");else{rcKb(false);rcMicStart()}};
   $("rcKbBtn").onclick=()=>{const on=$("rcKb").hidden;rcKb(on);if(!on)rcMicStart()};
-  $("rcKb").oninput=e=>{e.target.scrollTop=e.target.scrollHeight;rcHear(e.target.value,rc.kbBase)};
+  $("rcKb").oninput=e=>{const k=e.target;if(k.selectionEnd===k.value.length)k.scrollTop=k.scrollHeight;rcHear(k.value,rc.kbs)};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!o.hidden&&!$("rcCard")){e.stopImmediatePropagation();rcClose()}},true);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&rcMicOn())rcMicStop("已暫停，按「繼續」再背")});
 }
@@ -120,7 +127,7 @@ async function rcOpen(q){
       if(rc.T.length>a){sp.dataset.s=rc.sents.length;const k=`${pa.n}_${cnt[ck]++}`;sp.classList.toggle("got",recLv(bid,k)>0);rc.sents.push({a,b:rc.T.length,p:pi,n:pa.n,bid,k,el:sp})}
       else sp.dataset.s=Math.max(0,rc.sents.length-1);
       el.appendChild(sp)});rdGlyph(el,bid);fr.appendChild(el)});
-  tx.appendChild(fr);
+  tx.appendChild(fr);tx.classList.toggle("long",rc.T.length>3000);   // 很長的註解：看不到的段落先不排版，打開才快
   if(o.hidden)ovPush(rcClose);o.hidden=false;rdLockBody(true);$("rcHelp").hidden=true;$("rcScroll").scrollTop=0;$("rcReady").hidden=false;$("rcLive").hidden=true;
   $("rcSeg").hidden=!q.seg;$("rcSeg").querySelectorAll("button").forEach(x=>{const on=x.dataset.k===q.seg;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
   $("rcRange").hidden=rc.review;$("rcCue").checked=rc.cue;
@@ -135,39 +142,53 @@ function rcPick(k,scroll){rc.sel=k;rcPaintPick();if(scroll)rcSee(rc.sents[k].el)
 function rcSpan(){const s=rc.sents[rc.sel];if(!s)return[0,0];let b=rc.T.length;if(!rc.review){if(rc.range==="sent")b=s.b;else if(rc.range==="para")b=rc.sents.filter(x=>x.p===s.p).pop().b}return[s.a,b]}
 function rcPaintPick(){const[a,b]=rcSpan();rc.sents.forEach((s,i)=>{s.el.classList.toggle("sel",!rc.on&&i===rc.sel);s.el.classList.toggle("in",!rc.on&&s.a>=a&&s.b<=b)});
   $("rcRange").querySelectorAll("button").forEach(x=>{const on=x.dataset.r===rc.range;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))})}
-function rcSee(el){const o=$("rcScroll"),r=el.getBoundingClientRect(),v=o.getBoundingClientRect(),y=r.top-v.top;if(y<v.height*0.15||y>v.height*0.6)o.scrollTo({top:o.scrollTop+y-v.height*0.32,behavior:"smooth"})}
+let rcSeeT=0;
+// 用鍵盤背、但量不到鍵盤時：當作下半個螢幕被鍵盤蓋住，只用上半部
+function rcSee(el,again){const o=$("rcScroll"),r=el.getBoundingClientRect(),v=o.getBoundingClientRect(),y=r.top-v.top,c=$("rcOver").classList,h=c.contains("kbmode")&&!c.contains("kbup")&&document.activeElement===$("rcKb")&&matchMedia("(pointer:coarse)").matches?Math.max(90,Math.min(v.height,innerHeight*0.48-v.top)):v.height;
+  if(y<Math.min(h*0.15,12)||y+Math.min(r.height,40)>h*0.68)o.scrollTo({top:o.scrollTop+y-h*0.3,behavior:again?"auto":"smooth"});
+  if((again||0)<4&&$("rcText").classList.contains("long")){clearTimeout(rcSeeT);rcSeeT=setTimeout(()=>{if(rc&&el.isConnected)rcSee(el,(again||0)+1)},again?60:500)}}   // 長文的段落高度是估的，捲到了再校正
 function rcStart(){
   if(!rcPy){rcSay("讀音資料還在載入，請再按一次");return}
   if(!rc.T.length){rcSay("這一段沒有可以背的字");return}
   const kb=!$("rcKb").hidden||rcNoMic();[rc.start,rc.end]=rcSpan();rc.on=true;rc.done=false;rc.pos=rc.start;rc.hintTo=rc.start;rc.st=new Array(rc.T.length).fill("");rc.hinted=new Set();rc.judged=new Set();rc.good=0;rc.bad=0;rc.left=0;
   rc.ch.forEach((x,i)=>{x.className="c"+(i>=rc.start&&i<rc.end?" h"+(rc.cue&&rcBreak(i)?" cue":""):"")});rcPaintPick();
-  $("rcText").classList.add("live");$("rcSeg").hidden=true;$("rcReady").hidden=true;$("rcLive").hidden=false;$("rcLive").classList.remove("fin");$("rcOver").classList.remove("rcdone");$("rcHelp").hidden=true;$("rcHeard").textContent="";rcSay("");rcCur();
+  $("rcText").classList.add("live");$("rcSeg").hidden=true;$("rcReady").hidden=true;$("rcLive").hidden=false;$("rcLive").classList.remove("fin");$("rcOver").classList.remove("rcdone");$("rcHelp").hidden=true;$("rcHeard").textContent="";rcSay("");rcRebase();rcCur();
   if(kb)rcKb(true);else rcMicStart()}
 function rcStop(quiet){if(!rc)return;rcCardOff();rcMicStop();rc.on=false;$("rcMic").hidden=false;$("rcKb").hidden=true;$("rcOver").classList.remove("kbmode","rcdone");$("rcKb").value="";$("rcKbBtn").textContent="改用鍵盤";
   rc.ch.forEach(x=>{x.className="c"});$("rcText").classList.remove("live");$("rcSeg").hidden=!rc.seg;$("rcReady").hidden=false;$("rcLive").hidden=true;
   if(!quiet){let k=rc.done?rc.sents.findIndex(s=>s.a>=rc.end):rc.sents.findIndex(s=>rc.pos<s.b);if(k<0)k=rc.sel;rcPick(k,true);rcSay("點一句，選好從哪裡開始背")}else rcPaintPick()}
 function rcCur(){const old=$("rcText").querySelector(".now");if(old)old.classList.remove("now");const x=rc.ch[rc.pos];if(x&&!rc.done){x.classList.add("now");rcSee(x)}}
 function rcShow(i,st){rc.st[i]=st;rc.ch[i].className="c "+(rc.hinted.has(i)&&st!=="miss"?"hint":st)}
-function rcHear(text,base){if(!rc||!rc.on||rc.done)return false;const T=rc.end<rc.T.length?rc.T.slice(0,rc.end):rc.T,H=rcClean(text);
-  if(H.length)$("rcHeard").textContent="聽到："+(H.length>22?"…":"")+H.slice(-22).join("");
-  const r=rcFollow(T,rc.pos,H,base,rcBreak);if(r.pos<=rc.pos){const k=rcAhead(T,rc.pos,text);if(k)rcSay(`好像跳過了 ${k} 個字。要從那裡背，請按「結束」再點那一句`);return false}
-  r.st.forEach((s,i)=>rcShow(rc.pos+i,s));rc.pos=r.pos;rcSay(r.skip?`漏了 ${r.skip} 個字，用橘色標出來了`:"");rcMoved();return true}
+// src：這次開麥克風或輸入框的狀態。base 是開始時的位置，skip 是前面已經用掉的字數，carry 是上一次開麥克風最後聽到的字
+function rcHear(text,src){if(!rc||!rc.on||rc.done)return false;const all=(src.carry||[]).concat(rcClean(text)),old=src.n||0;src.n=all.length;
+  if(all.length<src.skip){src.skip=0;src.base=rc.pos}   // 刪掉重打
+  let go=false;for(let i=old+30;i<all.length&&!rc.done;i+=30)go=rcStep(all.slice(src.skip,i),src)||go;   // 一次進來很多字：分段比對
+  return!rc.done&&rcStep(all.slice(src.skip),src)||go}
+function rcStep(H,src){const T=rc.end<rc.T.length?rc.T.slice(0,rc.end):rc.T;
+  if(H.length)$("rcHeard").textContent="聽到："+(H.length>14?"…":"")+H.slice(-14).join("");
+  const r=rcFollow(T,rc.pos,H,src.base,rcBreak);if(r.pos<=rc.pos){const k=rcAhead(T,rc.pos,H.join(""));if(k)rcSay(`跳到後面 ${k} 個字了，按「結束」再點那一句`);return false}
+  if(r.skip){src.skip+=r.from;src.base=r.at}   // 接上之後，前面聽到的就不再比對，免得蓋過新的字
+  r.st.forEach((s,i)=>rcShow(rc.pos+i,s));rc.pos=r.pos;rcSay(r.skip?`漏了 ${r.skip} 個字（橘色）`:"");rcMoved();return true}
 // 一句背完就評分：對的字（聽起來不太一樣的算七成）達九成，算記住了，句尾畫一個圈
 function rcJudge(){rc.sents.forEach((s,i)=>{if(rc.judged.has(i)||s.a<rc.start||s.b>rc.pos)return;rc.judged.add(i);let any=false;for(let k=s.a;k<s.b;k++)if(rc.st[k]!=="miss"||rc.hinted.has(k)){any=true;break}if(!any){rc.left++;return}let v=0;for(let k=s.a;k<s.b;k++)if(!rc.hinted.has(k))v+=rc.st[k]==="ok"?1:rc.st[k]==="near"?0.7:0;
-  const good=v/(s.b-s.a)>=0.9;good?rc.good++:rc.bad++;recMark(s.bid,s.k,good,rc.T.slice(s.a,Math.min(s.b,s.a+12)).join(""));s.el.classList.toggle("got",good);if(good){s.el.classList.add("fresh");setTimeout(()=>s.el.classList.remove("fresh"),700)}})}
+  const good=v/(s.b-s.a)>=0.9;if(!good&&rc.st.slice(s.a,s.b).includes("pass")){rc.left++;return}good?rc.good++:rc.bad++;recMark(s.bid,s.k,good,rc.T.slice(s.a,Math.min(s.b,s.a+12)).join(""));s.el.classList.toggle("got",good);if(good){s.el.classList.add("fresh");setTimeout(()=>s.el.classList.remove("fresh"),700)}})}
 function rcMoved(){rcJudge();if(rc.pos>=rc.end)return rcFinish();rcCur()}
 function rcFinish(){const n=rc.end-rc.start,c={ok:0,near:0,miss:0,pass:0};let ok=0;for(let i=rc.start;i<rc.end;i++){c[rc.st[i]]++;if(rc.st[i]==="ok"&&!rc.hinted.has(i))ok++}
   rc.done=true;rcMicStop();rcCur();$("rcKb").blur();$("rcLive").classList.add("fin");$("rcOver").classList.add("rcdone");
   const x=[rc.hinted.size?`提示 ${rc.hinted.size} 字`:"",c.miss?`漏 ${c.miss} 字`:"",c.near?`不太一樣 ${c.near} 字`:"",c.pass?`跳過 ${c.pass} 字`:""].filter(Boolean).join("、");
-  rcSay(`背完了，自己背出 ${ok}／${n} 字（${Math.floor(ok/n*100)}%）${x?"。"+x:""}。`+(rc.bad?`記住 ${rc.good} 句，另外 ${rc.bad} 句明天再背`:rc.good?`${rc.good} 句都記住了`:"")+(rc.left?`。跳過的 ${rc.left} 句不算`:""))}
+  rcSay(`背完了，自己背出 ${ok}／${n} 字（${Math.floor(ok/n*100)}%）${x?"。"+x:""}。`+[rc.good?`記住 ${rc.good} 句`:"",rc.bad?`${rc.bad} 句明天再背`:"",rc.left?`跳過的 ${rc.left} 句不算`:""].filter(Boolean).join("，"))}
 function rcHint(h){if(!rc||!rc.on||rc.done)return;const a=Math.max(rc.pos,rc.hintTo);let b;
   if(h==="s"){b=a+1;while(b<rc.end&&!rcBreak(b))b++}else b=a+ +h;b=Math.min(rc.end,b);
-  for(let i=a;i<b;i++){rc.hinted.add(i);rc.ch[i].className="c hint"}rc.hintTo=b;if(rc.ch[rc.pos])rc.ch[rc.pos].classList.add("now")}
+  for(let i=a;i<b;i++){rc.hinted.add(i);rc.ch[i].className="c hint"}rc.hintTo=b;if(rc.ch[rc.pos])rc.ch[rc.pos].classList.add("now");
+  // 剛提示的字要看得到；放得下的話，正在背的字也一起
+  if(b>a){const o=$("rcScroll"),v=o.getBoundingClientRect(),p=rc.ch[rc.pos].getBoundingClientRect(),q=rc.ch[b-1].getBoundingClientRect();
+    if(q.top<v.top||q.bottom>v.bottom-6)o.scrollTo({top:o.scrollTop+(q.bottom-p.top<v.height-30?p.top-v.top-10:q.top-v.top-v.height*0.5),behavior:"smooth"})}}
 // 第 i 個字前面有沒有標點（下一句提示、留句首字用，逗號也算）
 const rcBreak=i=>{const p=rc.ch[i].previousElementSibling;return !p||!p.classList.contains("c")};
 function rcPassSent(){if(!rc||!rc.on||rc.done)return;let b=rc.pos+1;while(b<rc.end&&!rcBreak(b))b++;for(let i=rc.pos;i<b;i++)rcShow(i,"pass");rc.pos=b;rcRebase();rcMoved()}
-function rcRebase(){if(rcM){rcM.base=rc.pos;rcM.skip=rcM.len||0}if(!$("rcKb").hidden){$("rcKb").value="";rc.kbBase=rc.pos}}
-function rcKb(on){const k=$("rcKb");k.hidden=!on;$("rcOver").classList.toggle("kbmode",on);$("rcKbBtn").textContent=on?"改用麥克風":"改用鍵盤";$("rcMic").hidden=on;if(on){rcMicStop();k.value="";rc.kbBase=rc.pos;rcSay("");k.focus({preventScroll:true})}else k.blur()}
+// 從現在的位置重新開始比對，之前聽到的字都不算。不清空輸入框：聽寫到一半清掉，iPhone 會停止聽寫
+function rcRebase(){[rcM,rc.kbs].forEach(x=>{if(x){x.base=rc.pos;x.skip=x.n||0}})}
+function rcKb(on){const k=$("rcKb");k.hidden=!on;$("rcOver").classList.toggle("kbmode",on);$("rcKbBtn").textContent=on?"改用麥克風":"改用鍵盤";$("rcMic").hidden=on;if(on){rcMicStop();k.value="";rc.kbs={base:rc.pos,skip:0,n:0};rcSay("");k.focus({preventScroll:true})}else k.blur()}
 
 // ---- 麥克風：手機的語音辨識常常自己停掉或沒反應，所以停了就自動重開，太久沒聽到就換一個新的 ----
 let rcM=null,rcWake=null;
@@ -198,20 +219,20 @@ function rcMicStart(go){   // go：看過說明了，直接開
 const rcNoMic=()=>!!lsGet("dj_kb",0)||Date.now()-lsGet("dj_nomic",0)<7*864e5;
 // 試了三次還是「服務不給用」：說明 iPhone 上可能的原因
 function rcSvcMsg(){const ua=navigator.userAgent;
-  if(!rdIsIOS())return"這個瀏覽器的語音辨識不能用，可以換 Chrome，或按「改用鍵盤」";
-  if(/CriOS|FxiOS|EdgiOS|OPT\/|GSA|Line\/|FBAN|FBAV|Instagram/.test(ua))return"iPhone 要用 Safari 打開才能語音背誦，或按「改用鍵盤」";
+  if(!rdIsIOS())return/Chrome\//.test(ua)?"語音辨識現在不能用，已改用鍵盤":"這個瀏覽器不能直接聽，已改用鍵盤。想直接開口背，可以換 Chrome";
+  if(/CriOS|FxiOS|EdgiOS|OPT\/|GSA|Line\/|FBAN|FBAV|Instagram/.test(ua))return"iPhone 要用 Safari 打開才能語音背誦，已先改用鍵盤";
   if(navigator.standalone===true)return"從主畫面打開時，iPhone 不讓網頁直接聽。先用鍵盤背；想直接開口背，可以改用 Safari 打開這個網站試試";
   return"這支 iPhone 不讓網頁直接辨識語音，已改用鍵盤：按鍵盤上的麥克風背"}
 function rcMicNew(SR){
-  if(!rcM||!rc||rc.done)return;const m=rcM,r=new SR();m.rec=r;m.base=rc.pos;m.skip=0;m.len=0;const t0=Date.now();
+  if(!rcM||!rc||rc.done)return;const m=rcM,r=new SR();m.rec=r;m.carry=(m.last12||[]).slice(-12);m.base=rc.pos;m.skip=0;m.n=m.carry.length;const t0=Date.now();
   // 服務不給用時換設定再試：先關掉連續聽，再改用手機預設的語言
   if((m.svc||0)<2)r.lang="zh-TW";r.interimResults=true;r.continuous=!m.svc;r.maxAlternatives=3;
-  r.onresult=e=>{if(rcM!==m||m.rec!==r)return;lsPut("dj_nomic",null);m.last=Date.now();m.quiet=0;m.heard=true;m.fails=0;const cut=t=>{const H=rcClean(t);return m.skip?H.slice(m.skip).join(""):t};
-    let t="";const n=e.results.length;for(let i=0;i<n-1;i++)t+=e.results[i][0].transcript;
-    // 最後一段有好幾種猜測：依序比對，哪個能往前就用哪個
-    const L=e.results[n-1];for(let k=0;k<L.length;k++)if(rcHear(cut(t+L[k].transcript),m.base))break;
-    m.len=rcClean(t+L[0].transcript).length;
-    if(L.length>1&&rc&&!rc.done){const H=rcClean(cut(t+L[0].transcript));if(H.length)$("rcHeard").textContent="聽到："+(H.length>22?"…":"")+H.slice(-22).join("")}};
+  r.onresult=e=>{if(rcM!==m||m.rec!==r)return;lsPut("dj_nomic",null);m.last=Date.now();m.quiet=0;m.heard=true;m.fails=0;
+    let t="";const n=e.results.length;if(!n)return;for(let i=0;i<n-1;i++)t+=e.results[i][0].transcript;
+    // 最後一段有好幾種猜測：依序比對，哪個能往前就用哪個。都不行就以第一種為準
+    const L=e.results[n-1],n0=m.n;let hit=false;for(let k=0;k<L.length&&!hit;k++){m.n=n0;hit=rcHear(t+L[k].transcript,m)}
+    const H=m.carry.concat(rcClean(t+L[0].transcript));if(!hit)m.n=H.length;m.last12=H.slice(Math.max(m.skip,H.length-12));
+    if(!hit&&L.length>1&&rc&&!rc.done){const h=H.slice(m.skip);if(h.length)$("rcHeard").textContent="聽到："+(h.length>14?"…":"")+h.slice(-14).join("")}};
   r.onerror=e=>{if(rcM!==m||m.rec!==r)return;
     if(e.error==="service-not-allowed"&&(m.svc=(m.svc||0)+1)<3){rcSay("語音辨識沒有回應，再試一次…");setTimeout(()=>{if(rcM===m&&m.rec===r){m.rec=null;rcMicNew(SR)}},900)}
     else if(e.error==="service-not-allowed"){m.dead=true;rcMicStop();lsSet("dj_nomic",Date.now());rcKb(true);rcSay(rcSvcMsg())}
