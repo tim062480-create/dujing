@@ -28,6 +28,7 @@ self.addEventListener("fetch", e => { const r = e.request; if (r.method !== "GET
   if (!ours(u)) return;
   if (u.pathname.endsWith(".json") && u.search) return e.respondWith(saved(u.href, k, true));
   if (/\?v=/.test(u.search)) return e.respondWith(saved(u.href, k));
+  if (/\/duan\/.*\.(mp4|webm|mp3|m4a|wav)$/.test(u.pathname)) return;   // 短影音和音樂不存進離線檔
   e.respondWith(fresh(u.href, k)); });
 // 頁面請它先存一批檔案：{save:[網址], id}；回報 {id, done, total, fail}
 self.addEventListener("message", e => { const m = e.data || {}; if (!m.save) return; const say = x => e.source && e.source.postMessage({ id: m.id, ...x });
