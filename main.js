@@ -14,7 +14,7 @@ const todayN=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezon
 let rec={},recT={};
 const recLoadLocal=()=>{rec=lsGet("dj_rc_"+myId,{})};
 const recLv=(id,k)=>((rec[id]||{})[k]||[0])[0];
-function recMark(id,k,good,snip){const b=rec[id]||(rec[id]={});b[k]=rcGrade(b[k],good,todayN(),snip);lsSet("dj_rc_"+myId,rec);clearTimeout(recT[id]);recT[id]=setTimeout(()=>recPush(id),1200)}
+function recMark(id,k,good,snip){const b=rec[id]||(rec[id]={});b[k]=rcGrade(b[k],good,todayN(),snip);lsSet("dj_rc_"+myId,rec);rdSet({rct:{...rdPref().rct,[id]:{ts:Date.now()}}});clearTimeout(recT[id]);recT[id]=setTimeout(()=>recPush(id),1200)}
 function recPush(id){clearTimeout(recT[id]);delete recT[id];const d=curPrefs&&cdoc("recite/"+id);if(d)d.set({s:rec[id]||{},ts:Date.now()}).catch(()=>{})}
 function recMerge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!x||y[2]>x[2]||(y[2]===x[2]&&y[0]>x[0]))o[k]=y}return o}
 function recDue(){const t=todayN(),out=[];for(const id in rec){const b=bookOf(id);if(!b)continue;const N=new Map(b.eps.map(e=>[e[0],e[4]||0]));for(const k in rec[id]){const r=rec[id][k];if(r[1]<=t){const[n,i]=k.split("_").map(Number);if(N.size&&!(i<N.get(n)))continue;out.push({id,k,n,i,due:r[1],snip:r[3]||""})}}}
@@ -60,7 +60,7 @@ const inApp=document.documentElement.classList.contains("app");
 function pgY(){return inApp?document.body.scrollTop:window.scrollY}
 function pgTo(y,how){(inApp?document.body:window).scrollTo({top:y,behavior:how||"auto"})}
 (inApp?document.body:window).addEventListener("scroll",()=>{if(pageKey&&!document.body.classList.contains("rdlock"))scr[pageKey]=pgY()},{passive:true});
-function route(){const k=location.hash.replace(/^#/,"")||"today",[a,b]=k.split("/");view=TABS.includes(a)||a==="book"||a==="find"||a==="faq"?a:"today";bookId=b||null;SH.leave();if($("toast").querySelector("button"))$("toast").hidden=true;if(view==="today"||view==="shelf")home=view;   // 舊的 #new（讀新書）併進探索
+function route(){const k=location.hash.replace(/^#/,"")||"today",[a,b]=k.split("/");view=TABS.includes(a)||a==="book"||a==="find"||a==="faq"||a==="qbooks"?a:"today";bookId=b||null;SH.leave();if($("toast").querySelector("button"))$("toast").hidden=true;if(["today","shelf","qbooks"].includes(view))home=view;   // 舊的 #new（讀新書）併進探索
   pageKey="";render();pgTo(scr[k]||0);pageKey=k}
 // 閱讀、背誦畫面打開時多記一筆瀏覽紀錄，按手機的「上一頁」就只關掉那個畫面
 const ov=[];let ovSkip=0;
@@ -73,10 +73,10 @@ const skyOn=()=>{if(document.readyState==="complete")$("sky").classList.add("on"
 function render(){if(!rdIdx)return;const m=$("main"),k=view+"/"+(bookId||""),same=k===drawn;
   if(same&&view==="ask"&&m.querySelector(".qa")){QA.view(m);return}   // 問答頁不重畫，正在打的字才不會不見
   if(same&&view==="ting"&&TG.on)return;TG.leave();   // 影片播放中不重畫；離開這一頁就停
-  const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const v=view==="book"?home:view==="find"?"today":view==="faq"?"set":view;
+  const open=same?[...m.querySelectorAll("details")].map(d=>d.open):[];drawn=k;m.innerHTML="";const at=view==="book"?home:view,v={find:"today",faq:"set",qbooks:"ask"}[at]||at;
   document.body.dataset.v=view;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  ({today:SH.explore,shelf:SH.shelf,ting:m=>TG.view(m,bookId),book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,find:vFind,faq:vFaq})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
+  ({today:SH.explore,qbooks:SH.qbooks,shelf:SH.shelf,ting:m=>TG.view(m,bookId),book:vBook,recite:vRecite,ask:m=>QA.view(m),set:vSet,find:vFind,faq:vFaq})[view](m);{const ds=[...m.querySelectorAll("details")];if(ds.length===open.length)ds.forEach((d,i)=>{if(open[i])d.open=true})}   // 展開過的目錄保持展開
   }   // 來源、統計時點和更新日期都在設定的「問答集」（使用者 2026-12-26 指定）
 // 線裝書封面：右邊四針眼縫線、左上白色題簽
 const COVER={lfg:"#6b4b36",hb:"#234a60",tsg:"#6d3b32",wlsg:"#2f5a4c",sxg:"#5a4a72",wls:"#3b4a6b",gy:"#7a5a2f",dzg:"#3f6b5e",sx:"#544066",lf:"#6b4b36",qa1:"#35566b",qa2:"#35566b",qa3:"#35566b",qa4:"#35566b",qa5:"#35566b",qat:"#4a5d3a",qe1:"#5b4a4a",qe2:"#5a5136",qe3:"#3f5f5a"},SLIP={lfg:"了凡四訓",hb:"感應篇彙編",tsg:"太上感應篇",wlsg:"無量壽經",sxg:"十善業道經",wls:"大經解演義",gy:"太上感應篇",dzg:"弟子規",sx:"十善業道經",lf:"了凡四訓",qa1:"學佛答問一",qa2:"學佛答問二",qa3:"學佛答問三",qa4:"學佛答問四",qa5:"學佛答問五",qat:"現場答問",qe1:"幽冥問答錄",qe2:"幻住答問",qe3:"童蒙養正"};
@@ -94,17 +94,12 @@ function nextSec(b){const m=rec[b.id]||{};let d=0,n=0;for(const k in m){const s=
   const open=b.eps.filter(e=>{const s=secSt(b,e);return s==="none"||s==="some"});return open.find(e=>e[0]>=n)||open[0]}
 function rcBook(){const id=rdPref().rcBook,b=bookOf(id);return canRc(b)?b:bookOf("hb")}
 const intro=b=>RD_INTRO[b.id]?RD_INTRO[b.id].q[0][0]:(b.intro||[""])[0];
-const bookLen=b=>{const n=b.eps.reduce((a,e)=>a+(+e[2]||0),0);return `${b.total} ${rdU(b)}${n?`，約 ${rdWan(n)}`:""}`};
 const byline=b=>`${b.role||"主講"}：${b.author}`;
-// 探索：每本書的小標籤
-const TAGS={lfg:["可背誦","改造命運"],wls:["淨空法師","淨土"],gy:["淨空法師","因果"],dzg:["蔡禮旭老師","生活規範"],sx:["淨空法師","十善"],lf:["淨空法師","改造命運"],wlsg:["可背誦","淨土"],tsg:["可背誦","因果"],hb:["可背誦","註解與故事"],sxg:["可背誦","十善"],qat:["淨空老法師","現場答問"],qe1:["黎澍","因果"],qe2:["宏琳法師","念佛"],qe3:["淨空老法師","教育"]};
-// 探索裡每本書的短介紹：[原文, 誰說的]，一字不改；用 src/經本介紹/check_lead.py 逐字核對
+// 書本頁的短介紹：[原文, 誰說的]，一字不改；用 src/經本介紹/check_lead.py 逐字核對
 const LEAD={"wls":["這部經是佛當年在世多次宣講，那就是非常重要的一部經典。","淨空法師"],"wlsg":["一乘之了義，萬善之總門","梅光羲居士"],"gy":["《感應篇》這一篇文章，是從聖賢立心發願，一直落實到生活處事待人接物。","淨空法師"],"tsg":["禍福無門，惟人自召；善惡之報，如影隨形。","《太上感應篇》經文"],"hb":["彙集古今各家所作之菁華，比次而成。","周邦道居士"],"sx":["這部經雖然佛教初學，但是它直通如來果地。","淨空法師"],"sxg":["這是屬於行，偏重在行門，我們要老老實實去做。","淨空法師"],"dzg":["我們把《弟子規》學好，就是把《小學》的根基扎好。","蔡禮旭老師"],"lf":["這本書是我在二十六歲，剛剛接觸佛法，第一本念的書；它對我的影響非常之大，可以說影響了我一生。","淨空法師"],"lfg":["改造命運，從哪裡改起？從自己的習氣、過失下手。","淨空法師"],"qat":["我每天在這邊給諸位解答一個小時。","淨空法師"],"qe1":["寓勸善懲惡之意，於世道人心大有裨益。","悟道法師"],"qe2":["又簡捷，又方便，好下手的只有淨土持名念佛。","宏琳法師"],"qe3":["聖賢教育沒有別的，無非教我們從習性恢復到本性本善而已。","淨空法師"]};
-const lead=b=>LEAD[b.id]?LEAD[b.id][0]:(b.kind==="qa"?`${b.vols?b.vols.map(v=>v.replace(/^.*、/,"").replace(/篇$/,"")).slice(0,4).join("、")+"等問答":"一問一答"}。`:intro(b));
 function row(ic,t,sub,act,fn){const r=mkEl(fn?"button":"div","row");if(fn){r.type="button";r.onclick=fn}if(ic)r.appendChild(mkEl("i",ic));const x=mkEl("span","tx");x.append(mkEl("b",null,t));if(sub)x.append(mkEl("small",null,sub));r.append(x);if(act)r.append(mkEl("span","act",act));return r}
 const DOT={all:"都記住了",due:"該複習",some:"記住一部分",none:"還沒背"};
 function dots(b){const d=mkEl("div","dots");d.setAttribute("role","img");const c={};b.eps.forEach(e=>{const s=secSt(b,e);if(s==="na")return;c[s]=(c[s]||0)+1;d.appendChild(mkEl("i","dot "+s))});d.setAttribute("aria-label",Object.keys(DOT).filter(k=>c[k]).map(k=>`${DOT[k]} ${c[k]} 段`).join("、"));return d}
-const CATS=[["orig","經文","可以讀，也可以背"],["talk","講經","法師、老師的講記"],["qa","問答","一問一答的書，也可以在下面的「問答」裡搜尋"],["my","我的","以前自己加的文字"]];
 // ---- 沒有網路也能讀 ----  sw.js 把看過的存在這台裝置；網頁打開後先存好 5 部經文和讀音
 let swId=0;const swOn=()=>"serviceWorker" in navigator&&(location.protocol==="https:"||lsRaw("dj_sw")==="1");
 async function swSave(urls,cb){const r=await navigator.serviceWorker.ready,id=++swId+"_"+Date.now();return new Promise(ok=>{const f=e=>{const d=e.data||{};if(d.id!==id)return;if(cb)cb(d);if(d.done>=d.total){navigator.serviceWorker.removeEventListener("message",f);ok(d)}};navigator.serviceWorker.addEventListener("message",f);r.active.postMessage({save:urls,id})})}
@@ -143,10 +138,10 @@ async function openHit(id,n,i,a,z,look){const had=(rdPref().prog||{})[id];rdPeek
   await openEp(id,n);if(!rdCur||rdCur.id!==id)return;
   const p=$("rdText").querySelector(`p[data-i="${rdCur.whole?rdCur.offs[n]+i:i}"]`);if(!p)return;rdHit(p,a,z);if(had)toast("只是打開看看，你原本讀到的地方不會變")}
 function vBook(m){const b=bookOf(bookId);if(!b)return SH.explore(m);const p=(rdPref().prog||{})[b.id],u=rdU(b),rcOk=canRc(b);
-  m.appendChild(btn("back",home==="shelf"?"‹ 書架":"‹ 探索",()=>go(home)));
+  m.appendChild(btn("back",{shelf:"‹ 書架",qbooks:"‹ 問答的書"}[home]||"‹ 探索",()=>go(home)));
   const h=mkEl("section","bookhd"),t=mkEl("div");t.append(mkEl("h1",null,b.name),mkEl("p","sub",b.kind==="my"?"自己加的文字":`${b.role||"主講"}：${b.author}。共 ${b.total} ${u}`));
   const bt=mkEl("div","bt");bt.appendChild(btn(rcOk?"":"main",p?`接著讀${rdNo(p.n,b)}`:"從頭開始讀",()=>openEp(b.id,p?p.n:b.eps[0]?b.eps[0][0]:1)));if(rcOk){const x=btn("main","背誦",()=>{rdSet({rcBook:b.id});go("recite")});bt.appendChild(x)}bt.appendChild(SH.text(b.id,"存到書架","已在書架"));
-  t.appendChild(bt);h.append(cover(b,"lg"),t);m.appendChild(h);
+  t.appendChild(bt);h.append(cover(b,"lg"),t);m.appendChild(h);if(LEAD[b.id]){const q=mkEl("blockquote","ld");q.append(mkEl("p",null,LEAD[b.id][0]),mkEl("cite",null,"—— "+LEAD[b.id][1]));m.appendChild(q)}
   const it=RD_INTRO[b.id],nt=(it&&it.n?[it.n]:[]).concat(b.intro||[]);if(it||nt.length){const d=mkEl("details","intro");d.appendChild(mkEl("summary",null,b.kind==="qa"?"關於這本書":"關於這部經"));(it?it.q:[]).forEach(([t,by])=>{const q=mkEl("blockquote");q.append(mkEl("p",null,t),mkEl("cite",null,"—— "+by));d.append(q)});if(nt.length)d.append(mkEl("p","sub","本站整理說明："+nt.join("")));m.appendChild(d)}
   if(TG.has(b.id))m.appendChild(btn("vlink act","到「聽經」看講經影片 ›",()=>go("ting/"+b.id)))
   {const o=offRow(b);if(o)m.appendChild(o)}
