@@ -271,7 +271,7 @@ const kaiReady=()=>Promise.race([sleep(12000),new Promise(ok=>{const l=kaiFont()
 // 只在量得出來時往下補：看得見的範圍比版面低（offsetTop），或可用高度少了兩個狀態列（直放平常只差一個，44 到 62 點）。其他時候是 0。
 // 捲到底回彈時 offsetTop 也會短暫改變，所以手指離開、數值穩定 0.3 秒才補；恢復正常就立刻歸零
 let dkV="",dkAt=0,dkT=0,dkTouch=false;
-function dock(){const v=window.visualViewport,r=document.documentElement.style,ok=navigator.standalone===true&&innerHeight>innerWidth&&v.scale<1.02,low=screen.height-innerHeight;if(ok&&innerHeight-v.height>100)return;   // 鍵盤打開時不動
+function dock(){const v=window.visualViewport,r=document.documentElement.style,ok=navigator.standalone===true&&innerHeight>innerWidth&&v.scale<1.02,low=screen.height-innerHeight;if(ok&&(innerHeight-v.height>100||document.activeElement===$("rcKb")))return;   // 鍵盤打開時不動
   if(ok&&inApp&&!dkTouch&&(window.scrollY||v.offsetTop))window.scrollTo(0,0);   // 鍵盤收起後整頁有時沒有回到原位，推回去
   const top=ok&&v.offsetTop>=8&&v.offsetTop<=130?Math.round(v.offsetTop):0,b=top||(ok&&screen.height/screen.width>2&&low>=72&&low<=130?Math.round(low/2):0),k=b+"/"+top,now=performance.now();
   if(k!==dkV){dkV=k;dkAt=now}if(b&&(dkTouch||now-dkAt<300)){clearTimeout(dkT);dkT=setTimeout(dock,310);return}

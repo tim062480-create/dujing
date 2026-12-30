@@ -249,13 +249,16 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rchints button,.rcctl button{min-height:46px;border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent);border-radius:6px;font-size:15px;white-space:nowrap}
 .rcctl{display:flex;gap:8px}.rcctl button{flex:1;padding:0 4px;border-color:transparent;color:var(--rdmut)}
 .rcctl #rcMic{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}.rcctl #rcMic.rec{background:var(--accent);color:var(--onaccent);border-color:transparent}
-.fin .rchints,.fin #rcMic,.fin #rcKbBtn,.fin textarea{display:none!important}.fin .rcctl button{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}
-.rcfoot textarea{display:block;width:100%;font-size:16px;border-radius:6px;padding:8px 10px;background:var(--rdbg);color:var(--rdfg);border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent)}
+.fin .rchints,.fin #rcMic,.fin #rcKbBtn{display:none!important}.fin .rcctl button{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}
+/* 輸入框放在經文上面：iPhone 才不會為了露出輸入框把整頁往上推，鍵盤也只會蓋到還沒背到的地方 */
+#rcKb{flex:none;display:block;width:calc(100% - 32px);max-width:640px;height:64px;margin:4px auto 0;resize:none;font-size:16px;line-height:1.5;border-radius:6px;padding:7px 10px;background:var(--rdbg);color:var(--rdfg);border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent)}#rcKb[hidden],.rcdone #rcKb{display:none}#rcKb:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.kbmode .rcheard{display:none}.kbmode .rcscroll{padding-top:14px}
 @media (max-width:360px){.rchints button,.rcctl button,.rcrange button{font-size:13.5px}}
 /* 說明卡跟著閱讀底色，夜間不會跳出一塊亮的 */
 .rcover .fbd{--card:var(--rdbar);--ink:var(--rdfg);--line:color-mix(in srgb,var(--rdfg) 25%,transparent)}
 /* 鍵盤打開時少留空白，讓經文多露出一點 */
-.rcover.kbup .rctop,.rcover.kbup .rcheard{display:none}.rcover.kbup .rcscroll{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:110px}.rcover.kbup .rcscroll::after{height:0}.rcover.kbup .rcfoot{padding:6px 12px}.rcover.kbup .rchints{margin:6px 0 0}.rcover.kbup .rchints button{min-height:42px}.rcover.kbup #rcLive:not(.fin) .rcctl{display:none}
+.rcover.kbup .rctop,.rcover.kbup .rcheard{display:none}.rcover.kbup #rcKb{margin-top:calc(6px + env(safe-area-inset-top))}.rcover.kbup .rcscroll{padding-top:10px}.rcover.kbup .rcfoot{padding:4px 12px 6px;box-shadow:none;border-top:1px solid color-mix(in srgb,var(--rdfg) 20%,transparent)}.rcover.kbup{box-shadow:0 100vh 0 0 var(--rdbg)}.rcover.kbup .rcmsg{min-height:0}.rcover.kbup .rchints{margin:4px 0 0}.rcover.kbup .rchints button{min-height:42px}.rcover.kbup #rcLive:not(.fin) .rcctl{display:none}
+.rcover.kbtiny .rcfoot{display:none}.rcover.kbtiny #rcKb{height:40px}
 /* 驗證報告頁（reports/，由 tools/reports.js 產生） */
 .rep #main{padding-bottom:40px}.rep h1{font:700 28px/1.35 var(--kai);margin:6px 0 16px}.rep h2{margin:32px 0 8px}.rep h3{font-size:17px;margin:22px 0 6px}.rep p{margin:0 0 12px}.rep li{margin-bottom:7px}.rep ul,.rep ol{padding-left:24px;margin:0 0 14px}
 .rep .tw{overflow-x:auto;margin:0 0 16px}.rep table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}.rep th,.rep td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;min-width:5.5em}.rep code{font-size:.92em;background:var(--track);padding:1px 5px;border-radius:4px}.rep pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;font:15px/1.7 var(--ui)}.rep blockquote{margin:0 0 12px;padding-left:12px;border-left:3px solid var(--line)}.rep hr{border:0;border-top:1px solid var(--line);margin:22px 0}

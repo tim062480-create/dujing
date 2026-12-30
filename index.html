@@ -94,12 +94,13 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <div id="rcOver" class="rcover" hidden>
   <div class="rctop"><button type="button" id="rcClose" class="rdib" aria-label="返回">‹</button><b id="rcTitle"></b><button type="button" id="rcHelpBtn" class="rdib" aria-label="使用說明">？</button></div>
   <div class="rcseg" id="rcSeg" role="group" aria-label="內容"><button type="button" data-k="scr">只有經文</button><button type="button" data-k="all">經文和註解</button></div>
+  <textarea id="rcKb" rows="2" hidden aria-label="用鍵盤背誦" placeholder="按鍵盤上的麥克風背，或直接打字" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
   <div id="rcScroll" class="rcscroll">
-    <div id="rcHelp" class="rchelp" hidden><ol><li>點一句，選好從哪裡開始。</li><li>按「開始背誦」，後面的字會遮起來。</li><li>直接背出聲音，背到哪裡，字就出現到哪裡。</li></ol><p>同音字也算對。<u class="rcnear">虛線</u>是聽起來不太一樣，<span class="rcmiss">橘色</span>是漏掉，<span class="rchint">藍色</span>是看過提示。一句背出九成，句尾會畫一個紅圈，過幾天再請你複習。</p><p>麥克風聽不清楚時，按「改用鍵盤」，再按手機鍵盤上的麥克風說話，或直接打字。</p></div>
+    <div id="rcHelp" class="rchelp" hidden><ol><li>點一句，選好從哪裡開始。</li><li>按「開始背誦」，後面的字會遮起來。</li><li>直接背出聲音，背到哪裡，字就出現到哪裡。</li></ol><p>同音字也算對。<u class="rcnear">虛線</u>是聽起來不太一樣，<span class="rcmiss">橘色</span>是漏掉，<span class="rchint">藍色</span>是看過提示。一句背出九成，句尾會畫一個紅圈，過幾天再請你複習。</p><p>麥克風聽不清楚時，按「改用鍵盤」，再按手機鍵盤上的麥克風說話，或直接打字。iPhone 從主畫面打開時只能用鍵盤；想直接開口背，可以用 Safari 打開這個網站試試。</p></div>
     <article id="rcText" class="rctext"></article></div>
   <div class="rcfoot"><div id="rcTip" class="rcmsg" role="status"></div>
     <div id="rcReady"><div class="rcrange" id="rcRange" role="group" aria-label="背誦範圍"><button type="button" data-r="sent">這一句</button><button type="button" data-r="para">這一段落</button><button type="button" data-r="all">一直背下去</button></div><label class="chk"><input type="checkbox" id="rcCue">留下每句的第一個字</label><button type="button" id="rcStart" class="main">開始背誦</button></div>
-    <div id="rcLive" hidden><div id="rcHeard" class="rcheard"></div><textarea id="rcKb" rows="2" hidden aria-label="用鍵盤背誦" placeholder="點這裡，再按鍵盤上的麥克風說話，或直接打字" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <div id="rcLive" hidden><div id="rcHeard" class="rcheard"></div>
       <div class="rchints" role="group" aria-label="提示"><button type="button" data-h="1">下一個字</button><button type="button" data-h="3">下三個字</button><button type="button" data-h="s">下一句</button><button type="button" id="rcPass">這句算過</button></div>
       <div class="rcctl"><button type="button" id="rcMic">暫停</button><button type="button" id="rcKbBtn">改用鍵盤</button><button type="button" id="rcAgain">重背</button><button type="button" id="rcEnd">結束</button></div></div></div>
 </div>
