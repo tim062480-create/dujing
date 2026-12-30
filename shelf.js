@@ -37,12 +37,12 @@ const SH=(()=>{
   const kind=k=>rdIdx.books.filter(b=>(b.kind||"talk")===k).map(b=>item(b.id));
 
   // ===== 探索 =====  最上面推薦聽經的影片，下面是書（使用者 2026-12-30 指定：不放接著讀、背誦和問答）
-  // 推薦聽經有兩種樣子，給使用者比較（2026-12-30）：row 橫列（預設，只放 3 部，寫誰講的）、grid 一排三本（五部都放）。選定後刪掉另一種和 dj_ex
-  // 橫列挑哪 3 部：還沒看過的先，再來集數少的先（比較容易開始）
-  const tingRow=()=>lsRaw("dj_ex")!=="grid",picks=L=>[...L].sort((x,y)=>!!map("watch")[x.b.id]-!!map("watch")[y.b.id]||x.b.total-y.b.total).slice(0,3);
+  // 推薦聽經：一部一橫行，只放 3 部，寫出誰講的（使用者 2026-12-30 選的）
+  // 挑哪 3 部：還沒看過的先，再來集數少的先（比較容易開始）
+  const picks=L=>[...L].sort((x,y)=>!!map("watch")[x.b.id]-!!map("watch")[y.b.id]||x.b.total-y.b.total).slice(0,3);
   function rows(L){const u=mkEl("ul","hl tl");picks(L).forEach(x=>{const li=mkEl("li"),a=btn("hgo","",()=>openFav(x)),t=mkEl("span","tx"),k=btn("sv svi","");li.dataset.id=x.k;t.append(mkEl("b",null,x.b.name),mkEl("small",null,`${x.b.author}主講・${total(x.b)}`));a.append(cover(x.b),t);k.innerHTML=MARK;bind(k,x.b,x.k);li.append(a,k);u.append(li)});return u}
   function explore(m){m.append(mkEl("h1","pt","探索"));const f=btn("xfind","搜尋經文",()=>go("find"));f.id="fGo";m.append(f);
-    [["ting","推薦聽經",kind("talk").filter(x=>TG.has(x.k)).map(x=>item("v_"+x.k))],["orig","經文",kind("orig")],["talk","講經",kind("talk")],["my","我的",kind("my")]].forEach(([k,t,L])=>{if(!L.length)return;const s=mkEl("section","xs");s.dataset.k=k;const r=k==="ting"&&tingRow();s.append(mkEl("h2",null,t));if(r)s.append(btn("more","全部 ›",()=>go("ting")));s.append(r?rows(L):grid(L));m.append(s)})}
+    [["ting","推薦聽經",kind("talk").filter(x=>TG.has(x.k)).map(x=>item("v_"+x.k))],["orig","經文",kind("orig")],["talk","講經",kind("talk")],["my","我的",kind("my")]].forEach(([k,t,L])=>{if(!L.length)return;const s=mkEl("section","xs");s.dataset.k=k;const r=k==="ting";s.append(mkEl("h2",null,t));if(r)s.append(btn("more","全部 ›",()=>go("ting")));s.append(r?rows(L):grid(L));m.append(s)})}
   // 問答的書：從「問答」分頁打開
   function qbooks(m){m.append(btn("back","‹ 問答",()=>go("ask")),mkEl("h1","pt","問答的書"));const s=mkEl("section","xs");s.append(grid(kind("qa")));m.append(s)}
 
