@@ -22,9 +22,11 @@
 function kaiFont(){let l=document.getElementById("kai");if(l)return l;l=document.createElement("link");l.id="kai";l.rel="stylesheet";l.crossOrigin="anonymous";l.setAttribute("blocking","render");l.href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap";document.head.append(l);if(window.songFont)songFont();return l}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)kaiFont();   // 來過的：楷體已經存在這台裝置，直接用
 </script>
-<link rel="stylesheet" href="style.css?v=36">
-<link rel="stylesheet" href="looks.css?v=1">
+<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="looks.css?v=8">
 <script>
+// iPhone 從主畫面打開：整頁不捲、只有內容捲，固定在底部的分頁列就不會跟著浮起來
+if(navigator.standalone===true)document.documentElement.classList.add("app");
 // 網站風格（設定裡可以選，只記在這台裝置）：yue 月映蓮池（預設）、zhu 朱絲欄；old 是改版前的樣子，只給本機比對用
 // 明體標題：排在楷體後面載，不和經文、登入元件搶網速
 function songFont(){const D=document;if(D.documentElement.dataset.look!=="yue"||!D.getElementById("kai")||D.getElementById("song"))return;const l=D.createElement("link");l.id="song";l.rel="stylesheet";l.crossOrigin="anonymous";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap";D.head.append(l)}
@@ -43,13 +45,13 @@ const im=new Image();im.onload=()=>{clearTimeout(late);k.classList.add("kcgo");s
 k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["wheel","touchmove","keydown"].forEach(e=>addEventListener(e,end,{passive:true}))})();
 </script>
 <div id="sky" aria-hidden="true"><i></i></div>
-<header id="top"><a id="brand" href="#today">讀經</a><span id="slogan">讓善知識伴你處世待人</span></header>
-<nav id="tabs" aria-label="主選單"><a href="#today" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M12 5.5v-2M5.6 8l-1.4-1.4M18.4 8l1.4-1.4M3 17.5h18M7 20.5h10"/></svg>今天</a><a href="#shelf" data-v="shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM13.6 6l3.7-1 3.6 14-3.7 1z"/></svg>書架</a><a href="#ting" data-v="ting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15"/><path d="M4.5 14h3.3v6H6.3a1.8 1.8 0 0 1-1.8-1.8zM19.5 14h-3.3v6h1.5a1.8 1.8 0 0 0 1.8-1.8z"/></svg>聽經</a><a href="#ask" data-v="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6M12 16.5h.01"/></svg>問答</a><a href="#recite" data-v="recite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10.5h-8L7 19.8V16H4.5z"/><path d="M8.5 9.2h7M8.5 12.3h4.5"/></svg>背誦</a><a href="#set" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>設定</a></nav>
+<header id="top"><a id="brand" href="#">讀經</a><span id="slogan">讓善知識伴你處世待人</span></header>
+<nav id="tabs" aria-label="主選單"><a href="#shelf" data-v="shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM13.6 6l3.7-1 3.6 14-3.7 1z"/></svg>書架</a><a href="#today" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>探索</a><a href="#ting" data-v="ting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15"/><path d="M4.5 14h3.3v6H6.3a1.8 1.8 0 0 1-1.8-1.8zM19.5 14h-3.3v6h1.5a1.8 1.8 0 0 0 1.8-1.8z"/></svg>聽經</a><a href="#ask" data-v="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6M12 16.5h.01"/></svg>問答</a><a href="#recite" data-v="recite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10.5h-8L7 19.8V16H4.5z"/><path d="M8.5 9.2h7M8.5 12.3h4.5"/></svg>背誦</a><a href="#set" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>設定</a></nav>
 <main id="main"><p>載入中…</p></main>
 <div id="rdOver" class="rdover" hidden data-theme="paper">
-  <div class="rdtop"><button type="button" id="rdClose" class="rdib" aria-label="回到目錄">‹</button><b id="rdTitle"></b><button type="button" id="rdFindBtn" class="rdib rdfb" aria-label="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></svg></button><button type="button" id="rdSetBtn" class="rdib" aria-label="閱讀設定">Aa</button></div>
+  <div class="rdtop"><button type="button" id="rdClose" class="rdib" aria-label="回到目錄">‹</button><b id="rdTitle"></b><button type="button" id="rdKeep" class="rdib rdfb sv svi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button><button type="button" id="rdFindBtn" class="rdib rdfb" aria-label="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></svg></button><button type="button" id="rdSetBtn" class="rdib" aria-label="閱讀設定">Aa</button></div>
   <div id="rdVidBox" class="rdvidbox" role="region" aria-label="影片" hidden><div class="rdvidtop"><span id="rdVidT"></span><button type="button" id="rdVidClose" class="rdib" aria-label="關閉影片">✕</button></div><div id="rdVidPl" class="rdvidpl"></div><p id="rdVidHint" class="rdvidhint" role="status" hidden></p><div id="rdVidErr" class="rdviderr" role="alert" hidden><p>影片沒有載入成功，要有網路才能看。可以關掉再按一次，或是：</p><a id="rdVidOpen" class="rdvidalt" target="_blank" rel="noopener">到 YouTube 看這一段</a></div></div>
-  <div id="rdFocus" class="rdfocus" hidden role="status" aria-live="polite"><span id="rdFocusT"></span><div class="bt"><button type="button" id="rdFocusGo">開專注模式</button><button type="button" id="rdFocusNo" class="ghost">不用</button></div></div>
+  <div id="rdFocus" class="rdfocus" hidden role="status" aria-live="polite"><span id="rdFocusT"></span><div class="bt"><button type="button" id="rdFocusGo">開專注模式</button><button type="button" id="rdFocusNo" class="ghost">不用</button></div><details id="rdFocusSet" class="sfocus form" hidden><summary>沒有打開？設定捷徑名稱</summary><p class="sub">iPhone 會執行同名的「捷徑」，名稱要和手機裡的一樣。</p></details></div>
   <div class="rdset" id="rdSet" hidden>
     <div class="rdrow"><span>亮度</span><input type="range" id="rdBright" min="35" max="100" step="5" aria-label="亮度"><b id="rdBrightV">100%</b></div>
     <div class="rdrow"><span>字級</span><button type="button" id="rdSmaller">A−</button><b id="rdSizeV">19</b><button type="button" id="rdBigger">A＋</button></div>
@@ -92,24 +94,27 @@ k.hidden=false;im.src="kaichang.webp?v=1";k.addEventListener("click",end);["whee
 <div id="rcOver" class="rcover" hidden>
   <div class="rctop"><button type="button" id="rcClose" class="rdib" aria-label="返回">‹</button><b id="rcTitle"></b><button type="button" id="rcHelpBtn" class="rdib" aria-label="使用說明">？</button></div>
   <div class="rcseg" id="rcSeg" role="group" aria-label="內容"><button type="button" data-k="scr">只有經文</button><button type="button" data-k="all">經文和註解</button></div>
+  <textarea id="rcKb" rows="2" hidden aria-label="用鍵盤背誦" placeholder="按鍵盤的麥克風背，或打字" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
   <div id="rcScroll" class="rcscroll">
-    <div id="rcHelp" class="rchelp" hidden><ol><li>點一句，選好從哪裡開始。</li><li>按「開始背誦」，後面的字會遮起來。</li><li>直接背出聲音，背到哪裡，字就出現到哪裡。</li></ol><p>同音字也算對。<u class="rcnear">虛線</u>是聽起來不太一樣，<span class="rcmiss">橘色</span>是漏掉，<span class="rchint">藍色</span>是看過提示。一句背出九成，句尾會畫一個紅圈，過幾天再請你複習。</p><p>麥克風聽不清楚時，按「改用鍵盤」，再按手機鍵盤上的麥克風說話，或直接打字。</p></div>
+    <div id="rcHelp" class="rchelp" hidden><ol><li>點一句，選好從哪裡開始。</li><li>按「開始背誦」，後面的字會遮起來。</li><li>直接背出聲音，背到哪裡，字就出現到哪裡。</li></ol><p>同音字也算對。<u class="rcnear">虛線</u>是聽起來不太一樣，<span class="rcmiss">橘色</span>是漏掉，<span class="rchint">藍色</span>是看過提示。一句背出九成，句尾會畫一個紅圈，過幾天再請你複習。</p><p>麥克風聽不清楚時，按「改用鍵盤」，再按手機鍵盤上的麥克風說話，或直接打字。iPhone 從主畫面打開時只能用鍵盤；想直接開口背，可以用 Safari 打開這個網站試試。</p></div>
     <article id="rcText" class="rctext"></article></div>
   <div class="rcfoot"><div id="rcTip" class="rcmsg" role="status"></div>
     <div id="rcReady"><div class="rcrange" id="rcRange" role="group" aria-label="背誦範圍"><button type="button" data-r="sent">這一句</button><button type="button" data-r="para">這一段落</button><button type="button" data-r="all">一直背下去</button></div><label class="chk"><input type="checkbox" id="rcCue">留下每句的第一個字</label><button type="button" id="rcStart" class="main">開始背誦</button></div>
-    <div id="rcLive" hidden><div id="rcHeard" class="rcheard"></div><textarea id="rcKb" rows="2" hidden aria-label="用鍵盤背誦" placeholder="點這裡，再按鍵盤上的麥克風說話，或直接打字" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
-      <div class="rchints" role="group" aria-label="提示"><button type="button" data-h="1">下一個字</button><button type="button" data-h="3">下三個字</button><button type="button" data-h="s">下一句</button><button type="button" id="rcPass">這句算過</button></div>
+    <div id="rcLive" hidden><div id="rcHeard" class="rcheard"></div>
+      <div class="rchints" role="group" aria-label="提示"><button type="button" data-h="1">下一個字</button><button type="button" data-h="3" class="h3">下三個字</button><button type="button" data-h="s">下一句</button><button type="button" id="rcPass">這句算過</button><button type="button" id="rcEnd2">結束</button></div>
       <div class="rcctl"><button type="button" id="rcMic">暫停</button><button type="button" id="rcKbBtn">改用鍵盤</button><button type="button" id="rcAgain">重背</button><button type="button" id="rcEnd">結束</button></div></div></div>
 </div>
 <div id="toast" role="status" hidden></div>
 <script src="/family-ledger/config.js"></script>
-<script src="recite.js?v=10"></script>
-<script src="read.js?v=26"></script>
+<script src="recite.js?v=11"></script>
+<script src="read.js?v=30"></script>
 <script src="video.js?v=3"></script>
 <script src="listen.js?v=2"></script>
-<script src="ting.js?v=3"></script>
+<script src="ting.js?v=7"></script>
+<script src="duan.js?v=3"></script>
+<script src="shelf.js?v=7"></script>
 <script src="feedback.js?v=1"></script>
-<script src="qa.js?v=18"></script>
-<script src="main.js?v=36"></script>
+<script src="qa.js?v=20"></script>
+<script src="main.js?v=42"></script>
 </body>
 </html>

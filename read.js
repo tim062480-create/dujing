@@ -13,9 +13,10 @@ function rdGlyph(p,bid){bid=bid||(rdCur&&rdCur.id);const gn=+(p.dataset.n||(rdCu
   ns.forEach(t=>{if(t.parentElement&&t.parentElement.classList.contains("rdgl"))return;const v=t.nodeValue;if(!v.includes("□"))return;
     const f=document.createDocumentFragment();v.split("□").forEach((x,k)=>{if(k){const g=mkEl("span","rdgl","□");g.style.backgroundImage=`url("${BASE}${bid}/${src}")`;g.title="原書字形（電子版缺字）";f.appendChild(g)}if(x)f.appendChild(document.createTextNode(x))});t.replaceWith(f)})}
 const RD_THEMES=[["paper","米黃"],["white","白"],["green","護眼綠"],["night","夜間"]];
+// 一項一項比時間、新的算數的設定：prog 讀到哪裡、fav 存到書架的、hid 從記錄刪掉的、rct 每本書最近一次背誦（這三個見 shelf.js）；dyl 短影音的愛心、dys 短影音的收藏
+const RD_TS=["prog","fav","hid","rct","dyl","dys"],rdNewer=(a,b)=>{const o={...(a||{})};for(const k in b||{})if(!o[k]||(b[k].ts||0)>(o[k].ts||0))o[k]=b[k];return o};
 const rdPref=()=>{const c=(curPrefs&&curPrefs.read)||{};let l={};try{l=JSON.parse(localStorage.getItem("fl_read_"+myId)||"{}")||{}}catch(e){}
-  const prog={...(c.prog||{})};for(const k in (l.prog||{}))if(!prog[k]||(l.prog[k].ts||0)>(prog[k].ts||0))prog[k]=l.prog[k];
-  return Object.assign({size:19,lh:1.9,theme:"paper"},l,c,{prog})};
+  const o=Object.assign({size:19,lh:1.9,theme:"paper"},l,c);RD_TS.forEach(f=>{o[f]=rdNewer(c[f],l[f])});return o};
 function rdFlush(){clearTimeout(rdSaveT);rdSaveT=null;const r=rdPref();try{localStorage.setItem("fl_read_"+myId,JSON.stringify(r))}catch(e){}if(prefsRef&&prefsOk)prefsRef.set({read:r},{merge:true}).catch(()=>{})}   // 雲端設定還沒讀回來就不寫，免得用預設值蓋掉
 async function rdSet(patch){const r={...rdPref(),...patch};curPrefs={...(curPrefs||{}),read:r};try{localStorage.setItem("fl_read_"+myId,JSON.stringify(r))}catch(e){}clearTimeout(rdSaveT);rdSaveT=setTimeout(rdFlush,600)}
 const rdWan=n=>n>=10000?(n/10000).toFixed(1)+" 萬字":n+" 字";
@@ -48,12 +49,12 @@ function rdSrcLine(t,u){const p=mkEl("p","rdsrc",t);if(u){const a=mkEl("a",null,
 // ---- 經文原本：整本書連成一篇，從頭一路往下讀；目錄點一段就跳到那裡 ----
 const rdWhole=b=>!!b&&(b.kind==="orig"||b.kind==="my"||b.kind==="qa"&&!b.ep);
 const rdWholeCache={};let rdOpenTok=0;
-function rdChLabel(b){$("rdFindQ").placeholder=rdWhole(b)?"在這本書裡找…":"在這一集裡找…";$("rdFindBtn").setAttribute("aria-label",rdWhole(b)?"在這本書裡找":"在這一集裡找");$("rdListen").hidden=!(LS.has(b.id)||TG.has(b.id));const u=rdU(b);$("rdChPrev").querySelector("small").textContent="上一"+u;$("rdChNext").querySelector("small").textContent="下一"+u}
+function rdChLabel(b){SH.bind($("rdKeep"),b);$("rdFindQ").placeholder=rdWhole(b)?"在這本書裡找…":"在這一集裡找…";$("rdFindBtn").setAttribute("aria-label",rdWhole(b)?"在這本書裡找":"在這一集裡找");$("rdListen").hidden=!(LS.has(b.id)||TG.has(b.id));const u=rdU(b);$("rdChPrev").querySelector("small").textContent="上一"+u;$("rdChNext").querySelector("small").textContent="下一"+u}
 async function openWhole(b,id,n){
   const o=$("rdOver"),tx=$("rdText"),tok=++rdOpenTok,at=rdAt;rdAt=null;
   if(rdCur&&rdCur.whole&&rdCur.id===id&&!o.hidden){rdJump(n,0,true);return}   // 已經打開這本：直接跳過去
   if(o.hidden)ovPush(closeEp);o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;rdChLabel(b);
-  rdCur=null;$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  rdCur=null;rdTit(b,n);tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let js=rdWholeCache[id];
   if(!js){try{js=await bookData(id)}catch(e){if(tok===rdOpenTok){tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這本書，請檢查網路後再試一次。"))}return}}
   if(tok!==rdOpenTok||o.hidden)return;
@@ -117,8 +118,10 @@ function rdJump(n,pos,user){if(!rdCur||!rdCur.whole)return;if(!rdCur.secs.includ
 function rdSecPos(){const o=$("rdOver"),ot=o.getBoundingClientRect().top,line=o.scrollTop+Math.max(0,rdTopY()-ot)+12;let n=rdCur.secs[0];
   for(const s of rdCur.secs){const r=rdSecBox(s);if(r&&r.top<=line)n=s;else break}
   const r=rdSecBox(n);return{n,pos:r?Math.max(0,Math.min(1,(line-r.top)/r.h)):0}}
+// 上面的書名和第幾段分開放：手機排兩行，書名太長只縮短書名，第幾段一定看得到
+function rdTit(b,n){$("rdTitle").replaceChildren(mkEl("span","rdtn",b.name),mkEl("span","rdts","・"),mkEl("span","rdtp",rdNo(n,b)))}
 function rdWholeSec(force){if(!rdCur||!rdCur.whole)return;const n=force?rdCur.n:rdSecPos().n;if(!force&&n===rdCur.n&&$("rdTitle").dataset.n==n)return;rdCur.n=n;
-  const b=rdCur.b,i=rdCur.secs.indexOf(n);$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;$("rdTitle").dataset.n=n;
+  const b=rdCur.b,i=rdCur.secs.indexOf(n);rdTit(b,n);$("rdTitle").dataset.n=n;
   $("rdChPrev").disabled=i<=0;$("rdChNext").disabled=i>=rdCur.secs.length-1}
 // ---- 閱讀畫面 ----
 // 明體選了才下載（iPhone 沒有內建）；黑體用每台裝置自己的，不用下載
@@ -133,7 +136,7 @@ async function openEp(id,n){
   if(rdWhole(b))return openWhole(b,id,n);
   const tok=++rdOpenTok;rdChLabel(b);if(o.hidden)ovPush(closeEp);
   o.hidden=false;rdLockBody(true);rdZoom(true);rdApply();rdBar=true;o.classList.add("rdui");$("rdSet").hidden=true;
-  rdCur=null;$("rdTitle").textContent=`${b.name}・${rdNo(n,b)}`;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
+  rdCur=null;rdTit(b,n);tx.innerHTML="";tx.appendChild(mkEl("p","rdload","載入中…"));rdKeep=Date.now();o.scrollTop=0;
   let j;try{if(b.kind==="qa")j=await QA.episode(n);else{const r=await fetch(`${BASE}${id}/${n}.json?v=1`);j=await r.json()}}catch(e){if(tok!==rdOpenTok||o.hidden)return;tx.innerHTML="";tx.appendChild(mkEl("p","rdload","讀不到這一集，請檢查網路後再試一次。"));return}
   if(tok!==rdOpenTok||o.hidden)return;   // 等資料時已經關掉或改開別本
   rdCur={id,n,b};tx.innerHTML="";setTimeout(LS.update,0);
@@ -174,8 +177,8 @@ document.addEventListener("touchmove",rdNoPinch,{passive:false});
 // 打開閱讀時把後面的頁面「釘住」，關掉再回到原本的位置。
 let rdScrollY=0;
 function rdLockBody(on){const b=document.body;
-  if(on){if(b.classList.contains("rdlock"))return;rdScrollY=window.scrollY||0;b.classList.add("rdlock");b.style.top=(-rdScrollY)+"px"}
-  else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";window.scrollTo(0,rdScrollY)}}
+  if(on){if(b.classList.contains("rdlock"))return;rdScrollY=pgY()||0;b.classList.add("rdlock");if(!inApp)b.style.top=(-rdScrollY)+"px"}
+  else{if(!b.classList.contains("rdlock"))return;b.classList.remove("rdlock");b.style.top="";pgTo(rdScrollY)}}
 // 換書或離開前，把影片、搜尋列、筆記視窗收掉
 function rdTidy(){VP.close();rdMkMode(false);["rdSelBar","rdMkSheet","rdNoteBox"].forEach(k=>$(k).hidden=true);rdFindClose();rdShowMk(false);rdMk=null}
 function closeEp(){rdPeek="";const t=rdBackTo;rdBackTo=null;
@@ -404,4 +407,8 @@ function rdFocusAdd(ms){
 }
 setInterval(()=>{const now=Date.now();if(rdFocusLast&&now-rdFocusLast>10*60000){rdFocusAcc=0;rdFocusShown=false}   // 離開超過 10 分鐘就重新計時
   if(!$("rdOver").hidden&&document.visibilityState!=="hidden"){rdFocusAdd(rdFocusLast&&now-rdFocusLast<60000?now-rdFocusLast:0);rdFocusLast=now}},15000);
-(function(){const go=()=>{const g=$("rdFocusGo");if(!g)return;g.onclick=()=>{$("rdFocus").hidden=true;rdFocusOn=true;rdRunFocus(rdPref().focusName,null)};$("rdFocusNo").onclick=()=>{$("rdFocus").hidden=true}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+(function(){const go=()=>{const g=$("rdFocusGo");if(!g)return;const box=$("rdFocus"),st=$("rdFocusSet"),no=$("rdFocusNo");
+  // iPhone 第一次按：視窗先留著，沒打開就在這裡改捷徑名稱；按「好了」以後就不再問
+  g.onclick=()=>{rdFocusOn=true;const ask=rdIsIOS()&&!rdPref().focusOk;if(ask){if(!st.querySelector("input"))[["focusName","打開專注的捷徑名稱","讀經專注"],["focusOffName","結束專注的捷徑名稱","讀經專注結束"]].forEach(([k,t,d])=>{const l=mkEl("label",null,t),x=document.createElement("input");x.value=rdPref()[k]||d;x.maxLength=30;x.onchange=()=>rdSet({[k]:x.value.trim()||d});l.append(x);st.append(l)});
+    st.hidden=false;$("rdFocusT").textContent="專注模式打開了嗎？";g.textContent="再試一次";no.textContent="好了"}else box.hidden=true;rdRunFocus(rdPref().focusName,null)};
+  no.onclick=()=>{box.hidden=true;if(!st.hidden){st.hidden=true;st.open=false;g.textContent="開專注模式";no.textContent="不用";rdSet({focusOk:true})}}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
