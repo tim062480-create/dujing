@@ -243,6 +243,7 @@ html:has(body.rdlock),body.rdlock{overflow:hidden;overscroll-behavior:none}
 .rchints button,.rcctl button{min-height:46px;border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent);border-radius:6px;font-size:15px;white-space:nowrap}
 .rcctl{display:flex;gap:8px}.rcctl button{flex:1;padding:0 4px;border-color:transparent;color:var(--rdmut)}
 .rcctl #rcMic{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}.rcctl #rcMic.rec{background:var(--accent);color:var(--onaccent);border-color:transparent}
+#rcNext{width:100%;min-height:50px;margin-bottom:8px}#rcLive:not(.fin) #rcNext{display:none}.rconly{display:block;min-height:44px;margin:14px auto 0;padding:0 10px;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
 .fin .rchints,.fin #rcMic,.fin #rcKbBtn{display:none!important}.fin .rcctl button{border-color:color-mix(in srgb,var(--rdfg) 25%,transparent);color:var(--rdfg)}
 /* 輸入框放在經文上面：iPhone 才不會為了露出輸入框把整頁往上推，鍵盤也只會蓋到還沒背到的地方 */
 #rcKb{flex:none;display:block;width:calc(100% - 32px);max-width:640px;height:64px;margin:4px auto 0;resize:none;font-size:16px;line-height:1.5;border-radius:6px;padding:7px 10px;background:var(--rdbg);color:var(--rdfg);border:1px solid color-mix(in srgb,var(--rdfg) 25%,transparent)}#rcKb[hidden],.rcdone #rcKb{display:none}#rcKb::placeholder{color:var(--rdmut);opacity:1}#rcEnd2{display:none}#rcKb:focus{outline:2px solid var(--accent);outline-offset:-1px}

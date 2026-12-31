@@ -21,11 +21,16 @@ function recGuest(a,g){const o={...a};for(const k in g){const x=o[k],y=g[k];if(!
 // 同一個瀏覽器開兩個分頁時，一邊背了，另一邊跟著更新，才不會互相蓋掉
 window.addEventListener("storage",e=>{if(e.key==="dj_rc_"+myId)recLoadLocal()});
 function recMerge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!x||y[2]>x[2]||(y[2]===x[2]&&y[0]>x[0]))o[k]=y}return o}
-// 該複習的句子：只有背過的才會在 rec 裡。彙編的註解排在經文後面（使用者 2026-12-31：註解也要複習，只提醒背到的地方）
-function recDue(){const t=todayN(),out=[];for(const id in rec){const b=bookOf(id);if(!b)continue;const N=new Map(b.eps.map(e=>[e[0],e[4]||0]));for(const k in rec[id]){const r=rec[id][k];if(r[1]<=t){const[n,i]=k.split("_").map(Number);const note=id==="hb"&&!(i<N.get(n));if(N.size&&!note&&!(i<N.get(n)))continue;out.push({id,k,n,i,note,due:r[1],snip:r[3]||""})}}}
-  return out.sort((a,b)=>a.due-b.due||a.note-b.note||(a.id<b.id?-1:a.id>b.id?1:0)||a.n-b.n||a.i-b.i)}
+// 該複習的句子：只有背過的才會在 rec 裡，彙編的註解也算；同一天的照原文順序
+function recDue(){const t=todayN(),out=[];for(const id in rec){const b=bookOf(id);if(!b)continue;const N=new Map(b.eps.map(e=>[e[0],e[4]||0]));for(const k in rec[id]){const r=rec[id][k];if(r[1]<=t){const[n,i]=k.split("_").map(Number);if(N.size&&!(i<N.get(n)))continue;out.push({id,k,n,i,due:r[1],snip:r[3]||""})}}}
+  return out.sort((a,b)=>a.due-b.due||(a.id<b.id?-1:a.id>b.id?1:0)||a.n-b.n||a.i-b.i)}
 // 一段的狀態：all 都記住、due 有句子該複習、some 記住一部分、none 還沒
-function secSt(b,e){const m=rec[b.id]||{},N=e[4]||0;if(!N)return"na";let got=0,due=false,t=todayN();for(let i=0;i<N;i++){const r=m[`${e[0]}_${i}`];if(!r)continue;if(r[0]>0)got++;if(r[1]<=t)due=true}return due?"due":got>=N?"all":got?"some":"none"}
+// 彙編（經文加註解）整段都記住才算背完，還沒背完的一律是「記住一部分」（使用者 2026-12-31）
+function secSt(b,e){const m=rec[b.id]||{},N=e[4]||0;if(!N)return"na";let got=0,due=false,t=todayN();for(let i=0;i<N;i++){const r=m[`${e[0]}_${i}`];if(!r)continue;if(r[0]>0)got++;if(r[1]<=t)due=true}if(b.id==="hb"&&got<N)return got?"some":"none";return due?"due":got>=N?"all":got?"some":"none"}
+const secDone=(b,e)=>{const s=secSt(b,e);return s==="all"||(b.id==="hb"&&s==="due")};
+const bookSec=b=>{const L=b.eps.filter(e=>e[4]);return{done:L.filter(e=>secDone(b,e)).length,all:L.length}};
+// 彙編只背經文的進度（次要）
+const scrGot=b=>{const m=rec[b.id]||{};let got=0,all=0;b.eps.forEach(e=>{for(let i=0;i<(e[5]||0);i++){all++;if((m[`${e[0]}_${i}`]||[0])[0]>0)got++}});return{got,all}};
 function bookGot(b){let got=0,all=0;const m=rec[b.id]||{};b.eps.forEach(e=>{const N=e[4]||0;all+=N;for(let i=0;i<N;i++){const r=m[`${e[0]}_${i}`];if(r&&r[0]>0)got++}});return{got,all}}
 // ---- 書 ----
 const bookOf=id=>rdIdx&&rdIdx.books.find(b=>b.id===id);
@@ -46,11 +51,12 @@ function myDel(id){my=my.filter(y=>y.id!==id);lsSet("dj_my_"+myId,my);delete rec
 async function need(id){try{return await bookData(id)}catch(e){toast("讀不到這本書，請檢查網路後再試一次");return null}}
 // 只背經文：彙編每一節的經文連成一篇，從第 n 節開始
 async function rcScripture(id,n){const js=await need(id);if(!js)return;rdSet({rcBook:id});rcOpen({id,n,title:bookOf(id).name,seg:"scr",paras:js.filter(isScr).map(j=>({n:j.n,t:j.t,scr:true,k0:0})),start:s=>s.n===n})}
-async function rcSection(id,n,how){const js=await need(id);if(!js)return;const j=js.find(x=>x.n===n);if(!j)return;const scr=id==="hb"&&isScr(j);
-  if(scr&&how!=="all")return rcScripture(id,n);rdSet({rcBook:id});const m=rec[id]||{},t=todayN();
-  rcOpen({id,n,title:`第 ${n} 段`,seg:scr?"all":"",paras:(scr?[{n,t:j.t,scr:true}]:[]).concat(j.p.map(t=>({n,t}))),start:s=>{const r=m[s.k];return !r||r[0]===0||r[1]<=t}})}
-async function rcReview(){const due=recDue().slice(0,20);if(!due.length)return;const paras=[];
-  for(const d of due){const js=await need(d.id);if(!js)return;const j=js.find(x=>x.n===d.n);if(!j)continue;const s=(d.id==="hb"&&isScr(j)?[j.t]:[]).concat(j.p).flatMap(rcSents)[d.i];if(s)paras.push({id:d.id,n:d.n,k0:d.i,t:s,label:`${bookOf(d.id).name}，第 ${d.n} 段`})}
+// 彙編：一段是經文加註解，從上次背到的地方接著背；其他書：從還沒記住或該複習的那句開始
+async function rcSection(id,n){const js=await need(id);if(!js)return;const j=js.find(x=>x.n===n);if(!j)return;const scr=id==="hb"&&isScr(j);
+  rdSet({rcBook:id});const m=rec[id]||{},t=todayN();
+  rcOpen({id,n,title:`第 ${n} 段`,seg:scr?"all":"",paras:(scr?[{n,t:j.t,scr:true}]:[]).concat(j.p.map(t=>({n,t}))),resume:scr,start:s=>{const r=m[s.k];return !r||r[0]===0||r[1]<=t}})}
+async function rcReview(){const due=recDue().slice(0,20);if(!due.length)return;const paras=[];let last=null;
+  for(const d of due){const js=await need(d.id);if(!js)return;const j=js.find(x=>x.n===d.n);if(!j)continue;const s=(d.id==="hb"&&isScr(j)?[j.t]:[]).concat(j.p).flatMap(rcSents)[d.i];if(s)paras.push({id:d.id,n:d.n,k0:d.i,t:s,label:last&&last.id===d.id&&last.n===d.n&&last.i===d.i-1?"":`${bookOf(d.id).name}，第 ${d.n} 段`});last=d}
   if(paras.length)rcOpen({title:"今天的複習",paras,review:true,cue:true})}
 
 // ---- 畫面 ----
@@ -97,7 +103,10 @@ function cover(b,cls){if(TIMG[b.id])return talkCover(b,cls);if(CIMG[b.id]){const
 function plain(b,cls){const d=mkEl("span","cover"+(cls?" "+cls:""));d.style.setProperty("--c",COVER[b.id]||"#4d5a5e");d.setAttribute("aria-hidden","true");d.appendChild(mkEl("span","slip",(SLIP[b.id]||b.name).slice(0,7)));return d}
 // 接著背哪一段：最近一次背到的那段之後，第一個還沒背完的；後面都背完了就從頭找
 function nextSec(b){const m=rec[b.id]||{};let d=0,n=0;for(const k in m){const s=+k.split("_")[0];if(m[k][2]>d||(m[k][2]===d&&s>n)){d=m[k][2];n=s}}
-  const open=b.eps.filter(e=>{const s=secSt(b,e);return s==="none"||s==="some"});return open.find(e=>e[0]>=n)||open[0]}
+  const st=new Map(b.eps.map(e=>[e,secSt(b,e)]));
+  // 彙編：先把背到一半的那段背完（最近背的優先，同一天的從前面開始）
+  if(b.id==="hb"){const day={};for(const k in m){const s=+k.split("_")[0];day[s]=Math.max(day[s]||0,m[k][2])}const h=b.eps.filter(e=>st.get(e)==="some").sort((x,y)=>day[y[0]]-day[x[0]]||x[0]-y[0])[0];if(h)return h}
+  const open=b.eps.filter(e=>st.get(e)==="none"||st.get(e)==="some");return open.find(e=>e[0]>=n)||open[0]}
 function rcBook(){const id=rdPref().rcBook,b=bookOf(id);return canRc(b)?b:bookOf("hb")}
 const intro=b=>RD_INTRO[b.id]?RD_INTRO[b.id].q[0][0]:(b.intro||[""])[0];
 const byline=b=>`${b.role||"主講"}：${b.author}`;
@@ -160,14 +169,15 @@ function toc(m,b,fn,cur,rcOnly){
   if(!rdWhole(b)){for(let i=0;i<b.total;i+=50){const es=b.eps.filter(e=>e[0]>i&&e[0]<=i+50),d=mkEl("details","vol");d.open=cur?cur>i&&cur<=i+50:i===0;d.appendChild(mkEl("summary",null,`第 ${i+1}–${Math.min(b.total,i+50)} 集`));const g=mkEl("div","nums");es.forEach(e=>{const x=btn(cur===e[0]?"on":"",String(e[0]),()=>fn(e));x.dataset.n=e[0];x.title=e[1];x.setAttribute("aria-label",`第 ${e[0]} 集，${e[1]}`);g.appendChild(x)});d.appendChild(g);m.appendChild(d)}return}
   const vs=[...new Set(b.eps.map(e=>e[3]||0))];
   vs.forEach(v=>{const es=b.eps.filter(e=>(e[3]||0)===v&&(!rcOnly||e[4]));if(!es.length)return;let box=m;
-    if(vs.length>1){box=mkEl("details","vol");box.open=es.some(e=>e[0]===cur)||(!cur&&v===(rcOnly?1:vs[0]));const got=es.filter(e=>secSt(b,e)==="all").length;box.appendChild(mkEl("summary",null,((b.vols||RD_VOL)[v]||`第 ${v} 卷`)+(got?`　記住 ${got}／${es.length} 段`:"")));m.appendChild(box)}
+    if(vs.length>1){box=mkEl("details","vol");box.open=es.some(e=>e[0]===cur)||(!cur&&v===(rcOnly?1:vs[0]));const got=es.filter(e=>secDone(b,e)).length;box.appendChild(mkEl("summary",null,((b.vols||RD_VOL)[v]||`第 ${v} 卷`)+(got?`　${b.id==="hb"?"背完":"記住"} ${got}／${es.length} 段`:"")));m.appendChild(box)}
     const ol=mkEl("div","toc");es.forEach(e=>{const s=secSt(b,e),r=btn("trow"+(e[0]===cur?" on":""),"",()=>fn(e));r.dataset.n=e[0];const d=mkEl("i","dot "+s);if(DOT[s])d.title=DOT[s];r.append(d,mkEl("span","t",e[1]),mkEl("small",null,e[0]?String(e[0]):""));if(DOT[s])r.setAttribute("aria-label",`第 ${e[0]} 段，${e[1]}，${DOT[s]}`);ol.appendChild(r)});box.appendChild(ol)})}
-function vRecite(m){const b=rcBook(),g=bookGot(b),e=nextSec(b),due=recDue();
+function vRecite(m){const b=rcBook(),hb=b.id==="hb",g=bookGot(b),e=nextSec(b),due=recDue(),S=hb&&bookSec(b);
   m.appendChild(mkEl("h1","pt","背誦"));
   const s=mkEl("label","pickb");s.append(mkEl("span",null,"現在背的書"));const se=document.createElement("select");se.id="rcBookSel";rdIdx.books.filter(canRc).forEach(x=>{const o=mkEl("option",null,x.name);o.value=x.id;o.selected=x.id===b.id;se.appendChild(o)});se.onchange=()=>{rdSet({rcBook:se.value});render()};s.appendChild(se);m.appendChild(s);
-  const c=mkEl("section","panel");c.append(mkEl("p","big",`記住 ${g.got}／${g.all} 句`),dots(b));const lg=mkEl("p","legend");Object.keys(DOT).forEach(k=>{const x=mkEl("span");x.append(mkEl("i","dot "+k),DOT[k]);lg.appendChild(x)});c.appendChild(lg);
-  const bt=mkEl("div","bt");if(e)bt.appendChild(btn("main",g.got?`接著背第 ${e[0]} 段`:"從頭開始背",()=>rcSection(b.id,e[0])));if(due.length)bt.appendChild(btn("",`複習 ${due.length} 句`,rcReview));c.append(bt,mkEl("p","sub",due.length?(ns=>`該複習的在第 ${ns.slice(0,6).join("、")} 段${ns.length>6?"等":""}。`)([...new Set(due.map(d=>d.n))]):"背過的句子會隔 1、2、4、7、15、30、60 天各請你複習一次。"));m.appendChild(c);
-  m.appendChild(mkEl("h2",null,b.id==="hb"?"點一句經文開始背":"點一段開始背"));toc(tocBox(m),b,x=>rcSection(b.id,x[0]),e&&e[0],true)}
+  const c=mkEl("section","panel");c.append(mkEl("p","big",hb?`背完 ${S.done}／${S.all} 段`:`記住 ${g.got}／${g.all} 句`));if(hb)c.append(mkEl("p","sub",`經文和註解都記住，才算背完一段。共記住 ${g.got} 句。`));c.append(dots(b));const lg=mkEl("p","legend");Object.keys(DOT).forEach(k=>{const x=mkEl("span");x.append(mkEl("i","dot "+k),DOT[k]);lg.appendChild(x)});c.appendChild(lg);
+  const bt=mkEl("div","bt");if(e)bt.appendChild(btn("main",g.got?`接著背第 ${e[0]} 段`:"從頭開始背",()=>rcSection(b.id,e[0])));if(due.length)bt.appendChild(btn("",`複習 ${due.length} 句`,rcReview));if(hb&&e){let k=0;for(let i=0;i<e[4];i++)if(recLv("hb",`${e[0]}_${i}`)>0)k++;if(k)c.append(mkEl("p","sub rcat",`第 ${e[0]} 段記住 ${k}／${e[4]} 句`))}c.append(bt,mkEl("p","sub",due.length?(ns=>`該複習的在第 ${ns.slice(0,6).join("、")} 段${ns.length>6?"等":""}。${due.length>20?"一次 20 句。":""}`)([...new Set(due.map(d=>d.n))]):"背過的句子會隔 1、2、4、7、15、30、60 天各請你複習一次。"));m.appendChild(c);
+  m.appendChild(mkEl("h2",null,"點一段開始背"));toc(tocBox(m),b,x=>rcSection(b.id,x[0]),e&&e[0],true);
+  if(hb){const s=scrGot(b);m.append(btn("rconly",`只背經文（記住 ${s.got}／${s.all} 句）`,()=>rcScripture("hb",(e||b.eps.find(x=>x[4]))[0])))}}
 // 本站聲明：放在設定的「說明與來源」
 const HELLO="本網頁由個人製作，若有不周全之處，請諸位大德海涵，歡迎提出建議。";
 // 設定：照 iPhone「設定」的排版。一組一張圓角卡片，每列左邊小圖示、中間名稱、右邊是值或開關。來源和聲明都收在最下面的「說明與來源」
@@ -237,7 +247,7 @@ function dock(){const v=window.visualViewport,r=document.documentElement.style,o
 if(window.visualViewport&&navigator.standalone===true){["resize","scroll"].forEach(e=>visualViewport.addEventListener(e,dock));["resize","pageshow"].forEach(e=>window.addEventListener(e,dock));["touchstart","touchend","touchcancel"].forEach(e=>window.addEventListener(e,x=>{dkTouch=x.touches.length>0;if(!dkTouch)dock()},{passive:true}));window.addEventListener("focusout",()=>[100,500,1200].forEach(t=>setTimeout(()=>{if(inApp&&innerHeight-visualViewport.height<=100)window.scrollTo(0,0);dock()},t)));dock()}
 (async()=>{
   $("brand").textContent=APP;document.title=APP+"："+SLOGAN;$("slogan").textContent=SLOGAN;initRead();rcInit();window.addEventListener("hashchange",route);$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")===location.hash)pgTo(0,"smooth")});
-  try{const[a,q]=await Promise.all([fetch("books/index.json?v=5").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
+  try{const[a,q]=await Promise.all([fetch("books/index.json?v=6").then(r=>r.json()),fetch("books/qa-shelf.json?v=2").then(r=>r.ok?r.json():[]).catch(()=>[])]);rdIdx=a;rdIdx.books=rdIdx.books.concat(q)}catch(e){$("main").textContent="讀不到書架，請檢查網路後重新整理。";return}
   recLoadLocal();my=lsGet("dj_my_"+myId,[]);mySync();route();
   window.fb=fbInit({key:"dj",app:"讀經網站",btn:$("top"),db:()=>DB,uid:()=>signed?myId:"",login:async()=>{if(fbAuth)await login()},busy:()=>!$("rdOver").hidden||!$("rcOver").hidden||QA.busy()||TG.on,asked:()=>!!(curPrefs&&curPrefs.djAsked),onAsked:()=>{if(prefsRef)prefsRef.set({djAsked:Date.now()},{merge:true}).catch(()=>{})}});
   const fbGot=fbLoad();Promise.race([fbGot.catch(()=>{}),sleep(4000)]).then(kaiReady).then(()=>{skyOn();swInit()});

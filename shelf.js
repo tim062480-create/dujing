@@ -16,7 +16,7 @@ const SH=(()=>{
   const ALL={log:()=>{const p=rdPref().prog;return Object.keys(p).map(id=>[id,p[id]])},ting:()=>{const w=rdPref().watch||{};return Object.keys(w).map(id=>["v_"+id,w[id]])},rec:()=>Object.keys(rec).filter(id=>canRc(bookOf(id))&&Object.keys(rec[id]).length).map(id=>["r_"+id,{ts:recAt(id)}])};
   function log(kind){const h=map("hid");return(kind?ALL[kind]():[...ALL.log(),...ALL.ting()]).map(([k,r])=>{const x=item(k),a=(h[k]||{}).a||0;return x&&!(a&&a>=(r.ts||0))?{...x,r,ts:r.ts||0}:null}).filter(Boolean).sort((x,y)=>y.ts-x.ts)}
   function forget(L){const old=map("hid"),t=Date.now(),o={},ks=L.map(x=>x.k);L.forEach(x=>{o[x.k]={a:Math.max(t,x.ts),ts:t}});put("hid",o);toast(`已刪除 ${ks.length} 筆記錄`,"復原",undo("hid",old,ks))}
-  const got=b=>{const g=bookGot(b),d=recDue().filter(x=>x.id===b.id).length;return`記住 ${g.got}／${g.all} 句${d?`，${d} 句該複習`:""}`};
+  const got=b=>{const g=bookGot(b),d=recDue().filter(x=>x.id===b.id).length;if(b.id==="hb"){const s=bookSec(b);return`背完 ${s.done}／${s.all} 段，記住 ${g.got} 句${d?`，${d} 句該複習`:""}`}return`記住 ${g.got}／${g.all} 句${d?`，${d} 句該複習`:""}`};
   const where=x=>x.rc?got(x.b):x.vid?`看到${TG.where(x.r)}`:`讀到${rdNo(x.r.n,x.b)}${x.r.pos>0.01?`，${Math.round(x.r.pos*100)}%`:""}`;
   const resume=x=>{if(x.rc){rdSet({rcBook:x.b.id});go("recite")}else x.vid?TG.open(x.b.id,x.r.n):openEp(x.b.id,x.r.n)};
 

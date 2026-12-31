@@ -101,10 +101,11 @@ function rcInit(){const o=$("rcOver");
   // 按提示時不要讓鍵盤收起來
   o.querySelectorAll(".rchints button").forEach(b=>b.addEventListener("mousedown",e=>{if(document.activeElement===$("rcKb"))e.preventDefault()}));
   $("rcClose").onclick=rcClose;$("rcHelpBtn").onclick=()=>{const h=$("rcHelp");h.hidden=!h.hidden;if(!h.hidden)$("rcScroll").scrollTop=0};
-  $("rcText").onclick=e=>{const s=e.target.closest("[data-s]");if(!s||!rc)return;if(rc.on&&!rc.done){rcSay("要換一句，請先按「結束」");return}if(rc.on)rcStop(true);rcPick(+s.dataset.s)};
-  $("rcRange").querySelectorAll("button").forEach(b=>b.onclick=()=>{rc.range=b.dataset.r;rdSet({rcRange:rc.range});rcPaintPick()});
+  $("rcText").onclick=e=>{const s=e.target.closest("[data-s]");if(!s||!rc)return;if(rc.on&&!rc.done){rcSay("要換一句，請先按「結束」");return}if(rc.on)rcStop(true);rc.fix=0;rcPick(+s.dataset.s)};
+  $("rcRange").querySelectorAll("button").forEach(b=>b.onclick=()=>{rc.range=b.dataset.r;rdSet({[rc.whole?"rcRange2":"rcRange"]:rc.range});rcPaintPick()});
   $("rcCue").onchange=e=>{rc.cue=e.target.checked;rdSet({rcCue:rc.cue})};
-  $("rcSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!rc||rc.seg===b.dataset.k)return;const s=rc.sents[rc.sel],n=s?s.n:rc.n;rcStop(true);b.dataset.k==="scr"?rcScripture(rc.id,n):rcSection(rc.id,n,"all")});
+  $("rcSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!rc||rc.seg===b.dataset.k)return;const s=rc.sents[rc.sel],n=s?s.n:rc.n;rcStop(true);b.dataset.k==="scr"?rcScripture(rc.id,n):rcSection(rc.id,n)});
+  $("rcNext").onclick=rcGoNext;
   $("rcStart").onclick=()=>rcStart();
   o.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>rcHint(b.dataset.h));
   $("rcPass").onclick=rcPassSent;$("rcAgain").onclick=()=>rcStart();$("rcEnd").onclick=$("rcEnd2").onclick=()=>rcStop();
@@ -117,7 +118,7 @@ function rcInit(){const o=$("rcOver");
 async function rcOpen(q){
   const p=rdPref(),o=$("rcOver");o.dataset.theme=p.theme;o.dataset.font=p.font2||"kai";rdFont(p.font2);o.style.setProperty("--rdsize",p.size+"px");o.style.setProperty("--rdlh",p.lh);
   $("rcTitle").textContent=q.title;const b=bookOf(q.id);
-  rc={id:q.id,n:q.n,seg:q.seg||"",sents:[],ch:[],T:[],on:false,range:q.range||p.rcRange||"para",cue:q.cue!=null?q.cue:!!p.rcCue,review:!!q.review,sel:0};
+  rc={id:q.id,n:q.n,seg:q.seg||"",sents:[],ch:[],T:[],on:false,whole:!!q.resume,fix:0,range:q.range||(q.resume?p.rcRange2||"all":p.rcRange||"para"),cue:q.cue!=null?q.cue:!!p.rcCue,review:!!q.review,sel:0};
   const tx=$("rcText"),cnt={},fr=document.createDocumentFragment();tx.innerHTML="";
   q.paras.forEach((pa,pi)=>{const bid=pa.id||q.id,ck=bid+"/"+pa.n;if(pa.k0!=null)cnt[ck]=pa.k0;if(cnt[ck]==null)cnt[ck]=0;
     if(pa.label)fr.appendChild(mkEl("p","rclab",pa.label));
@@ -131,15 +132,26 @@ async function rcOpen(q){
   if(o.hidden)ovPush(rcClose);o.hidden=false;rdLockBody(true);$("rcHelp").hidden=true;$("rcScroll").scrollTop=0;$("rcReady").hidden=false;$("rcLive").hidden=true;
   $("rcSeg").hidden=!q.seg;$("rcSeg").querySelectorAll("button").forEach(x=>{const on=x.dataset.k===q.seg;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
   $("rcRange").hidden=rc.review;$("rcCue").checked=rc.cue;
-  $("rcRange").querySelector("[data-r='para']").textContent=q.seg==="scr"?"這一節":"這一段落";
-  const k=q.start?Math.max(0,rc.sents.findIndex(q.start)):0;
+  $("rcRange").querySelector("[data-r='para']").textContent=q.seg==="scr"?"這一節":"這一段落";$("rcRange").querySelector("[data-r='all']").textContent=rc.whole?"背完整段":"一直背下去";
+  const k=rc.whole?rcResume():q.start?Math.max(0,rc.sents.findIndex(q.start)):0;
   rcPick(k,k>0);if(rc.review)rc.ch.forEach((x,i)=>{x.className="c h"+(rcBreak(i)?" cue":"")});   // 複習：還沒開始就先遮起來
-  rcSay(rc.review?`今天複習 ${rc.sents.length} 句`:"點一句，選好從哪裡開始背");
+  rcSay(rc.review?`今天複習 ${rc.sents.length} 句`:rcWhere()||"點一句，選好從哪裡開始背");
   if(!rcPy)try{rcPyLoad(await(await fetch(BASE+"pinyin.json?v=3")).json())}catch(e){rcSay("讀音資料沒有載入，請檢查網路後重開這一頁")}
 }
 function rcClose(){if(!rc)return;ovDone(rcClose);rcStop(true);$("rcOver").hidden=true;$("rcText").innerHTML="";rc=null;render();if($("rdOver").hidden)rdLockBody(false)}
 function rcPick(k,scroll){rc.sel=k;rcPaintPick();if(scroll)rcSee(rc.sents[k].el)}
-function rcSpan(){const s=rc.sents[rc.sel];if(!s)return[0,0];let b=rc.T.length;if(!rc.review){if(rc.range==="sent")b=s.b;else if(rc.range==="para")b=rc.sents.filter(x=>x.p===s.p).pop().b}return[s.a,b]}
+// 彙編整段背：接在最後背到的那句後面；後面都背過了，就回頭補第一句沒記住的（只補連著的那幾句）
+function rcResume(){const L=rc.sents,ok=s=>recLv(s.bid,s.k)>0;let last=-1;L.forEach((s,i)=>{if((rec[s.bid]||{})[s.k])last=i});rc.fix=0;
+  let k=L.findIndex((s,i)=>i>last&&!ok(s));if(k<0){k=L.findIndex(s=>!ok(s));if(k<0)return 0;let j=k;while(j+1<L.length&&!ok(L[j+1]))j++;rc.fix=L[j].b}return k}
+const rcGot=()=>rc.sents.filter(s=>recLv(s.bid,s.k)>0).length;
+function rcWhere(){if(!rc.whole)return"";const g=rcGot(),n=rc.sents.length;return !g?"":g===n?`這一段 ${n} 句都記住了`:`這一段記住 ${g}／${n} 句，從畫底色的地方接著背`}
+// 背完之後的下一步：彙編先補完這一段，再接下一段；複習一次 20 句，還有就接著
+function rcNextBtn(){const b=$("rcNext");let t="";if(rc.review){const d=recDue().length;if(d)t=`接著複習（還有 ${d} 句）`}else if(rc.whole){if(rcGot()<rc.sents.length)t="接著背這一段";else{const e=nextSec(bookOf(rc.id));if(e)t=`接著背第 ${e[0]} 段`}}b.textContent=t;b.hidden=!t}
+function rcGoNext(){if(!rc||!rc.done)return;const kb=!$("rcKb").hidden;
+  if(rc.review){rcStop(true);rcReview();return}
+  if(rcGot()>=rc.sents.length){const id=rc.id,e=nextSec(bookOf(id));rcStop(true);if(e)rcSection(id,e[0]);return}
+  rcStop(true);rcPick(rcResume(),true);if(kb)$("rcKb").hidden=false;rcStart()}
+function rcSpan(){const s=rc.sents[rc.sel];if(!s)return[0,0];let b=rc.fix>s.a&&rc.range==="all"?rc.fix:rc.T.length;if(!rc.review){if(rc.range==="sent")b=s.b;else if(rc.range==="para")b=rc.sents.filter(x=>x.p===s.p).pop().b}return[s.a,b]}
 function rcPaintPick(){const[a,b]=rcSpan();rc.sents.forEach((s,i)=>{s.el.classList.toggle("sel",!rc.on&&i===rc.sel);s.el.classList.toggle("in",!rc.on&&s.a>=a&&s.b<=b)});
   $("rcRange").querySelectorAll("button").forEach(x=>{const on=x.dataset.r===rc.range;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))})}
 let rcSeeT=0;
@@ -156,7 +168,7 @@ function rcStart(){
   if(kb)rcKb(true);else rcMicStart()}
 function rcStop(quiet){if(!rc)return;rcCardOff();rcMicStop();rc.on=false;$("rcMic").hidden=false;$("rcKb").hidden=true;$("rcOver").classList.remove("kbmode","rcdone");$("rcKb").value="";$("rcKbBtn").textContent="改用鍵盤";
   rc.ch.forEach(x=>{x.className="c"});$("rcText").classList.remove("live");$("rcSeg").hidden=!rc.seg;$("rcReady").hidden=false;$("rcLive").hidden=true;
-  if(!quiet){let k=rc.done?rc.sents.findIndex(s=>s.a>=rc.end):rc.sents.findIndex(s=>rc.pos<s.b);if(k<0)k=rc.sel;rcPick(k,true);rcSay("點一句，選好從哪裡開始背")}else rcPaintPick()}
+  if(!quiet){let k=rc.done?rc.sents.findIndex(s=>s.a>=rc.end):rc.sents.findIndex(s=>rc.pos<s.b);if(rc.done&&rc.whole)k=rcResume();if(k<0)k=rc.sel;rcPick(k,true);rcSay(rcWhere()||"點一句，選好從哪裡開始背")}else rcPaintPick()}
 function rcCur(){const old=$("rcText").querySelector(".now");if(old)old.classList.remove("now");const x=rc.ch[rc.pos];if(x&&!rc.done){x.classList.add("now");rcSee(x)}}
 function rcShow(i,st){rc.st[i]=st;rc.ch[i].className="c "+(rc.hinted.has(i)&&st!=="miss"?"hint":st)}
 // src：這次開麥克風或輸入框的狀態。base 是開始時的位置，skip 是前面已經用掉的字數，carry 是上一次開麥克風最後聽到的字
@@ -171,12 +183,13 @@ function rcStep(H,src){const T=rc.end<rc.T.length?rc.T.slice(0,rc.end):rc.T;
   r.st.forEach((s,i)=>rcShow(rc.pos+i,s));rc.pos=r.pos;rcSay(r.skip?`漏了 ${r.skip} 個字（橘色）`:"");rcMoved();return true}
 // 一句背完就評分：對的字（聽起來不太一樣的算七成）達九成，算記住了，句尾畫一個圈
 function rcJudge(){rc.sents.forEach((s,i)=>{if(rc.judged.has(i)||s.a<rc.start||s.b>rc.pos)return;rc.judged.add(i);let any=false;for(let k=s.a;k<s.b;k++)if(rc.st[k]!=="miss"||rc.hinted.has(k)){any=true;break}if(!any){rc.left++;return}let v=0;for(let k=s.a;k<s.b;k++)if(!rc.hinted.has(k))v+=rc.st[k]==="ok"?1:rc.st[k]==="near"?0.7:0;
-  const good=v/(s.b-s.a)>=0.9;if(!good&&rc.st.slice(s.a,s.b).includes("pass")){rc.left++;return}good?rc.good++:rc.bad++;recMark(s.bid,s.k,good,rc.T.slice(s.a,Math.min(s.b,s.a+12)).join(""));s.el.classList.toggle("got",good);if(good){s.el.classList.add("fresh");setTimeout(()=>s.el.classList.remove("fresh"),700)}})}
+  const good=v/(s.b-s.a)>=0.9;if(!good&&rc.st.slice(s.a,s.b).includes("pass")){rc.left++;return}good?rc.good++:rc.bad++;recMark(s.bid,s.k,good,s.bid==="hb"?"":rc.T.slice(s.a,Math.min(s.b,s.a+12)).join(""));s.el.classList.toggle("got",good);if(good){s.el.classList.add("fresh");setTimeout(()=>s.el.classList.remove("fresh"),700)}})}
 function rcMoved(){rcJudge();if(rc.pos>=rc.end)return rcFinish();rcCur()}
 function rcFinish(){const n=rc.end-rc.start,c={ok:0,near:0,miss:0,pass:0};let ok=0;for(let i=rc.start;i<rc.end;i++){c[rc.st[i]]++;if(rc.st[i]==="ok"&&!rc.hinted.has(i))ok++}
   rc.done=true;rcMicStop();rcCur();$("rcKb").blur();$("rcLive").classList.add("fin");$("rcOver").classList.add("rcdone");
   const x=[rc.hinted.size?`提示 ${rc.hinted.size} 字`:"",c.miss?`漏 ${c.miss} 字`:"",c.near?`不太一樣 ${c.near} 字`:"",c.pass?`跳過 ${c.pass} 字`:""].filter(Boolean).join("、");
-  rcSay(`背完了，自己背出 ${ok}／${n} 字（${Math.floor(ok/n*100)}%）${x?"。"+x:""}。`+[rc.good?`記住 ${rc.good} 句`:"",rc.bad?`${rc.bad} 句明天再背`:"",rc.left?`跳過的 ${rc.left} 句不算`:""].filter(Boolean).join("，"))}
+  rcNextBtn();const g=rc.whole?rcGot():0,N=rc.sents.length;
+  rcSay((rc.whole?g===N?`第 ${rc.n} 段全部背完了。`:`這一段記住 ${g}／${N} 句，全部記住才算背完。`:"")+`${rc.whole?"這次":"背完了，"}自己背出 ${ok}／${n} 字（${Math.floor(ok/n*100)}%）${x?"。"+x:""}。`+[rc.good?`記住 ${rc.good} 句`:"",rc.bad?`${rc.bad} 句明天再背`:"",rc.left?`跳過的 ${rc.left} 句不算`:""].filter(Boolean).join("，"))}
 function rcHint(h){if(!rc||!rc.on||rc.done)return;const a=Math.max(rc.pos,rc.hintTo);let b;
   if(h==="s"){b=a+1;while(b<rc.end&&!rcBreak(b))b++}else b=a+ +h;b=Math.min(rc.end,b);
   for(let i=a;i<b;i++){rc.hinted.add(i);rc.ch[i].className="c hint"}rc.hintTo=b;if(rc.ch[rc.pos])rc.ch[rc.pos].classList.add("now");
