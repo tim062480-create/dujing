@@ -1,5 +1,5 @@
 // ---- 短影音與音樂（#duan）：直式全螢幕，一次一則，往上滑看下一則 ----
-// duan/list.json 是清單：type＝video／music／image，quote 是原文引文（測試會和經文逐字比對），book、n 是按鈕要打開的那一段，demo＝示範資料。清單是空的，就不出現入口。一直往下接：最後一則後面再從頭接起，沒有結尾頁。愛心和收藏記在使用者的設定裡（read.js 的 RD_TS：dyl、dys），登入後跟著帳號走。
+// duan/list.json 是清單：type＝video／music／image，quote 是原文引文（測試會和經文逐字比對），book、n 是按鈕要打開的那一段，demo＝示範資料。selfcap＝影片自己有標題和字幕，畫面上不再重複。清單是空的，就不出現入口。一直往下接：最後一則後面再從頭接起，沒有結尾頁。愛心和收藏記在使用者的設定裡（read.js 的 RD_TS：dyl、dys），登入後跟著帳號走。
 // 只用三個播放器輪流：眼前這一則和前後各一則，其他的不下載。影片和音樂都不存進離線檔（sw.js、main.js 有擋）。
 const DY=(()=>{
   const I={back:'<path d="M14.5 5l-7 7 7 7"/>',off:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>',on:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',play:'<path d="M8 5.5v13l11-6.5z"/>',heart:'<path d="M12 20S4 15.2 4 9.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 8 2.2C20 15.2 12 20 12 20z"/>',save:'<path d="M6.5 4h11v16.2L12 16l-5.5 4.2z"/>',book:'<path d="M12 6.5C9.8 4.9 7 4.6 4 5v13.5c3-.4 5.8-.1 8 1.5 2.2-1.6 5-1.9 8-1.5V5c-3-.4-5.8-.1-8 1.5zM12 6.5V20"/>',next:'<path d="M5 5.5v13l9-6.5zM18.5 5.5v13"/>',up:'<path d="M6 14.5l6-6 6 6"/>',down:'<path d="M6 9.5l6 6 6-6"/>'};
@@ -62,7 +62,7 @@ const DY=(()=>{
   function to(i){if(ui&&ui.ss[i])ui.box.scrollTo({top:ui.ss[i].offsetTop,behavior:ui.calm?"instant":"smooth"})}
   // 打開對應的經文：和從搜尋打開一樣，本來有在讀的書不會被改掉讀到的地方
   function read(x){stop();if((rdPref().prog||{})[x.book])rdPeek=x.book;openEp(x.book,x.n)}
-  function slide(x){const s=mkEl("section","dyi "+x.type),v=mkEl("div","dyv"),c=mkEl("div","dyc"),b=x.book&&bookOf(x.book);s.dataset.id=x.id;s.setAttribute("aria-label",x.title);
+  function slide(x){const s=mkEl("section","dyi "+x.type+(x.selfcap?" selfcap":"")),v=mkEl("div","dyv"),c=mkEl("div","dyc"),b=x.book&&bookOf(x.book);s.dataset.id=x.id;s.setAttribute("aria-label",x.title);
     if(x.poster){const i=mkEl("img");i.src=url(x.poster);i.alt=x.alt||"";i.decoding="async";i.loading="lazy";v.append(i)}
     if(x.type!=="image"){const p=mkEl("span","dybig");p.innerHTML=svg("play")+"<span>已暫停，點一下繼續</span>";v.append(p,mkEl("p","dybad","影片沒有載入，請檢查網路，或先往上滑看下一則。"));v.onclick=tap}
     c.append(x.quote?mkEl("blockquote",null,x.quote):mkEl("h2",null,x.title));
