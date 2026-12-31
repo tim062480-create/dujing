@@ -19,8 +19,6 @@ const TG=(()=>{
     const r=ui.host.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)pgTo(Math.max(0,r.top+pgY()-12),"instant")}
   const srcs=(m,L)=>m.append(...L.map(x=>mkEl("p","sub",x)));
   function list(m){load();m.append(mkEl("h1","pt","聽經"));
-    const last=IDS.filter(id=>has(id)&&seen(id)).sort((x,y)=>(seen(y).ts||0)-(seen(x).ts||0))[0];
-    if(last){const s=mkEl("section","rows");s.append(row("",`接著看 ${bookOf(last).name}`,where(seen(last)),"打開",()=>go("ting/"+last)));m.append(s)}
     const grid=(ids,note,fn,pre)=>{const g=mkEl("div","shelf");ids.forEach(id=>{const b=bookOf(id);if(!b)return;const a=btn("bk","",()=>fn(b));a.dataset.id=id;a.append(cover(b),mkEl("b",null,b.name),mkEl("small",null,note(b)));g.append(SH.quick(a,b,pre+id))});return g};
     const s1=mkEl("section"),s2=mkEl("section");s1.append(mkEl("h2",null,"講經影片"),mkEl("p","sub","每一集都有影片和聲音，會記住看到哪裡。"),grid(IDS,b=>seen(b.id)?`第 ${seen(b.id).n} 集`:`${b.total} 集`,b=>go("ting/"+b.id),"v_"));
     s2.append(mkEl("h2",null,"老法師讀誦"),mkEl("p","sub","打開經文，按下面的「聽經」，念到哪一句就標到哪一句。"),grid(ORIG,()=>"影片和經文對照",b=>openEp(b.id,((rdPref().prog||{})[b.id]||{n:b.eps[0][0]}).n),""));m.append(s1,s2)}
