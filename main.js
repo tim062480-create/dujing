@@ -25,8 +25,9 @@ function recMerge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!
 function recDue(){const t=todayN(),out=[];for(const id in rec){const b=bookOf(id);if(!b)continue;const N=new Map(b.eps.map(e=>[e[0],e[4]||0]));for(const k in rec[id]){const r=rec[id][k];if(r[1]<=t){const[n,i]=k.split("_").map(Number);if(N.size&&!(i<N.get(n)))continue;out.push({id,k,n,i,due:r[1],snip:r[3]||""})}}}
   return out.sort((a,b)=>a.due-b.due||(a.id<b.id?-1:a.id>b.id?1:0)||a.n-b.n||a.i-b.i)}
 // 一段的狀態：all 都記住、due 有句子該複習、some 記住一部分、none 還沒
-// 彙編（經文加註解）整段都記住才算背完，還沒背完的一律是「記住一部分」（使用者 2026-12-31）
-function secSt(b,e){const m=rec[b.id]||{},N=e[4]||0;if(!N)return"na";let got=0,due=false,t=todayN();for(let i=0;i<N;i++){const r=m[`${e[0]}_${i}`];if(!r)continue;if(r[0]>0)got++;if(r[1]<=t)due=true}if(b.id==="hb"&&got<N)return got?"some":"none";return due?"due":got>=N?"all":got?"some":"none"}
+// 彙編（經文加註解）從頭順到最後才算背完，漏一兩句也算；還沒背完的一律是「記住一部分」（使用者 2026-12-31）
+const HB_MISS=2,hbDone=(n,N,got)=>got>=N-HB_MISS&&!!(rec.hb||{})[`${n}_${N-1}`];
+function secSt(b,e){const m=rec[b.id]||{},N=e[4]||0;if(!N)return"na";let got=0,due=false,t=todayN();for(let i=0;i<N;i++){const r=m[`${e[0]}_${i}`];if(!r)continue;if(r[0]>0)got++;if(r[1]<=t)due=true}const hb=b.id==="hb",ok=hb?hbDone(e[0],N,got):got>=N;if(hb&&!ok)return got?"some":"none";return due?"due":ok?"all":got?"some":"none"}
 const secDone=(b,e)=>{const s=secSt(b,e);return s==="all"||(b.id==="hb"&&s==="due")};
 const bookSec=b=>{const L=b.eps.filter(e=>e[4]);return{done:L.filter(e=>secDone(b,e)).length,all:L.length}};
 // 彙編只背經文的進度（次要）
@@ -174,7 +175,7 @@ function toc(m,b,fn,cur,rcOnly){
 function vRecite(m){const b=rcBook(),hb=b.id==="hb",g=bookGot(b),e=nextSec(b),due=recDue(),S=hb&&bookSec(b);
   m.appendChild(mkEl("h1","pt","背誦"));
   const s=mkEl("label","pickb");s.append(mkEl("span",null,"現在背的書"));const se=document.createElement("select");se.id="rcBookSel";rdIdx.books.filter(canRc).forEach(x=>{const o=mkEl("option",null,x.name);o.value=x.id;o.selected=x.id===b.id;se.appendChild(o)});se.onchange=()=>{rdSet({rcBook:se.value});render()};s.appendChild(se);m.appendChild(s);
-  const c=mkEl("section","panel");c.append(mkEl("p","big",hb?`背完 ${S.done}／${S.all} 段`:`記住 ${g.got}／${g.all} 句`));if(hb)c.append(mkEl("p","sub",`經文和註解都記住，才算背完一段。共記住 ${g.got} 句。`));c.append(dots(b));const lg=mkEl("p","legend");Object.keys(DOT).forEach(k=>{const x=mkEl("span");x.append(mkEl("i","dot "+k),DOT[k]);lg.appendChild(x)});c.appendChild(lg);
+  const c=mkEl("section","panel");c.append(mkEl("p","big",hb?`背完 ${S.done}／${S.all} 段`:`記住 ${g.got}／${g.all} 句`));if(hb)c.append(mkEl("p","sub",`經文和註解從頭背到最後，才算背完一段，漏一兩句沒關係。共記住 ${g.got} 句。`));c.append(dots(b));const lg=mkEl("p","legend");Object.keys(DOT).forEach(k=>{const x=mkEl("span");x.append(mkEl("i","dot "+k),DOT[k]);lg.appendChild(x)});c.appendChild(lg);
   const bt=mkEl("div","bt");if(e)bt.appendChild(btn("main",g.got?`接著背第 ${e[0]} 段`:"從頭開始背",()=>rcSection(b.id,e[0])));if(due.length)bt.appendChild(btn("",`複習 ${due.length} 句`,rcReview));if(hb&&e){let k=0;for(let i=0;i<e[4];i++)if(recLv("hb",`${e[0]}_${i}`)>0)k++;if(k)c.append(mkEl("p","sub rcat",`第 ${e[0]} 段記住 ${k}／${e[4]} 句`))}c.append(bt,mkEl("p","sub",due.length?(ns=>`該複習的在第 ${ns.slice(0,6).join("、")} 段${ns.length>6?"等":""}。${due.length>20?"一次 20 句。":""}`)([...new Set(due.map(d=>d.n))]):"背過的句子會隔 1、2、4、7、15、30、60 天各請你複習一次。"));m.appendChild(c);
   m.appendChild(mkEl("h2",null,"點一段開始背"));toc(tocBox(m),b,x=>rcSection(b.id,x[0]),e&&e[0],true);
   if(hb){const s=scrGot(b);m.append(btn("rconly",`只背經文（記住 ${s.got}／${s.all} 句）`,()=>rcScripture("hb",(e||b.eps.find(x=>x[4]))[0])))}}

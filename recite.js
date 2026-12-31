@@ -141,15 +141,16 @@ async function rcOpen(q){
 function rcClose(){if(!rc)return;ovDone(rcClose);rcStop(true);$("rcOver").hidden=true;$("rcText").innerHTML="";rc=null;render();if($("rdOver").hidden)rdLockBody(false)}
 function rcPick(k,scroll){rc.sel=k;rcPaintPick();if(scroll)rcSee(rc.sents[k].el)}
 // 彙編整段背：接在最後背到的那句後面；後面都背過了，就回頭補第一句沒記住的（只補連著的那幾句）
-function rcResume(){const L=rc.sents,ok=s=>recLv(s.bid,s.k)>0;let last=-1;L.forEach((s,i)=>{if((rec[s.bid]||{})[s.k])last=i});rc.fix=0;
+function rcResume(){const L=rc.sents,ok=s=>recLv(s.bid,s.k)>0;if(rcSecOk()){rc.fix=0;return 0}let last=-1;L.forEach((s,i)=>{if((rec[s.bid]||{})[s.k])last=i});rc.fix=0;
   let k=L.findIndex((s,i)=>i>last&&!ok(s));if(k<0){k=L.findIndex(s=>!ok(s));if(k<0)return 0;let j=k;while(j+1<L.length&&!ok(L[j+1]))j++;rc.fix=L[j].b}return k}
 const rcGot=()=>rc.sents.filter(s=>recLv(s.bid,s.k)>0).length;
-function rcWhere(){if(!rc.whole)return"";const g=rcGot(),n=rc.sents.length;return !g?"":g===n?`這一段 ${n} 句都記住了`:`這一段記住 ${g}／${n} 句，從畫底色的地方接著背`}
+const rcSecOk=()=>hbDone(rc.n,rc.sents.length,rcGot());
+function rcWhere(){if(!rc.whole)return"";const g=rcGot(),n=rc.sents.length;return !g?"":rcSecOk()?`這一段背完了，記住 ${g}／${n} 句`:`這一段記住 ${g}／${n} 句，從畫底色的地方接著背`}
 // 背完之後的下一步：彙編先補完這一段，再接下一段；複習一次 20 句，還有就接著
-function rcNextBtn(){const b=$("rcNext");let t="";if(rc.review){const d=recDue().length;if(d)t=`接著複習（還有 ${d} 句）`}else if(rc.whole){if(rcGot()<rc.sents.length)t="接著背這一段";else{const e=nextSec(bookOf(rc.id));if(e)t=`接著背第 ${e[0]} 段`}}b.textContent=t;b.hidden=!t}
+function rcNextBtn(){const b=$("rcNext");let t="";if(rc.review){const d=recDue().length;if(d)t=`接著複習（還有 ${d} 句）`}else if(rc.whole){if(!rcSecOk())t="接著背這一段";else{const e=nextSec(bookOf(rc.id));if(e)t=`接著背第 ${e[0]} 段`}}b.textContent=t;b.hidden=!t}
 function rcGoNext(){if(!rc||!rc.done)return;const kb=!$("rcKb").hidden;
   if(rc.review){rcStop(true);rcReview();return}
-  if(rcGot()>=rc.sents.length){const id=rc.id,e=nextSec(bookOf(id));rcStop(true);if(e)rcSection(id,e[0]);return}
+  if(rcSecOk()){const id=rc.id,e=nextSec(bookOf(id));rcStop(true);if(e)rcSection(id,e[0]);return}
   rcStop(true);rcPick(rcResume(),true);if(kb)$("rcKb").hidden=false;rcStart()}
 function rcSpan(){const s=rc.sents[rc.sel];if(!s)return[0,0];let b=rc.fix>s.a&&rc.range==="all"?rc.fix:rc.T.length;if(!rc.review){if(rc.range==="sent")b=s.b;else if(rc.range==="para")b=rc.sents.filter(x=>x.p===s.p).pop().b}return[s.a,b]}
 function rcPaintPick(){const[a,b]=rcSpan();rc.sents.forEach((s,i)=>{s.el.classList.toggle("sel",!rc.on&&i===rc.sel);s.el.classList.toggle("in",!rc.on&&s.a>=a&&s.b<=b)});
@@ -181,15 +182,15 @@ function rcStep(H,src){const T=rc.end<rc.T.length?rc.T.slice(0,rc.end):rc.T;
   const r=rcFollow(T,rc.pos,H,src.base,rcBreak);if(r.pos<=rc.pos){const k=rcAhead(T,rc.pos,H.join(""));if(k)rcSay(`跳到後面 ${k} 個字了，按「結束」再點那一句`);return false}
   if(r.skip){src.skip+=r.from;src.base=r.at}   // 接上之後，前面聽到的就不再比對，免得蓋過新的字
   r.st.forEach((s,i)=>rcShow(rc.pos+i,s));rc.pos=r.pos;rcSay(r.skip?`漏了 ${r.skip} 個字（橘色）`:"");rcMoved();return true}
-// 一句背完就評分：對的字（聽起來不太一樣的算七成）達九成，算記住了，句尾畫一個圈
+// 一句背完就評分：對的字（聽起來不太一樣的算七成）達九成，算記住了，句尾畫一個圈。彙編很長，重點是順完，七成就算（使用者 2026-12-31）
 function rcJudge(){rc.sents.forEach((s,i)=>{if(rc.judged.has(i)||s.a<rc.start||s.b>rc.pos)return;rc.judged.add(i);let any=false;for(let k=s.a;k<s.b;k++)if(rc.st[k]!=="miss"||rc.hinted.has(k)){any=true;break}if(!any){rc.left++;return}let v=0;for(let k=s.a;k<s.b;k++)if(!rc.hinted.has(k))v+=rc.st[k]==="ok"?1:rc.st[k]==="near"?0.7:0;
-  const good=v/(s.b-s.a)>=0.9;if(!good&&rc.st.slice(s.a,s.b).includes("pass")){rc.left++;return}good?rc.good++:rc.bad++;recMark(s.bid,s.k,good,s.bid==="hb"?"":rc.T.slice(s.a,Math.min(s.b,s.a+12)).join(""));s.el.classList.toggle("got",good);if(good){s.el.classList.add("fresh");setTimeout(()=>s.el.classList.remove("fresh"),700)}})}
+  const good=v/(s.b-s.a)>=(s.bid==="hb"?0.7:0.9);if(!good&&rc.st.slice(s.a,s.b).includes("pass")){rc.left++;return}good?rc.good++:rc.bad++;recMark(s.bid,s.k,good,s.bid==="hb"?"":rc.T.slice(s.a,Math.min(s.b,s.a+12)).join(""));s.el.classList.toggle("got",good);if(good){s.el.classList.add("fresh");setTimeout(()=>s.el.classList.remove("fresh"),700)}})}
 function rcMoved(){rcJudge();if(rc.pos>=rc.end)return rcFinish();rcCur()}
 function rcFinish(){const n=rc.end-rc.start,c={ok:0,near:0,miss:0,pass:0};let ok=0;for(let i=rc.start;i<rc.end;i++){c[rc.st[i]]++;if(rc.st[i]==="ok"&&!rc.hinted.has(i))ok++}
   rc.done=true;rcMicStop();rcCur();$("rcKb").blur();$("rcLive").classList.add("fin");$("rcOver").classList.add("rcdone");
   const x=[rc.hinted.size?`提示 ${rc.hinted.size} 字`:"",c.miss?`漏 ${c.miss} 字`:"",c.near?`不太一樣 ${c.near} 字`:"",c.pass?`跳過 ${c.pass} 字`:""].filter(Boolean).join("、");
   rcNextBtn();const g=rc.whole?rcGot():0,N=rc.sents.length;
-  rcSay((rc.whole?g===N?`第 ${rc.n} 段全部背完了。`:`這一段記住 ${g}／${N} 句，全部記住才算背完。`:"")+`${rc.whole?"這次":"背完了，"}自己背出 ${ok}／${n} 字（${Math.floor(ok/n*100)}%）${x?"。"+x:""}。`+[rc.good?`記住 ${rc.good} 句`:"",rc.bad?`${rc.bad} 句明天再背`:"",rc.left?`跳過的 ${rc.left} 句不算`:""].filter(Boolean).join("，"))}
+  rcSay((rc.whole?rcSecOk()?`第 ${rc.n} 段背完了，記住 ${g}／${N} 句。`:`這一段記住 ${g}／${N} 句，還沒背完。`:"")+`${rc.whole?"這次":"背完了，"}自己背出 ${ok}／${n} 字（${Math.floor(ok/n*100)}%）${x&&!rc.whole?"。"+x:""}。`+(rc.whole?[]:[rc.good?`記住 ${rc.good} 句`:"",rc.bad?`${rc.bad} 句明天再背`:"",rc.left?`跳過的 ${rc.left} 句不算`:""]).filter(Boolean).join("，"))}
 function rcHint(h){if(!rc||!rc.on||rc.done)return;const a=Math.max(rc.pos,rc.hintTo);let b;
   if(h==="s"){b=a+1;while(b<rc.end&&!rcBreak(b))b++}else b=a+ +h;b=Math.min(rc.end,b);
   for(let i=a;i<b;i++){rc.hinted.add(i);rc.ch[i].className="c hint"}rc.hintTo=b;if(rc.ch[rc.pos])rc.ch[rc.pos].classList.add("now");
