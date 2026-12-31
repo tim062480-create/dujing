@@ -21,8 +21,9 @@ function recGuest(a,g){const o={...a};for(const k in g){const x=o[k],y=g[k];if(!
 // 同一個瀏覽器開兩個分頁時，一邊背了，另一邊跟著更新，才不會互相蓋掉
 window.addEventListener("storage",e=>{if(e.key==="dj_rc_"+myId)recLoadLocal()});
 function recMerge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!x||y[2]>x[2]||(y[2]===x[2]&&y[0]>x[0]))o[k]=y}return o}
-function recDue(){const t=todayN(),out=[];for(const id in rec){const b=bookOf(id);if(!b)continue;const N=new Map(b.eps.map(e=>[e[0],e[4]||0]));for(const k in rec[id]){const r=rec[id][k];if(r[1]<=t){const[n,i]=k.split("_").map(Number);if(N.size&&!(i<N.get(n)))continue;out.push({id,k,n,i,due:r[1],snip:r[3]||""})}}}
-  return out.sort((a,b)=>a.due-b.due||(a.id<b.id?-1:a.id>b.id?1:0)||a.n-b.n||a.i-b.i)}
+// 該複習的句子：只有背過的才會在 rec 裡。彙編的註解排在經文後面（使用者 2026-12-31：註解也要複習，只提醒背到的地方）
+function recDue(){const t=todayN(),out=[];for(const id in rec){const b=bookOf(id);if(!b)continue;const N=new Map(b.eps.map(e=>[e[0],e[4]||0]));for(const k in rec[id]){const r=rec[id][k];if(r[1]<=t){const[n,i]=k.split("_").map(Number);const note=id==="hb"&&!(i<N.get(n));if(N.size&&!note&&!(i<N.get(n)))continue;out.push({id,k,n,i,note,due:r[1],snip:r[3]||""})}}}
+  return out.sort((a,b)=>a.due-b.due||a.note-b.note||(a.id<b.id?-1:a.id>b.id?1:0)||a.n-b.n||a.i-b.i)}
 // 一段的狀態：all 都記住、due 有句子該複習、some 記住一部分、none 還沒
 function secSt(b,e){const m=rec[b.id]||{},N=e[4]||0;if(!N)return"na";let got=0,due=false,t=todayN();for(let i=0;i<N;i++){const r=m[`${e[0]}_${i}`];if(!r)continue;if(r[0]>0)got++;if(r[1]<=t)due=true}return due?"due":got>=N?"all":got?"some":"none"}
 function bookGot(b){let got=0,all=0;const m=rec[b.id]||{};b.eps.forEach(e=>{const N=e[4]||0;all+=N;for(let i=0;i<N;i++){const r=m[`${e[0]}_${i}`];if(r&&r[0]>0)got++}});return{got,all}}
