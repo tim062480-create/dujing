@@ -11,7 +11,19 @@ const DY=(()=>{
   const reading=()=>!$("rdOver").hidden||!$("rcOver").hidden;
 
   const X=i=>i<0||!L.length?undefined:L[i%L.length];   // 第 i 個畫面放哪一則：接到最後就從頭再接
-  const got=(f,id)=>!!((rdPref()[f]||{})[id]||{}).on,flip=(f,id)=>rdSet({[f]:{...rdPref()[f],[id]:{on:got(f,id)?0:1,ts:Date.now()}}});
+  const got=(f,id)=>!!((rdPref()[f]||{})[id]||{}).on,flip=(f,id)=>rdSet({[f]:{...rdPref()[f],[id]:{...(rdPref()[f]||{})[id],on:got(f,id)?0:1,ts:Date.now()}}});
+
+  // ===== 愛心總數 =====
+  // 資料庫 duanLikes/影片代號 只放總數 n，by/帳號 是自己按過的記錄，兩份一起寫（規則在家庭記帳本的 firestore.rules）。
+  // 登入的人一支只算一個；沒登入也看得到總數，按了只記在這台裝置，登入後才算進去。記錄裡的 up：已經算進總數的狀態。讀不到總數就只寫「愛心」
+  const N={},busy={};let told=false;
+  const mine=id=>(rdPref().dyl||{})[id]||{},ref=id=>DB.doc("duanLikes/"+id),num=n=>n>=1e4?(n/1e4).toFixed(1).replace(/\.0$/,"")+" 萬":String(n);
+  const likes=id=>{if(N[id]==null)return 0;const r=mine(id);return Math.max(0,N[id]+(signed?(r.on||0)-(r.up||0):0))};
+  async function count(id){const u=ui;for(let i=0;!DB&&i<40;i++)await sleep(500);if(!DB||ui!==u)return;if(N[id]==null)try{const d=await ref(id).get();N[id]=d.exists?d.data().n:0;if(ui)marks()}catch(e){return}push(id)}
+  async function push(id){const r=mine(id),me=myId,want=!!r.on;if(!DB||!signed||!prefsOk||busy[id]||(r.on||0)===(r.up||0))return;busy[id]=1;let ok=false;
+    try{const b=ref(id).collection("by").doc(me),n=await DB.runTransaction(async t=>{const c=await t.get(ref(id)),x=await t.get(b),v=c.exists?c.data().n:0;if(x.exists===want)return v;const m=v+(want?1:-1);t.set(ref(id),{n:m});if(want)t.set(b,{ts:Date.now()});else t.delete(b);return m});
+      if(me===myId){N[id]=n;rdSet({dyl:{...rdPref().dyl,[id]:{...mine(id),up:want?1:0}}});ok=true;if(ui)marks()}}catch(e){}   // 沒網路：下次看到這支再補
+    busy[id]=0;if(ok)push(id)}
 
   // ===== 播放 =====
   const pool=()=>ui.pool||(ui.pool=[0,1,2].map(()=>{const v=mkEl("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.disablePictureInPicture=true;v.addEventListener("timeupdate",()=>{if(v===now()&&v.duration)bar(v.currentTime/v.duration)});["play","pause"].forEach(e=>v.addEventListener(e,paint));v.addEventListener("ended",()=>{if(v===now())next()});v.addEventListener("error",()=>{if(v.getAttribute("src")&&v.parentElement)v.closest(".dyi").classList.add("bad")});return v}));
@@ -45,7 +57,7 @@ const DY=(()=>{
     ui.snd.hidden=!av;ui.snd.innerHTML=svg(sound?"on":"off")+`<span>${sound?"聲音開":"開聲音"}</span>`;ui.snd.setAttribute("aria-pressed",String(sound));ui.snd.setAttribute("aria-label",sound?"關掉聲音":"打開聲音");
     ui.ss.forEach((s,i)=>{s.classList.toggle("run",i===at&&run);s.classList.toggle("held",i===at&&held&&!run)});ui.up.disabled=at<=0;ui.dn.disabled=at>=ui.ss.length-1;
     if(isM(x)){const s=ui.ss[at],a=ui.au,mine=a.dataset.i===String(at),d=mine&&isFinite(a.duration)&&a.duration||x.sec||0,t=mine?a.currentTime:0,r=s.querySelector("input");s.querySelector(".dyplay").textContent=run?"暫停":"播放音樂";r.max=d;if(!ui.drag)r.value=t;r.setAttribute("aria-valuetext",`${mmss(t)}，共 ${mmss(d)}`);s.querySelector(".dyt").textContent=`${mmss(ui.drag?+r.value:t)}／${mmss(d)}`}}
-  function see(i){if(!ui||i<0||i===at)return;const u=ui;at=i;held=false;last=X(i)?X(i).id:"";stop();if(i>=ui.ss.length-2)more();if(!isM(X(i)))unsession();fill();paint();if(ui===u&&!u.calm)play();
+  function see(i){if(!ui||i<0||i===at)return;const u=ui;at=i;held=false;last=X(i)?X(i).id:"";stop();if(i>=ui.ss.length-2)more();if(!isM(X(i)))unsession();fill();paint();if(ui===u&&!u.calm)play();if(X(i))count(X(i).id);
     try{history.replaceState(history.state,"","#duan"+(last?"/"+last:""))}catch(e){}}
   function to(i){if(ui&&ui.ss[i])ui.box.scrollTo({top:ui.ss[i].offsetTop,behavior:ui.calm?"instant":"smooth"})}
   // 打開對應的經文：和從搜尋打開一樣，本來有在讀的書不會被改掉讀到的地方
@@ -57,13 +69,13 @@ const DY=(()=>{
     {const p=mkEl("p","dyby");[x.by,x.ai,x.demo?"示範資料":""].filter(Boolean).forEach(t=>p.append(mkEl("span",null,t)," "));c.append(p)}
     if(x.type==="music"){const r=mkEl("input"),g=mkEl("div","dyseek");r.type="range";r.min=0;r.step=1;r.value=0;r.setAttribute("aria-label","播放進度");r.oninput=()=>{ui.drag=true;paint()};r.onchange=()=>{ui.drag=false;if(ui.au.dataset.i===String(at))ui.au.currentTime=+r.value;paint()};g.append(btn("dyplay","播放音樂",tap),r,mkEl("span","dyt"));c.append(g)}
     // 右邊一排：愛心、收藏、讀這一段
-    const n=mkEl("div","dyact"),mark=(k,f,t,say)=>{const a=icon(k,"dyb",t,()=>{flip(f,x.id);marks();if(say&&got(f,x.id))toast("收藏了，按最上面的「收藏」就找得到")});a.dataset.f=f;a.append(mkEl("span",null,t));return a};
+    const n=mkEl("div","dyact"),mark=(k,f,t,say)=>{const a=icon(k,"dyb",t,()=>{flip(f,x.id);marks();if(f==="dyl"){if(signed)push(x.id);else if(got(f,x.id)&&!told){told=true;toast("記在這台裝置了，登入後才會算進總數")}}if(say&&got(f,x.id))toast("收藏了，按最上面的「收藏」就找得到")});a.dataset.f=f;a.append(mkEl("span",null,t));return a};
     n.append(mark("heart","dyl","愛心"),mark("save","dys","收藏",true));
     if(b){const g=icon("book","dyb dygo",`讀這一段：${b.name}第 ${x.n} ${rdU(b)}`,()=>read(x));g.append(mkEl("span",null,"讀這段"));n.append(g)}
     {const a=icon("next","dyb dynext","看完自動換下一支",()=>{const o=!auto();rdSet({dyNext:o});const v=now();if(isV(X(at))&&v)v.loop=!o;marks();toast(o?"看完會自動換下一支":"看完會重播同一支")});a.append(mkEl("span",null,"連播"));n.append(a)}
     if(x.type==="video"){const t=mkEl("div","dybar");t.append(mkEl("i"));c.append(t)}
     s.append(v,c,n);return s}
-  function marks(){ui.ss.forEach(s=>s.querySelectorAll("[data-f]").forEach(a=>a.setAttribute("aria-pressed",String(got(a.dataset.f,s.dataset.id)))));ui.el.querySelectorAll(".dynext").forEach(a=>a.setAttribute("aria-pressed",String(auto())))}
+  function marks(){ui.ss.forEach(s=>{const a=s.querySelector("[data-f=dyl]"),n=likes(s.dataset.id);a.querySelector("span").textContent=n?num(n):"愛心";a.setAttribute("aria-label",n?`愛心，共 ${n} 個`:"愛心")});ui.ss.forEach(s=>s.querySelectorAll("[data-f]").forEach(a=>a.setAttribute("aria-pressed",String(got(a.dataset.f,s.dataset.id)))));ui.el.querySelectorAll(".dynext").forEach(a=>a.setAttribute("aria-pressed",String(auto())))}
   // 再接一輪；只有一則就不重複
   function more(){if(L.length<2&&ui.ss.length)return;const a=L.map(slide);ui.ss.push(...a);ui.box.append(...a);if(ui.io)a.forEach(x=>ui.io.observe(x));marks()}
   function view(m,id){if(ui)return resume();const el=mkEl("div","dy"),top=mkEl("div","dytop"),box=mkEl("div","dybox"),au=mkEl("audio");el.id="dy";box.tabIndex=0;box.setAttribute("aria-label","短影音與音樂，上下滑動換一則");au.preload="none";
